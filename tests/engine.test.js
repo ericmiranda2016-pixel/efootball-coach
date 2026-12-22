@@ -134,7 +134,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v26"));
+  assert.ok(sw.includes("ef-coach-v27"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -354,4 +354,11 @@ test('Seletor de técnico/estilo e temas em tokens', () => {
   assert.ok(app.includes('mgr-style') && app.includes('settings:v1') && app.includes('applyTheme'));
   assert.ok(html.includes('theme-picker'));
   assert.ok(css.includes('body[data-theme="noturno"]'));
+});
+
+test('Formações salvas nomeadas e favoritos', () => {
+  const app = read('js/app.js'), html = read('index.html');
+  assert.ok(app.includes('formation-save') && app.includes('formations:v1'));
+  assert.ok(app.includes('fav-toggle') && app.includes('favorites:v1'));
+  assert.ok(html.includes('id="favorites"'));
 });

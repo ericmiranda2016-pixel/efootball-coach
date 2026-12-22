@@ -9,7 +9,7 @@ const $ = s => document.querySelector(s);
 const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 let cards = [], filter = 'all', styleNames = {}, photos = {}, thresholds = [], builds = {};
-let catalogRows = null, catalogShown = 24, squadRows = [], packView = null, managers = [], lineup = null, selectedSlot = null, justDragged = false, compareIds = [], settings = { theme: 'gramado', managerStyle: 'Contra-ataque de Bola Longa', managerProf: 90 }; // packView: {label, rows} // catálogo pesquisável + elenco do usuário (IndexedDB)
+let catalogRows = null, catalogShown = 24, squadRows = [], packView = null, managers = [], lineup = null, selectedSlot = null, justDragged = false, compareIds = [], settings = { theme: 'gramado', managerStyle: 'Contra-ataque de Bola Longa', managerProf: 90 }, favorites = [], savedFormations = []; // packView: {label, rows} // catálogo pesquisável + elenco do usuário (IndexedDB)
 const TYPE_PT = { epic:'Epic', big_time:'Big Time', show_time:'Show Time', highlight:'Highlight', trending:'Trending', standard:'Standard', ballon_dor:'Bola de Ouro', featured:'Featured', legendary:'Legendary' };
 const POS_PT = { GK:'GOL', RB:'LD', LB:'LE', CB:'ZAG', DMF:'VOL', CMF:'MLG', AMF:'MAT', SS:'SA', CF:'CA', RWF:'PD', LWF:'PE', RMF:'MD', LMF:'ME' };
 const ATTR_PT = { attacking_awareness:'Consciência Ofensiva', ball_control:'Controle de Bola', dribbling:'Drible', tight_possession:'Condução Firme', low_pass:'Passe Rasteiro', lofted_pass:'Passe Alto', finishing:'Finalização', heading:'Cabeçada', set_piece_taking:'Bola Parada', curl:'Efeito', speed:'Velocidade', acceleration:'Aceleração', kicking_power:'Força do Chute', jumping:'Impulsão', physical_contact:'Contato Físico', balance:'Equilíbrio', stamina:'Resistência', defensive_awareness:'Consciência Defensiva', tackling:'Desarme', aggression:'Agressividade', defensive_engagement:'Engajamento Defensivo' };
@@ -138,6 +138,10 @@ function render() {
     $('#load-more').hidden = page.length >= total;
   }
   const added = squadRows.map(row => catalogCard(row));
+  const favCards = favorites.map(id => findCard(id)).filter(Boolean);
+  const favHost = $('#favorites');
+  if (favHost) favHost.innerHTML = favCards.length
+    ? `<div class="rail-head"><h2>★ Favoritas</h2><span>${favCards.length}</span></div><div class="grid">${favCards.map(cardHTML).join('')}</div>` : '';
   $('#squad').innerHTML = [...cards, ...added]
     .sort((a, b) => (b.overall_max_confirmed || 0) - (a.overall_max_confirmed || 0))
     .map(cardHTML).join('');
@@ -206,7 +210,7 @@ function detailHTML(c) {
         <p class="ficha-status ${st.ok ? 'micro-ok' : 'micro-pending'}">${esc(st.label)} · ${esc(st.detail)}</p>
         <div class="chip-row">${chips.map(x => `<span class="info-chip">${esc(x)}</span>`).join('')}</div>
         <div class="actions" id="squad-actions"></div>
-        <div class="actions"><button class="btn" id="compare-toggle">⚖ Comparar carta</button></div>
+        <div class="actions"><button class="btn" id="compare-toggle">⚖ Comparar carta</button><button class="btn" id="fav-toggle">☆ Favoritar</button></div>
         <div class="actions">
           <label class="btn" for="photo-input">${photo ? 'Trocar foto/print' : 'Adicionar foto/print'}</label>
           <input id="photo-input" type="file" accept="image/*" hidden>
@@ -315,6 +319,13 @@ function openDetail(cardId) {
     ? '⚖ Na comparação ✓ (toque para tirar)' : '⚖ Comparar carta'; };
   syncCmp();
   cmpBtn.addEventListener('click', () => { toggleCompare(c.card_id); syncCmp(); });
+  const favBtn = $('#fav-toggle');
+  const syncFav = () => { favBtn.textContent = favorites.includes(c.card_id) ? '★ Favorita' : '☆ Favoritar'; };
+  syncFav();
+  favBtn.addEventListener('click', async () => {
+    favorites = favorites.includes(c.card_id) ? favorites.filter(id => id !== c.card_id) : [...favorites, c.card_id];
+    await storage.put('favorites:v1', favorites); syncFav(); render();
+  });
   const rm = $('#remove-photo');
   if (rm) rm.addEventListener('click', async () => {
     await storage.remove('photo:' + c.card_id);
@@ -501,7 +512,7 @@ function renderCompareTray() {
     <button class="btn primary" id="compare-open" ${compareIds.length < 2 ? 'disabled' : ''}>Comparar</button>
     <button class="btn" id="compare-clear">Limpar</button>
   </div>`;
-  $('#compare-clear').addEventListener('click', () => { compareIds = [], settings = { theme: 'gramado', managerStyle: 'Contra-ataque de Bola Longa', managerProf: 90 }; renderCompareTray(); });
+  $('#compare-clear').addEventListener('click', () => { compareIds = [], settings = { theme: 'gramado', managerStyle: 'Contra-ataque de Bola Longa', managerProf: 90 }, favorites = [], savedFormations = []; renderCompareTray(); });
   const open = $('#compare-open');
   if (open) open.addEventListener('click', openCompare);
 }
@@ -664,6 +675,16 @@ function renderLineup() {
         ${best.formation !== lineup.formation ? '<button class="btn primary" id="apply-best">Aplicar recomendação</button>' : ''}
         ${lineup.prev ? '<button class="btn" id="lineup-undo">↺ Desfazer</button>' : ''}
         <button class="btn" id="lineup-share">Compartilhar escalação</button>
+      </div>
+      <h4>Minhas formações (${savedFormations.length})</h4>
+      <div class="actions">
+        <input id="formation-name" type="text" placeholder="Nome — ex.: Meu 4-2-2-2" maxlength="40" aria-label="Nome da formação">
+        <button class="btn primary" id="formation-save">Salvar formação</button>
+      </div>
+      ${savedFormations.map((f, fi) => `<div class="build-card"><p><b>${esc(f.name)}</b> · ${esc(f.lineup.formation === 'custom' ? 'Personalizada' : f.lineup.formation)}</p>
+        <div class="actions"><button class="btn primary" data-formation-apply="${fi}">Aplicar</button>
+        <button class="btn danger" data-formation-del="${fi}">Excluir</button></div></div>`).join('')}
+      <div class="actions">
         ${lineup.formation === 'custom' ? '<button class="btn" id="lineup-reopt">Reotimizar encaixe</button>' : ''}
       </div>
       ${alerts.length ? `<ul class="coach-alerts">${alerts.map(a => `<li class="alert-${a.level}">${a.level === 'alerta' ? '⚠' : a.level === 'dica' ? '💡' : 'ℹ'} ${esc(a.text)}</li>`).join('')}</ul>`
@@ -689,6 +710,23 @@ function renderLineup() {
         <b class="fit-badge fit-mid">${c.overall_max_confirmed ?? '—'}</b>
       </button>`).join('')}
     </div>` : '<p class="hint">Banco vazio — adicione cartas do catálogo ao elenco para ter opções de troca.</p>'}`;
+  const fSave = $('#formation-save');
+  if (fSave) fSave.addEventListener('click', async () => {
+    const name = $('#formation-name').value.trim() || 'Formação ' + (savedFormations.length + 1);
+    savedFormations.push({ name, lineup: JSON.parse(JSON.stringify({ formation: lineup.formation, slots: lineup.slots })) });
+    await storage.put('formations:v1', savedFormations); renderLineup();
+  });
+  host.querySelectorAll('[data-formation-apply]').forEach(b => b.addEventListener('click', async () => {
+    const chosen = savedFormations[Number(b.dataset.formationApply)];
+    if (!chosen) return;
+    const prev = { formation: lineup.formation, slots: lineup.slots };
+    lineup = { ...JSON.parse(JSON.stringify(chosen.lineup)), prev };
+    await saveLineup(); renderLineup();
+  }));
+  host.querySelectorAll('[data-formation-del]').forEach(b => b.addEventListener('click', async () => {
+    savedFormations.splice(Number(b.dataset.formationDel), 1);
+    await storage.put('formations:v1', savedFormations); renderLineup();
+  }));
   const ms = $('#mgr-style'), mp = $('#mgr-prof');
   if (ms) ms.addEventListener('change', async () => { settings.managerStyle = ms.value; await storage.put('settings:v1', settings); renderLineup(); });
   if (mp) mp.addEventListener('change', async () => { settings.managerProf = Number(mp.value); await storage.put('settings:v1', settings); renderLineup(); });
@@ -754,7 +792,7 @@ async function boot() {
   for (const p of index.boxes) { const box = await (await fetch('data/' + p)).json(); cards.push(...box.cards); managers.push(...(box.managers || [])); }
   try {
     const all = await storage.exportAll();
-    for (const [k, v] of Object.entries(all || {})) { if (k.startsWith('photo:')) photos[k.slice(6)] = v; if (k.startsWith('build:')) builds[k.slice(6)] = v; if (k === 'squad:added' && Array.isArray(v)) squadRows = v; if (k === 'lineup:v1') lineup = v; if (k === 'settings:v1' && v) settings = { ...settings, ...v }; }
+    for (const [k, v] of Object.entries(all || {})) { if (k.startsWith('photo:')) photos[k.slice(6)] = v; if (k.startsWith('build:')) builds[k.slice(6)] = v; if (k === 'squad:added' && Array.isArray(v)) squadRows = v; if (k === 'lineup:v1') lineup = v; if (k === 'settings:v1' && v) settings = { ...settings, ...v }; if (k === 'favorites:v1' && Array.isArray(v)) favorites = v; if (k === 'formations:v1' && Array.isArray(v)) savedFormations = v; }
   } catch { /* sem IndexedDB: app segue sem foto local */ }
   const types = ['all', 'epic', 'big_time', 'show_time', 'highlight', 'trending', 'featured', 'legendary', 'standard'];
   $('#chips').innerHTML = types.map(t => `<button data-t="${t}" class="${t === 'all' ? 'active' : ''}">${t === 'all' ? 'Todas' : TYPE_PT[t] || t}</button>`).join('');
