@@ -167,8 +167,9 @@ function habilidadesHTML(c) {
     : '<p class="hint">Habilidades de fábrica a confirmar.</p>';
   const special = c.special_skills?.length
     ? `<div class="skill-list">${c.special_skills.map(s => `<span class="special">★ ${esc(s)}</span>`).join('')}</div>` : '';
+  const SRC_PT = { print_usuario:'Print do Eric', pesquisa_comunitaria:'Pesquisa comunitária', fonte_comunitaria:'Fonte comunitária', fonte_publica:'Fonte pública', fonte_anterior_registrada:'Fonte registrada anteriormente', 'ID da carta e arte automática conferidos':'Arte da carta conferida' };
   const sources = (c.sources || []).map(s =>
-    `${esc(s.name || s.type)}${s.checked_at ? ' · conferido em ' + esc(s.checked_at) : ''}`).join('<br>');
+    `${esc(SRC_PT[s.name] || SRC_PT[s.type] || s.name || s.type)}${s.checked_at ? ' · conferido em ' + esc(s.checked_at) : ''}`).join('<br>');
   const meta = [
     ['Ímpeto fixo', c.fixed_booster || 'a confirmar'],
     ['Segundo ímpeto', c.second_booster_slot == null ? 'a confirmar' : c.second_booster_slot ? 'tem slot' : 'sem slot'],
