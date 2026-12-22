@@ -35,14 +35,25 @@ function cardArt(c) {
 }
 function cardHTML(c, i) {
   const un = c.unverified_fields?.length;
-  return `<button type="button" class="card compact ${frameClass(c.card_type)}" style="--i:${i}" data-card="${esc(c.card_id)}" data-initials="${esc(initials(c.player_name))}" aria-label="Abrir detalhe de ${esc(c.player_name)}">
-    <div class="art-wrap">${cardArt(c)}
-      <div class="card-ovr"><span class="overall">${c.overall_max_confirmed ?? '—'}</span><span class="pos">${esc(POS_PT[c.position_main] || c.position_main || '')}</span></div>
-      <span class="badge">${versionUnknown(c) ? 'a confirmar' : esc(TYPE_PT[c.card_type] || c.card_type)}</span>
+  const hasArt = Boolean(photos[c.card_id] || artUrl(c));
+  const pos = esc(POS_PT[c.position_main] || c.position_main || '');
+  // Arte completa do jogo já traz overall/posição/nome: nada sobreposto sobre ela.
+  // Overall evoluído do Eric vai em faixa limpa abaixo da arte.
+  const artArea = hasArt
+    ? `<div class="art-wrap has-art">${cardArt(c)}</div>`
+    : `<div class="art-wrap no-art">
+        <span class="watermark" aria-hidden="true">${esc(initials(c.player_name))}</span>
+        <div class="card-ovr"><span class="overall">${c.overall_max_confirmed ?? '—'}</span><span class="pos">${pos}</span></div>
+        <span class="badge badge-small">${versionUnknown(c) ? 'a confirmar' : esc(TYPE_PT[c.card_type] || c.card_type)}</span>
+      </div>`;
+  return `<button type="button" class="card compact ${frameClass(c.card_type)}" style="--i:${i}" data-card="${esc(c.card_id)}" aria-label="Abrir detalhe de ${esc(c.player_name)}">
+    ${artArea}
+    <div class="card-info">
+      <h3>${esc(c.player_name)}</h3>
+      <p class="card-max">Máx <b>${c.overall_max_confirmed ?? '—'}</b> · ${pos}${hasArt ? '' : ' · versão a confirmar'}</p>
+      ${miniHTML(c)}
+      ${un ? `<p class="unverified"><span class="dot"></span>${un} a confirmar</p>` : ''}
     </div>
-    <h3>${esc(c.player_name)}</h3>
-    ${miniHTML(c)}
-    ${un ? `<p class="unverified"><span class="dot"></span>${un} a confirmar</p>` : ''}
   </button>`;
 }
 function render() {
@@ -80,12 +91,17 @@ function detailHTML(c) {
     <div class="sheet-head"><span class="badge">${versionUnknown(c) ? 'Versão a confirmar' : esc(TYPE_PT[c.card_type] || c.card_type)}</span>
     <button class="icon-btn" id="close-sheet" aria-label="Fechar">✕</button></div>
     <div class="hero ${frameClass(c.card_type)}">
-      ${photo ? `<img class="hero-photo" src="${photo}" alt="Foto local de ${esc(c.player_name)}">` : (artUrl(c) ? `<img class="hero-photo art-auto" src="${artUrl(c)}" alt="Concept art de ${esc(c.player_name)}" referrerpolicy="no-referrer" onerror="this.remove()">` : '')}
-      <div class="overall">${c.overall_max_confirmed ?? '—'}</div>
-      <div class="pos">${esc(POS_PT[c.position_main] || c.position_main || '')} · ${esc(c.club_or_nation || 'clube a confirmar')}</div>
-      <h2>${esc(c.player_name)}</h2>
-      <div class="styles">⚔ Ofensivo: ${esc(styleName(c.offensive_style_id))}<br>🛡 Defensivo: ${esc(styleName(c.defensive_style_id))}</div>
-      ${c.overall_note ? `<p class="sub" style="color:var(--text-secondary);font-size:12.5px">${esc(c.overall_note)}</p>` : ''}
+      <div class="hero-art">${photo ? `<img class="hero-photo" src="${photo}" alt="Foto local de ${esc(c.player_name)}">` : (artUrl(c) ? `<img class="hero-photo art-auto" src="${artUrl(c)}" alt="Carta completa de ${esc(c.player_name)}" referrerpolicy="no-referrer" onerror="this.remove()">` : `<span class="watermark" aria-hidden="true">${esc(initials(c.player_name))}</span>`)}</div>
+      <div class="hero-info">
+        <h2>${esc(c.player_name)}</h2>
+        <div class="pos">${esc(POS_PT[c.position_main] || c.position_main || '')} · ${esc(c.club_or_nation || 'clube a confirmar')}</div>
+        <div class="ovr-labels">
+          <div><small>Overall na arte (Lv1)</small><strong>${c.overall_base ?? 'a confirmar'}</strong></div>
+          <div><small>Overall máximo confirmado</small><strong>${c.overall_max_confirmed ?? '—'}</strong></div>
+        </div>
+        <div class="styles">⚔ Ofensivo: ${esc(styleName(c.offensive_style_id))}<br>🛡 Defensivo: ${esc(styleName(c.defensive_style_id))}</div>
+        ${c.overall_note ? `<p class="sub">${esc(c.overall_note)}</p>` : ''}
+      </div>
     </div>
     <div class="meta-grid">${meta.map(([k,v]) => `<div><small>${k}</small><strong>${esc(v)}</strong></div>`).join('')}</div>
     <p class="hint" style="font-size:12.5px">Atributos base no nível 1, sem ficha, ímpeto ou técnico.</p>

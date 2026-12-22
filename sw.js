@@ -1,4 +1,4 @@
-const CACHE = 'ef-coach-v3';
+const CACHE = 'ef-coach-v4';
 const ART_CACHE = 'ef-coach-art-v1';
 const SHELL = ['./', 'index.html', 'css/app.css', 'js/app.js', 'manifest.json',
   'engine/media.js', 'engine/storage.js', 'engine/budget.js', 'engine/progression.js', 'engine/migrations.js'];
