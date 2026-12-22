@@ -636,7 +636,7 @@
       "player_name": "Lahm",
       "card_type": "epic",
       "club_or_nation": null,
-      "box_origin": null,
+      "box_origin": "München RW 13-14",
       "release_date": null,
       "position_main": "RB",
       "overall_max_confirmed": 107,
@@ -654,7 +654,7 @@
       "strong_foot": null,
       "external_refs": {
         "pesdb_id": null,
-        "efhub_id": null,
+        "efhub_id": "88036360591553",
         "pesmaster_id": null
       },
       "sources": [
@@ -665,20 +665,10 @@
       ],
       "revision": 1,
       "unverified_fields": [
-        "card_type",
         "club_or_nation",
-        "box_origin",
         "release_date",
-        "max_level",
-        "progression_points_total",
-        "offensive_style_id",
-        "defensive_style_id",
         "fixed_booster",
         "second_booster_slot",
-        "factory_skills",
-        "base_attributes",
-        "external_refs",
-        "height_cm",
         "strong_foot"
       ]
     },
@@ -687,7 +677,7 @@
       "player_name": "Cannavaro",
       "card_type": "epic",
       "club_or_nation": null,
-      "box_origin": null,
+      "box_origin": "Epic",
       "release_date": null,
       "position_main": "CB",
       "overall_max_confirmed": 107,
@@ -705,7 +695,7 @@
       "strong_foot": null,
       "external_refs": {
         "pesdb_id": null,
-        "efhub_id": null,
+        "efhub_id": "88036360723173",
         "pesmaster_id": null
       },
       "sources": [
@@ -716,20 +706,10 @@
       ],
       "revision": 1,
       "unverified_fields": [
-        "card_type",
         "club_or_nation",
-        "box_origin",
         "release_date",
-        "max_level",
-        "progression_points_total",
-        "offensive_style_id",
-        "defensive_style_id",
         "fixed_booster",
         "second_booster_slot",
-        "factory_skills",
-        "base_attributes",
-        "external_refs",
-        "height_cm",
         "strong_foot"
       ]
     },
@@ -738,7 +718,7 @@
       "player_name": "Costacurta",
       "card_type": "epic",
       "club_or_nation": null,
-      "box_origin": null,
+      "box_origin": "AC Milan 02-03",
       "release_date": null,
       "position_main": "LB",
       "overall_max_confirmed": 103,
@@ -756,7 +736,7 @@
       "strong_foot": null,
       "external_refs": {
         "pesdb_id": null,
-        "efhub_id": null,
+        "efhub_id": "88032334055527",
         "pesmaster_id": null
       },
       "sources": [
@@ -767,20 +747,10 @@
       ],
       "revision": 1,
       "unverified_fields": [
-        "card_type",
         "club_or_nation",
-        "box_origin",
         "release_date",
-        "max_level",
-        "progression_points_total",
-        "offensive_style_id",
-        "defensive_style_id",
         "fixed_booster",
         "second_booster_slot",
-        "factory_skills",
-        "base_attributes",
-        "external_refs",
-        "height_cm",
         "strong_foot"
       ]
     },

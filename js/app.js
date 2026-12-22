@@ -412,7 +412,7 @@ function renderSimulator(c) {
       ${c.unverified_fields?.includes('booster_effects') ? '<p class="unverified"><span class="dot"></span>efeito do ímpeto fixo a confirmar — não somado</p>' : ''}
       <p class="hint" style="font-size:12px">Toque num atributo ou numa cápsula para ajustar a categoria. Overall estimado* ${ovr ?? '—'} · Lv ${lvl ?? '—'}${c.max_level ? '/' + c.max_level : ''} — *proporcional aos pontos, não oficial.</p>
       <div class="attr-grid">
-      ${GROUPS.map(([g, keys]) => `<div class="attr-group"><h4>${g}</h4>${keys.filter(k => eff[k]).map(k => {
+      ${GROUPS.filter(([g]) => g !== 'Goleiro' || c.position_main === 'GK').map(([g, keys]) => `<div class="attr-group"><h4>${g}</h4>${keys.filter(k => eff[k]).map(k => {
         const e = eff[k], t = tier(e.effective);
         return `<button type="button" class="attr-line" data-attr="${k}" aria-label="Ajustar ${ATTR_PT[k] || k}">
           <span class="attr-name t${t}">${ATTR_PT[k] || k}${e.sweetSpot ? ' <span class="sweet" title="Bônus +3 do técnico ativo">●</span>' : ''}${e.oneAway ? ' <span class="oneaway" title="A 1 ponto do bônus +3">○</span>' : ''}</span>

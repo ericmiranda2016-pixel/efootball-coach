@@ -30,7 +30,7 @@ test('Pacote 1: elenco real com 11 cartas e atributo só com fonte', () => {
   for (const c of pilot.cards) assert.deepEqual(validateAttributes(c), [], c.card_id);
   const withAttrs = pilot.cards.filter(c => c.base_attributes);
   assert.equal(withAttrs.length, 6); // 6 piloto identificadas; 5 do print sem versão seguem sem atributo
-  for (const c of pilot.cards.slice(6)) {
+  for (const c of pilot.cards.filter(c => ['Schmeichel','Rui Costa'].includes(c.player_name))) {
     assert.equal(c.base_attributes, null);
     assert.ok(c.unverified_fields.includes('card_type'));
   }
@@ -50,7 +50,7 @@ test('arte automática: URL montada só com ID verificado', () => {
   assert.equal(artId(semVersao), null);
   assert.equal(artUrl(semVersao), null); // fallback moldura, nunca chute de ID
   const resolvidas = pilot.cards.filter(c => artUrl(c));
-  assert.equal(resolvidas.length, 6);
+  assert.equal(resolvidas.length, 9); // +Lahm/Cannavaro/Costacurta ligados 22/12
 });
 test('progressão: custo crescente bate com fichas reais conhecidas', () => {
   assert.equal(categoryCost(4), 4);
@@ -134,7 +134,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v29"));
+  assert.ok(sw.includes("ef-coach-v30"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
