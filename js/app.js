@@ -53,7 +53,7 @@ function cardHTML(c, i) {
   // Arte completa do jogo já traz overall/posição/nome: nada sobreposto sobre ela.
   // Overall evoluído do Eric vai em faixa limpa abaixo da arte.
   const artArea = hasArt
-    ? `<div class="art-wrap has-art">${cardArt(c)}</div>`
+    ? `<div class="art-wrap has-art">${placeholderHTML(c, pos)}${cardArt(c)}</div>`
     : `<div class="art-wrap no-art">${placeholderHTML(c, pos)}</div>`;
   return `<button type="button" class="card compact ${frameClass(c.card_type)}" style="--i:${i}" data-card="${esc(c.card_id)}" aria-label="Abrir detalhe de ${esc(c.player_name)}">
     ${artArea}
@@ -90,8 +90,63 @@ function attrRows(c, keys) {
     `<div class="attr"><label>${ATTR_PT[k] || k}</label><b class="t${tier(a[k])}">${a[k]}</b><div class="bar"><i class="bg${tier(a[k])}" style="width:${Math.min(100, a[k])}%"></i></div></div>`).join('');
   return rows || '<p class="hint">Atributos a confirmar — sem fonte, sem número inventado.</p>';
 }
+function fichaStatus(c) {
+  const pending = (c.unverified_fields || []).length;
+  const blocked = c.progression_points_total == null || !c.base_attributes;
+  if (blocked) return { ok: false, label: '⚠ Ficha pendente', detail: 'atributos/orçamento a confirmar' };
+  if (pending) return { ok: false, label: `⚠ Ficha com ${pending} a confirmar`, detail: 'dados parciais confirmados em fonte' };
+  return { ok: true, label: '✓ Ficha confirmada', detail: 'dados conferidos em fonte' };
+}
+// Frente 1: Hero Card domina a tela; a ficha completa vive recolhida no
+// bottom sheet (fichaHTML) e só aparece ao tocar na carta ou no botão Ficha.
 function detailHTML(c) {
   const photo = photos[c.card_id];
+  const pos = esc(POS_PT[c.position_main] || c.position_main || '');
+  const st = fichaStatus(c);
+  const art = placeholderHTML(c, pos, true) + (photo
+    ? `<img class="hero-card-art" src="${photo}" alt="Foto local de ${esc(c.player_name)}">`
+    : (artUrl(c)
+      ? `<img class="hero-card-art" src="${artUrl(c)}" alt="Carta completa de ${esc(c.player_name)}" referrerpolicy="no-referrer" onerror="this.remove()">`
+      : ''));
+  return `<div class="hero-view ${frameClass(c.card_type)}" role="dialog" aria-modal="true" aria-label="Carta de ${esc(c.player_name)}">
+    <div class="hero-topbar">
+      <span class="badge">${versionUnknown(c) ? 'Versão a confirmar' : esc(TYPE_PT[c.card_type] || c.card_type)}</span>
+      <button class="icon-btn" id="close-sheet" aria-label="Fechar carta">✕</button>
+    </div>
+    <button type="button" class="hero-stage" id="hero-stage" aria-label="Abrir ficha de ${esc(c.player_name)}" aria-haspopup="dialog" aria-expanded="false" aria-controls="ficha-sheet">
+      <span class="hero-card">${art}</span>
+    </button>
+    <h2 class="hero-name">${esc(c.player_name)}</h2>
+    <div class="micro-signals" aria-label="Resumo da carta">
+      <span><small>Máx</small><strong>${c.overall_max_confirmed ?? '—'}</strong></span>
+      <span><small>Posição</small><strong>${pos || '—'}</strong></span>
+      <span class="${st.ok ? 'micro-ok' : 'micro-pending'}"><small>Status</small><strong>${esc(st.label)}</strong></span>
+    </div>
+    <div class="hero-actions">
+      <button type="button" class="btn primary hero-ficha-btn" id="open-ficha" aria-haspopup="dialog" aria-expanded="false" aria-controls="ficha-sheet">Ficha</button>
+      <div class="actions" id="squad-actions"></div>
+      <label class="btn" for="photo-input">${photo ? 'Trocar foto/print' : 'Adicionar foto/print'}</label>
+      <input id="photo-input" type="file" accept="image/*" hidden>
+      ${photo ? '<button class="btn" id="remove-photo">Remover foto</button>' : ''}
+    </div>
+    <p class="hint hero-hint">Toque na carta para abrir a ficha. A foto fica só neste aparelho.</p>
+    <div class="ficha-layer" id="ficha-layer" hidden>
+      <div class="ficha-backdrop" id="ficha-backdrop"></div>
+      <section class="ficha-sheet" id="ficha-sheet" role="dialog" aria-modal="true" aria-label="Ficha de ${esc(c.player_name)}" data-size="half">
+        <div class="ficha-handle" id="ficha-handle" role="button" tabindex="0" aria-label="Arraste para expandir ou recolher a ficha"><span></span></div>
+        <div class="ficha-head">
+          <h3>Ficha · ${esc(c.player_name)}</h3>
+          <div class="ficha-head-actions">
+            <button type="button" class="btn ficha-expand" id="ficha-expand" aria-expanded="false">Expandir</button>
+            <button type="button" class="icon-btn" id="close-ficha" aria-label="Fechar ficha">✕</button>
+          </div>
+        </div>
+        <div class="ficha-scroll" id="ficha-scroll">${fichaHTML(c)}</div>
+      </section>
+    </div>
+  </div>`;
+}
+function fichaHTML(c) {
   const meta = [
     ['Nível máximo', c.max_level ? 'Lv ' + c.max_level : 'a confirmar'],
     ['Orçamento', c.progression_points_total != null ? c.progression_points_total + ' pontos' : 'a confirmar'],
@@ -109,22 +164,16 @@ function detailHTML(c) {
     ? `<div class="skill-list">${c.special_skills.map(s => `<span class="special">★ ${esc(s)}</span>`).join('')}</div>` : '';
   const sources = (c.sources || []).map(s =>
     `${esc(s.name || s.type)}${s.url ? ' — ' + esc(s.url) : ''} (conferido ${esc(s.checked_at || '')})${s.note ? ' · ' + esc(s.note) : ''}`).join('<br>');
-  return `<div class="sheet" role="dialog" aria-label="Detalhe de ${esc(c.player_name)}">
-    <div class="sheet-head"><span class="badge">${versionUnknown(c) ? 'Versão a confirmar' : esc(TYPE_PT[c.card_type] || c.card_type)}</span>
-    <button class="icon-btn" id="close-sheet" aria-label="Fechar">✕</button></div>
-    <div class="hero ${frameClass(c.card_type)}">
-      <div class="hero-art">${photo ? `<img class="hero-photo" src="${photo}" alt="Foto local de ${esc(c.player_name)}">` : (artUrl(c) ? `<img class="hero-photo art-auto" src="${artUrl(c)}" alt="Carta completa de ${esc(c.player_name)}" referrerpolicy="no-referrer" onerror="this.remove()">` : placeholderHTML(c, esc(POS_PT[c.position_main] || c.position_main || ''), true))}</div>
-      <div class="hero-info">
-        <h2>${esc(c.player_name)}</h2>
-        <div class="pos">${esc(POS_PT[c.position_main] || c.position_main || '')} · ${esc(c.club_or_nation || 'clube a confirmar')}</div>
-        <div class="ovr-labels">
-          <div><small>Overall na arte (Lv1)</small><strong>${c.overall_base ?? 'a confirmar'}</strong></div>
-          <div><small>Overall máximo confirmado</small><strong>${c.overall_max_confirmed ?? '—'}</strong></div>
-        </div>
-        <div class="styles">⚔ Ofensivo: ${esc(styleName(c.offensive_style_id))}<br>🛡 Defensivo: ${esc(styleName(c.defensive_style_id))}</div>
-        ${c.overall_note ? `<p class="sub">${esc(c.overall_note)}</p>` : ''}
-      </div>
+  const st = fichaStatus(c);
+  return `
+    <div class="ficha-summary">
+      <div><small>Overall na arte (Lv1)</small><strong>${c.overall_base ?? 'a confirmar'}</strong></div>
+      <div><small>Overall máximo confirmado</small><strong>${c.overall_max_confirmed ?? '—'}</strong></div>
+      <div><small>Posição · clube/seleção</small><strong>${esc(POS_PT[c.position_main] || c.position_main || '')} · ${esc(c.club_or_nation || 'clube a confirmar')}</strong></div>
+      <div><small>Status da ficha</small><strong class="${st.ok ? 'micro-ok' : 'micro-pending'}">${esc(st.label)}</strong></div>
     </div>
+    <div class="styles">⚔ Ofensivo: ${esc(styleName(c.offensive_style_id))}<br>🛡 Defensivo: ${esc(styleName(c.defensive_style_id))}</div>
+    ${c.overall_note ? `<p class="sub">${esc(c.overall_note)}</p>` : ''}
     <div class="meta-grid">${meta.map(([k,v]) => `<div><small>${k}</small><strong>${esc(v)}</strong></div>`).join('')}</div>
     <p class="hint" style="font-size:12.5px">Atributos base no nível 1, sem ficha, ímpeto ou técnico.</p>
     ${GROUPS.map(([g, keys]) => `<h4>${g}</h4>${attrRows(c, keys)}`).join('')}
@@ -133,16 +182,8 @@ function detailHTML(c) {
     <h4>Slots ensinados (5)</h4>
     <div class="slots">${[1,2,3,4,5].map(n => `<div>slot ${n}<br>livre</div>`).join('')}</div>
     <div id="simulator"></div>
-    <div class="actions" id="squad-actions"></div>
-    <div class="actions">
-      <label class="btn primary" for="photo-input">${photo ? 'Trocar foto/print' : 'Adicionar foto/print'}</label>
-      <input id="photo-input" type="file" accept="image/*" hidden>
-      ${photo ? '<button class="btn" id="remove-photo">Remover foto</button>' : ''}
-    </div>
-    <p class="hint" style="font-size:12.5px">A foto fica só neste aparelho (IndexedDB), nunca sobe para o repositório.</p>
     ${c.unverified_fields?.length ? `<h4>A confirmar</h4><p class="unverified"><span class="dot"></span>${esc(c.unverified_fields.join(', '))}</p>` : ''}
-    <h4>Fontes</h4><p class="sources">${sources || '—'}</p>
-  </div>`;
+    <h4>Fontes</h4><p class="sources">${sources || '—'}</p>`;
 }
 async function compressPhoto(file) {
   const bmp = await createImageBitmap(file);
@@ -165,9 +206,51 @@ function findCard(cardId) {
 function openDetail(cardId) {
   const c = findCard(cardId); if (!c) return;
   const host = $('#sheet-host');
-  host.innerHTML = `<div class="sheet-backdrop">${detailHTML(c)}</div>`;
-  host.querySelector('.sheet-backdrop').addEventListener('click', e => { if (e.target.classList.contains('sheet-backdrop')) host.innerHTML = ''; });
-  $('#close-sheet').addEventListener('click', () => host.innerHTML = '');
+  host.innerHTML = detailHTML(c);
+  document.body.classList.add('hero-open');
+  const closeAll = () => { host.innerHTML = ''; document.body.classList.remove('hero-open'); document.removeEventListener('keydown', onKey); };
+  const layer = $('#ficha-layer'), sheet = $('#ficha-sheet');
+  const setExpanded = full => {
+    sheet.dataset.size = full ? 'full' : 'half';
+    $('#ficha-expand').textContent = full ? 'Recolher' : 'Expandir';
+    $('#ficha-expand').setAttribute('aria-expanded', String(full));
+  };
+  const openFicha = () => {
+    layer.hidden = false;
+    $('#hero-stage').setAttribute('aria-expanded', 'true');
+    $('#open-ficha').setAttribute('aria-expanded', 'true');
+    $('#close-ficha').focus();
+  };
+  const closeFicha = () => {
+    layer.hidden = true; setExpanded(false);
+    $('#hero-stage').setAttribute('aria-expanded', 'false');
+    $('#open-ficha').setAttribute('aria-expanded', 'false');
+    $('#open-ficha').focus();
+  };
+  const onKey = e => {
+    if (e.key !== 'Escape') return;
+    if (!layer.hidden) closeFicha(); else closeAll();
+  };
+  document.addEventListener('keydown', onKey);
+  $('#close-sheet').addEventListener('click', closeAll);
+  $('#hero-stage').addEventListener('click', openFicha);
+  $('#open-ficha').addEventListener('click', openFicha);
+  $('#close-ficha').addEventListener('click', closeFicha);
+  $('#ficha-backdrop').addEventListener('click', closeFicha);
+  $('#ficha-expand').addEventListener('click', () => setExpanded(sheet.dataset.size !== 'full'));
+  // Arrastar só pela alça: o conteúdo rola por dentro sem fechar o sheet.
+  const handle = $('#ficha-handle');
+  let dragY = null;
+  handle.addEventListener('pointerdown', e => { dragY = e.clientY; handle.setPointerCapture(e.pointerId); });
+  handle.addEventListener('pointerup', e => {
+    if (dragY == null) return;
+    const dy = e.clientY - dragY; dragY = null;
+    if (dy < -48) setExpanded(true);
+    else if (dy > 48) { if (sheet.dataset.size === 'full') setExpanded(false); else closeFicha(); }
+  });
+  handle.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setExpanded(sheet.dataset.size !== 'full'); }
+  });
   $('#photo-input').addEventListener('change', async e => {
     const file = e.target.files[0]; if (!file) return;
     const dataUrl = await compressPhoto(file);
@@ -184,14 +267,14 @@ function openDetail(cardId) {
       const mine = inSquad(squadRows, artIdC);
       sa.innerHTML = mine
         ? '<button class="btn danger" id="squad-toggle">Remover do meu elenco</button>'
-        : '<button class="btn primary" id="squad-toggle">＋ Adicionar ao meu elenco</button>';
+        : '<button class="btn" id="squad-toggle">＋ Adicionar ao meu elenco</button>';
       $('#squad-toggle').addEventListener('click', async () => {
         squadRows = mine ? removeFromSquad(squadRows, artIdC) : addToSquad(squadRows, row);
         await storage.put('squad:added', squadRows);
         render(); openDetail(c.card_id);
       });
     } else if (isPilot) {
-      sa.innerHTML = '<p class="hint" style="font-size:12.5px">Carta do elenco piloto do Eric.</p>';
+      sa.innerHTML = '<p class="hint hero-pilot">Carta do elenco piloto do Eric.</p>';
     }
   }
   const rm = $('#remove-photo');
@@ -199,6 +282,7 @@ function openDetail(cardId) {
     await storage.remove('photo:' + c.card_id);
     delete photos[c.card_id]; render(); openDetail(c.card_id);
   });
+  $('#close-sheet').focus();
 }
 
 // ---- Simulador de ficha ajustável ----

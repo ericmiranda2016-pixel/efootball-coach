@@ -134,7 +134,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v8"));
+  assert.ok(sw.includes("ef-coach-v9"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -151,4 +151,27 @@ test('correção .6: nomes e versões longos legíveis em duas linhas', () => {
   assert.ok(css.includes('-webkit-line-clamp:2'));
   assert.ok(css.includes('.card.compact h3.long-name'));
   assert.ok(app.includes('long-name') && app.includes('long-version'));
+});
+
+test('Frente 1: carta hero domina, ficha recolhida em bottom sheet', () => {
+  const app = read('js/app.js'), css = read('css/app.css');
+  // Hero: arte completa + só 3 micro-sinais; ficha fora da vista inicial.
+  assert.ok(app.includes('hero-view') && app.includes('micro-signals'));
+  assert.ok(app.includes('id="ficha-layer" hidden')); // recolhida ao abrir
+  assert.ok(app.includes('id="open-ficha"') && app.includes("$('#hero-stage').addEventListener('click', openFicha)"));
+  // Sheet 50% -> 90%, arrastar só pela alça, conteúdo rola por dentro.
+  assert.ok(css.includes('.ficha-sheet{') && css.includes('height:50dvh'));
+  assert.ok(css.includes('.ficha-sheet[data-size="full"]{height:90dvh}'));
+  assert.ok(css.includes('.ficha-scroll{overflow-y:auto') && css.includes('overscroll-behavior:contain'));
+  assert.ok(app.includes("handle.addEventListener('pointerdown'"));
+  // Sem 100vh (barra do Safari) e sem ficha duplicada fora do sheet.
+  assert.ok(css.includes('height:100dvh') && !css.includes('height:100vh'));
+  assert.equal((app.match(/\$\{fichaHTML\(c\)\}/g) || []).length, 1);
+  // Proporção da carta preservada sem cortar as bordas da arte.
+  assert.ok(css.includes('width:min(88vw,420px,43.9dvh)') && css.includes('aspect-ratio:240/339'));
+  // Arte que falha revela o placeholder legível, nunca carta vazia.
+  assert.ok(app.includes('placeholderHTML(c, pos, true) +'));
+  assert.ok(css.includes('.hero-card-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2}'));
+  // Acessibilidade: diálogo rotulado, aria-expanded, Escape fecha ficha antes da carta.
+  assert.ok(app.includes('aria-haspopup="dialog"') && app.includes("e.key !== 'Escape'"));
 });
