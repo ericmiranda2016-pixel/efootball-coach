@@ -492,6 +492,8 @@ function toggleCompare(cardId) {
 }
 function renderCompareTray() {
   const host = $('#compare-host'); if (!host) return;
+  const fichaBtn = $('#compare-toggle');
+  if (fichaBtn && !compareIds.length) fichaBtn.textContent = '⚖ Comparar carta';
   if (!compareIds.length) { host.innerHTML = ''; return; }
   const names = compareIds.map(id => findCard(id)?.player_name || id);
   host.innerHTML = `<div class="compare-tray" role="region" aria-label="Comparação">
