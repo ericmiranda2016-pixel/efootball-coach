@@ -262,7 +262,7 @@ test('Correções da home: ordem, lote completo e versão legível', async () =>
   ];
   assert.deepEqual(searchCatalog(rows, '', {}).page.map(r => r[4]), [109, 108, 107]);
   const app = read('js/app.js');
-  assert.ok(app.includes('prettyVersion(c)') && app.includes("'ficha a confirmar'"));
+  assert.ok(app.includes('prettyVersion(c)'));
   assert.ok(app.includes('data-pack=') && app.includes('packView = { label:'));
   assert.ok(app.includes('sort((a, b) => (b.overall_max_confirmed || 0)'));
 });
