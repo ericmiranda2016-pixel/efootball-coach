@@ -7,7 +7,7 @@ const $ = s => document.querySelector(s);
 const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 let cards = [], filter = 'all', styleNames = {}, photos = {}, thresholds = [], builds = {};
-let catalogRows = null, catalogShown = 24, squadRows = []; // catálogo pesquisável + elenco do usuário (IndexedDB)
+let catalogRows = null, catalogShown = 24, squadRows = [], packView = null; // packView: {label, rows} // catálogo pesquisável + elenco do usuário (IndexedDB)
 const TYPE_PT = { epic:'Epic', big_time:'Big Time', show_time:'Show Time', highlight:'Highlight', trending:'Trending', standard:'Standard', ballon_dor:'Bola de Ouro', featured:'Featured', legendary:'Legendary' };
 const POS_PT = { GK:'GOL', RB:'LD', LB:'LE', CB:'ZAG', DMF:'VOL', CMF:'MLG', AMF:'MAT', SS:'SA', CF:'CA', RWF:'PD', LWF:'PE', RMF:'MD', LMF:'ME' };
 const ATTR_PT = { attacking_awareness:'Consciência Ofensiva', ball_control:'Controle de Bola', dribbling:'Drible', tight_possession:'Condução Firme', low_pass:'Passe Rasteiro', lofted_pass:'Passe Alto', finishing:'Finalização', heading:'Cabeçada', set_piece_taking:'Bola Parada', curl:'Efeito', speed:'Velocidade', acceleration:'Aceleração', kicking_power:'Força do Chute', jumping:'Impulsão', physical_contact:'Contato Físico', balance:'Equilíbrio', stamina:'Resistência', defensive_awareness:'Consciência Defensiva', tackling:'Desarme', aggression:'Agressividade', defensive_engagement:'Engajamento Defensivo' };
@@ -61,11 +61,18 @@ function cardHTML(c, i) {
     <div class="card-info">
       <h3 class="${c.player_name.length > 18 ? 'long-name' : ''}" title="${esc(c.player_name)}">${esc(c.player_name)}</h3>
       <p class="card-max">Máx <b>${c.overall_max_confirmed ?? '—'}</b> · ${pos}${hasArt ? '' : ' · versão a confirmar'}</p>
-      ${c.box_origin && c.catalog_id ? `<p class="card-version${c.box_origin.length > 26 ? ' long-version' : ''}" title="${esc(c.box_origin)}">${esc(c.box_origin)}</p>` : ''}
+      ${c.box_origin && c.catalog_id ? `<p class="card-version${prettyVersion(c).length > 26 ? ' long-version' : ''}" title="${esc(prettyVersion(c))}">${esc(prettyVersion(c))}</p>` : ''}
       ${miniHTML(c)}
-      ${un ? `<p class="unverified"><span class="dot"></span>${un} a confirmar</p>` : ''}
+      ${un ? `<p class="unverified"><span class="dot"></span>${c.catalog_id ? 'ficha a confirmar' : un + ' a confirmar'}</p>` : ''}
     </div>
   </button>`;
+}
+function prettyVersion(c) {
+  let v = ' ' + (c.box_origin || '') + ' ';
+  for (const w of norm(c.player_name).split(/\s+/)) v = v.replace(new RegExp('\\b' + w + '\\b', 'g'), ' ');
+  v = v.replace(/\b\d{1,2} (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec) \d{2}\b/g, ' ')
+       .replace(/\s+/g, ' ').trim();
+  return v.replace(/\b\w/g, ch => ch.toUpperCase()) || 'Versão do catálogo';
 }
 const pilotByArtId = () => new Map(cards.map(c => [c.external_refs?.efhub_id, c]).filter(([k]) => k));
 function catalogCard(row) { return pilotByArtId().get(row[0]) || rowToCard(row); }
@@ -79,40 +86,51 @@ function railHTML(title, sub, cardsHtml, extra = '') {
 function renderDiscovery() {
   const host = $('#discovery');
   if (!catalogRows) { host.innerHTML = ''; return; }
-  const mine = [...cards, ...squadRows.map(row => catalogCard(row))];
+  const mine = [...cards, ...squadRows.map(row => catalogCard(row))].sort((a, b) => (b.overall_max_confirmed || 0) - (a.overall_max_confirmed || 0));
   const packs = recentPacks(catalogRows, 3, 12);
   host.innerHTML =
     railHTML('🔥 Em alta', 'Maiores overalls do catálogo — toque para abrir a ficha.',
       trending(catalogRows, 12).map((row, i) => cardHTML(catalogCard(row), i)).join('')) +
     `<section class="rail-section"><div class="rail-head"><h2>📦 Pacotes recentes</h2></div>
       <p class="rail-sub">Lotes mais recentes do índice, agrupados pela data da fonte.</p>
-      ${packs.map(p => `<div class="pack-head"><h3>Lote de ${formatPackDate(p.date)}</h3><span>${p.total} cartas</span></div>
+      ${packs.map((p, pi) => `<div class="pack-head"><h3>Lote de ${formatPackDate(p.date)}</h3><span>${p.total} cartas</span><button type="button" class="rail-link" data-pack="${pi}">Ver lote →</button></div>
         <div class="rail">${p.rows.map((row, i) => cardHTML(catalogCard(row), i)).join('')}</div>`).join('')}
     </section>` +
     railHTML('⭐ Meu elenco', 'Suas cartas salvas neste aparelho.',
       mine.map(cardHTML).join(''),
       '<button type="button" class="rail-link" id="see-squad">Ver tudo →</button>');
+  host.querySelectorAll('[data-pack]').forEach(b => b.addEventListener('click', () => {
+    const p = packs[Number(b.dataset.pack)];
+    packView = { label: 'Lote de ' + formatPackDate(p.date), rows: p.allRows };
+    catalogShown = 48; render(); window.scrollTo({ top: 0 });
+  }));
   const see = $('#see-squad');
   if (see) see.addEventListener('click', () => setView('elenco', -1));
 }
 function render() {
   const q = $('#search').value;
-  const discovering = !q.trim() && filter === 'all';
+  const discovering = !q.trim() && filter === 'all' && !packView;
   $('#discovery').hidden = !discovering;
   if (!catalogRows) {
     $('#catalog-status').textContent = 'Carregando catálogo de cartas…';
     $('#cards').innerHTML = cards.map(cardHTML).join('');
   } else {
     if (discovering) renderDiscovery();
-    const { total, page } = searchCatalog(catalogRows, q, { type: filter, limit: catalogShown });
+    const { total, page } = packView && !q.trim() && filter === 'all'
+      ? { total: packView.rows.length, page: packView.rows.slice(0, catalogShown) }
+      : searchCatalog(catalogRows, q, { type: filter, limit: catalogShown });
     $('#catalog-status').textContent = discovering
       ? `Catálogo completo · ${catalogRows.length.toLocaleString('pt-BR')} cartas — maiores overalls primeiro`
-      : `${total} carta(s) encontrada(s) — mostrando ${page.length}`;
+      : packView && !q.trim() && filter === 'all'
+        ? `${packView.label} · ${total} cartas — limpe a busca ou toque em Todas para voltar`
+        : `${total} carta(s) encontrada(s) — mostrando ${page.length}`;
     $('#cards').innerHTML = page.map((row, i) => cardHTML(catalogCard(row), i)).join('') || '<p>Nenhuma carta encontrada. Confira a grafia do nome.</p>';
     $('#load-more').hidden = page.length >= total;
   }
   const added = squadRows.map(row => catalogCard(row));
-  $('#squad').innerHTML = [...cards, ...added].map(cardHTML).join('');
+  $('#squad').innerHTML = [...cards, ...added]
+    .sort((a, b) => (b.overall_max_confirmed || 0) - (a.overall_max_confirmed || 0))
+    .map(cardHTML).join('');
 }
 function attrRows(c, keys) {
   const a = c.base_attributes || {};
@@ -437,8 +455,8 @@ async function boot() {
   } catch { /* sem IndexedDB: app segue sem foto local */ }
   const types = ['all', 'epic', 'big_time', 'show_time', 'highlight', 'trending', 'featured', 'legendary', 'standard'];
   $('#chips').innerHTML = types.map(t => `<button data-t="${t}" class="${t === 'all' ? 'active' : ''}">${t === 'all' ? 'Todas' : TYPE_PT[t] || t}</button>`).join('');
-  $('#chips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; filter = b.dataset.t; catalogShown = 24; document.querySelectorAll('#chips button').forEach(x => x.classList.toggle('active', x === b)); render(); });
-  let timer; $('#search').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => { catalogShown = 24; render(); }, 150); });
+  $('#chips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; filter = b.dataset.t; catalogShown = 24; packView = null; document.querySelectorAll('#chips button').forEach(x => x.classList.toggle('active', x === b)); render(); });
+  let timer; $('#search').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => { catalogShown = 24; packView = null; render(); }, 150); });
   $('#load-more').addEventListener('click', () => { catalogShown += 24; render(); });
   render();
   try {

@@ -32,8 +32,8 @@ export function recentPacks(rows, groups = 3, perGroup = 12) {
   return [...byDate.values()]
     .sort((a, b) => (b.date.year - a.date.year) || (b.date.month - a.date.month) || (b.date.day - a.date.day))
     .slice(0, groups)
-    .map(g => ({ date: g.date, total: g.rows.length,
-      rows: g.rows.sort((a, b) => b[4] - a[4]).slice(0, perGroup) }));
+    .map(g => { const sorted = g.rows.sort((a, b) => b[4] - a[4]);
+      return { date: g.date, total: g.rows.length, allRows: sorted, rows: sorted.slice(0, perGroup) }; });
 }
 export function formatPackDate(d) {
   return `${d.day} de ${MONTH_PT[d.month]} de ${d.year}`;

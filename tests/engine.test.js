@@ -134,7 +134,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v16"));
+  assert.ok(sw.includes("ef-coach-v17"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -251,4 +251,18 @@ test('Home por descoberta: Em alta, Pacotes recentes e Meu elenco honestos', asy
   assert.ok(css.includes('.rail{display:flex') && css.includes('scroll-snap-type:x proximity'));
   // Deslize de página não briga com a rolagem horizontal das fileiras.
   assert.ok(app.includes("closest('input,select,textarea,.rail')"));
+});
+
+test('Correções da home: ordem, lote completo e versão legível', async () => {
+  const { searchCatalog } = await import('../engine/catalog.js');
+  const rows = [
+    ['1', 'A', 'CF', 'epic', 107, 'a-epic-17-dec-26'],
+    ['2', 'B', 'CF', 'epic', 109, 'b-epic-17-dec-26'],
+    ['3', 'C', 'CF', 'epic', 108, 'c-epic-17-dec-26']
+  ];
+  assert.deepEqual(searchCatalog(rows, '', {}).page.map(r => r[4]), [109, 108, 107]);
+  const app = read('js/app.js');
+  assert.ok(app.includes('prettyVersion(c)') && app.includes("'ficha a confirmar'"));
+  assert.ok(app.includes('data-pack=') && app.includes('packView = { label:'));
+  assert.ok(app.includes('sort((a, b) => (b.overall_max_confirmed || 0)'));
 });

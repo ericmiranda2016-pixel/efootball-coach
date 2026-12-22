@@ -19,7 +19,9 @@ export function searchCatalog(rows, query, { type = 'all', limit = 24, offset = 
     }
     hits.push(row);
   }
-  // Índice já vem ordenado por overall desc; busca por nome exato sobe primeiro.
+  // Maiores overalls primeiro sempre (o índice nem sempre vem ordenado);
+  // busca por nome exato sobe primeiro.
+  hits.sort((a, b) => b[4] - a[4]);
   if (q) hits.sort((a, b) => {
     const ea = norm(a[1]) === q ? 0 : norm(a[1]).startsWith(q) ? 1 : 2;
     const eb = norm(b[1]) === q ? 0 : norm(b[1]).startsWith(q) ? 1 : 2;
