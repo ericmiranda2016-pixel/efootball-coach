@@ -12,6 +12,7 @@ export const CATEGORIES = [
   { id:'lower_body', name_pt:'Força nas Pernas', attrs:['speed','kicking_power','stamina'] },
   { id:'aerial', name_pt:'Força Aérea', attrs:['jumping','physical_contact','heading'] },
   { id:'defending', name_pt:'Defesa', attrs:['defensive_awareness','defensive_engagement','tackling','aggression'] },
+  { id:'goalkeeping', name_pt:'Goleiro', attrs:['gk_awareness','gk_catching','gk_clearing','gk_reflexes','gk_reach'] },
 ];
 export const CATEGORY_MAX = 16;
 export function levelCost(level) { // custo do próximo nível (1-based)

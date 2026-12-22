@@ -63,9 +63,9 @@ export function rowToCard(row) {
       type: 'fonte_publica', name: 'eFootball LABO (índice de cartas)',
       url: slug ? `https://ef-labo.com/efootball/${slug}/` : 'https://ef-labo.com/',
       checked_at: '2026-12-22',
-      note: 'Nome, posição, tipo, overall máximo e ID da arte. Atributos/orçamento ainda não conferidos nesta carta.'
+      note: 'Nome, posição, tipo, overall máximo e ID da arte; ficha completa no fragmento local da carta.'
     }],
-    unverified_fields: ['base_attributes', 'progression_points_total', 'max_level', 'club_or_nation'],
+    unverified_fields: ['club_or_nation'],
     revision: 1
   };
 }

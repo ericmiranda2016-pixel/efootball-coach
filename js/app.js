@@ -12,11 +12,12 @@ let cards = [], filter = 'all', styleNames = {}, photos = {}, thresholds = [], b
 let catalogRows = null, catalogShown = 24, squadRows = [], packView = null, managers = [], lineup = null, selectedSlot = null, justDragged = false, compareIds = [], settings = { theme: 'gramado', managerStyle: 'Contra-ataque de Bola Longa', managerProf: 90 }, favorites = [], savedFormations = []; // packView: {label, rows} // catálogo pesquisável + elenco do usuário (IndexedDB)
 const TYPE_PT = { epic:'Epic', big_time:'Big Time', show_time:'Show Time', highlight:'Highlight', trending:'Trending', standard:'Standard', ballon_dor:'Bola de Ouro', featured:'Featured', legendary:'Legendary' };
 const POS_PT = { GK:'GOL', RB:'LD', LB:'LE', CB:'ZAG', DMF:'VOL', CMF:'MLG', AMF:'MAT', SS:'SA', CF:'CA', RWF:'PD', LWF:'PE', RMF:'MD', LMF:'ME' };
-const ATTR_PT = { attacking_awareness:'Consciência Ofensiva', ball_control:'Controle de Bola', dribbling:'Drible', tight_possession:'Condução Firme', low_pass:'Passe Rasteiro', lofted_pass:'Passe Alto', finishing:'Finalização', heading:'Cabeçada', set_piece_taking:'Bola Parada', curl:'Efeito', speed:'Velocidade', acceleration:'Aceleração', kicking_power:'Força do Chute', jumping:'Impulsão', physical_contact:'Contato Físico', balance:'Equilíbrio', stamina:'Resistência', defensive_awareness:'Consciência Defensiva', tackling:'Desarme', aggression:'Agressividade', defensive_engagement:'Engajamento Defensivo' };
+const ATTR_PT = { attacking_awareness:'Consciência Ofensiva', ball_control:'Controle de Bola', dribbling:'Drible', tight_possession:'Condução Firme', low_pass:'Passe Rasteiro', lofted_pass:'Passe Alto', finishing:'Finalização', heading:'Cabeçada', set_piece_taking:'Bola Parada', curl:'Efeito', speed:'Velocidade', acceleration:'Aceleração', kicking_power:'Força do Chute', jumping:'Impulsão', physical_contact:'Contato Físico', balance:'Equilíbrio', stamina:'Resistência', defensive_awareness:'Consciência Defensiva', tackling:'Desarme', aggression:'Agressividade', defensive_engagement:'Engajamento Defensivo', gk_awareness:'Consciência de Goleiro', gk_catching:'Defesa de Goleiro', gk_clearing:'Espalma de Goleiro', gk_reflexes:'Reflexos de Goleiro', gk_reach:'Alcance de Goleiro' };
 const GROUPS = [
   ['Ataque', ['attacking_awareness','ball_control','dribbling','tight_possession','low_pass','lofted_pass','finishing','heading','set_piece_taking','curl']],
   ['Defesa', ['defensive_awareness','tackling','aggression','defensive_engagement']],
-  ['Físico', ['speed','acceleration','kicking_power','jumping','physical_contact','balance','stamina']]
+  ['Físico', ['speed','acceleration','kicking_power','jumping','physical_contact','balance','stamina']],
+  ['Goleiro', ['gk_awareness','gk_catching','gk_clearing','gk_reflexes','gk_reach']]
 ];
 const MINI = { CF:[['speed','VEL'],['finishing','FIN'],['acceleration','ACE']], SS:[['dribbling','DRB'],['finishing','FIN'],['ball_control','CTR']],
   AMF:[['low_pass','PAS'],['ball_control','CTR'],['dribbling','DRB']], DMF:[['tackling','DES'],['defensive_awareness','DEF'],['low_pass','PAS']],
@@ -164,7 +165,7 @@ function fichaStatus(c) {
 // Visão geral/Habilidades/Builds, atributos em 2 colunas coloridos por faixa,
 // cápsulas de progressão + barra PTS fixa, ajuste tocando no atributo.
 // Identidade própria (verde-gramado/giz/latão); método adotado, marca não.
-const CAT_SHORT = { shooting:'CHU', passing:'PAS', dribbling:'DRI', dexterity:'DES', lower_body:'PER', aerial:'AÉR', defending:'DEF' };
+const CAT_SHORT = { shooting:'CHU', passing:'PAS', dribbling:'DRI', dexterity:'DES', lower_body:'PER', aerial:'AÉR', defending:'DEF', goalkeeping:'GOL' };
 const ATTR_CAT = {};
 for (const cat of CATEGORIES) for (const a of cat.attrs) ATTR_CAT[a] = cat.id;
 function detailHTML(c) {
@@ -268,9 +269,45 @@ function findCard(cardId) {
   }
   return null;
 }
+
+// Ficha completa sob demanda: fragmentos locais data/cards/{id%64}.json
+// gerados dos fragmentos públicos da LABO (fatos de jogo, fonte atribuída).
+const shardCache = {};
+const DETAIL_ATTRS = ['attacking_awareness','ball_control','dribbling','tight_possession','low_pass','lofted_pass','finishing','heading','set_piece_taking','curl','speed','acceleration','kicking_power','jumping','physical_contact','balance','stamina','defensive_awareness','tackling','defensive_engagement','aggression','gk_awareness','gk_catching','gk_clearing','gk_reflexes','gk_reach'];
+async function loadCardDetail(c) {
+  const id = c.catalog_id || c.external_refs?.efhub_id;
+  if (!id || c.base_attributes) return c;
+  const shard = Number(BigInt(id) % 64n);
+  if (!shardCache[shard]) {
+    try { shardCache[shard] = (await (await fetch(`data/cards/${shard}.json`)).json()).cards; }
+    catch { shardCache[shard] = {}; }
+  }
+  const d = shardCache[shard][id];
+  if (!d) return c;
+  const [attrs, levelCap, height, styleOff, styleDef, skills, pack, slot1, slot2] = d;
+  c.base_attributes = Object.fromEntries(DETAIL_ATTRS.map((k, i) => [k, attrs[i]]));
+  c.max_level = levelCap;
+  c.progression_points_total = Math.max(0, (levelCap - 1) * 2);
+  c.height_cm = height;
+  c.offensive_style_id = styleOff; c.defensive_style_id = styleDef;
+  c.factory_skills = skills;
+  if (pack) c.box_origin = pack;
+  c.second_booster_slot = slot2 ? true : c.second_booster_slot;
+  c.unverified_fields = (c.unverified_fields || []).filter(f =>
+    !['base_attributes','progression_points_total','max_level'].includes(f));
+  c.sources = [...(c.sources || []), { type:'fonte_publica', name:'eFootball LABO (ficha da carta)',
+    url:'https://ef-labo.com/', checked_at:'2026-12-22',
+    note:'Atributos base, estilos, habilidades, nível máximo e orçamento derivado (nível-1)×2.' }];
+  return c;
+}
+
 let pendingAlloc = null; // build vinda de link compartilhado (?card=..&CHU=..)
 function openDetail(cardId) {
   const c = findCard(cardId); if (!c) return;
+  if (!c.base_attributes && (c.catalog_id || c.external_refs?.efhub_id) && !c._detailTried) {
+    c._detailTried = true;
+    loadCardDetail(c).then(() => { if ($('#sheet-host').innerHTML) openDetail(cardId); });
+  }
   const host = $('#sheet-host');
   host.innerHTML = detailHTML(c);
   document.body.classList.add('hero-open');

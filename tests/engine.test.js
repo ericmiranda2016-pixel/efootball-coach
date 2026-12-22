@@ -111,7 +111,7 @@ test('elenco do usuário: adicionar, não duplicar e remover', () => {
   const card = rowToCard(row);
   assert.equal(card.base_attributes, null); // sem atributo inventado
   assert.equal(card.progression_points_total, null); // ficha bloqueada com aviso
-  assert.ok(card.unverified_fields.includes('base_attributes'));
+  assert.ok(!card.unverified_fields.includes('base_attributes')); // ficha vem do fragmento local
 });
 
 import { readFileSync } from 'node:fs';
@@ -134,7 +134,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v27"));
+  assert.ok(sw.includes("ef-coach-v28"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -361,4 +361,19 @@ test('Formações salvas nomeadas e favoritos', () => {
   assert.ok(app.includes('formation-save') && app.includes('formations:v1'));
   assert.ok(app.includes('fav-toggle') && app.includes('favorites:v1'));
   assert.ok(html.includes('id="favorites"'));
+});
+
+test('Fichas completas: 64 fragmentos locais com 15.658 cartas', () => {
+  let total = 0;
+  for (let i = 0; i < 64; i++) {
+    const shard = JSON.parse(read(`data/cards/${i}.json`));
+    total += Object.keys(shard.cards).length;
+    for (const [id, d] of Object.entries(shard.cards)) {
+      assert.equal(Number(BigInt(id) % 64n), i);
+      assert.equal(d[0].length, 26);
+    }
+  }
+  assert.equal(total, 15658);
+  const app = read('js/app.js');
+  assert.ok(app.includes('loadCardDetail') && app.includes('data/cards/'));
 });
