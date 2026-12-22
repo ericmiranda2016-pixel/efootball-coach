@@ -134,7 +134,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v15"));
+  assert.ok(sw.includes("ef-coach-v16"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -220,9 +220,35 @@ test('Frente 3: dock Liquid Glass contido e deslize lateral protegido', () => {
   assert.ok(frente3.includes('@supports not') && frente3.includes('prefers-reduced-transparency'));
   // Deslize: só em main, fora de campos, longe das bordas, intenção clara.
   assert.ok(app.includes("mainEl.addEventListener('touchstart'"));
-  assert.ok(app.includes("e.target.closest('input,select,textarea')"));
+  assert.ok(app.includes("e.target.closest('input,select,textarea,.rail')"));
   assert.ok(app.includes('t.clientX < 24') && app.includes('Math.abs(dx) < 64'));
   assert.ok(app.includes('Math.abs(dx) > Math.abs(dy) * 1.6'));
   assert.ok(app.includes('suppressClickUntil')); // deslize não abre carta sem querer
   assert.ok(app.includes("setView(next, dx < 0 ? -1 : 1)"));
+});
+
+test('Home por descoberta: Em alta, Pacotes recentes e Meu elenco honestos', async () => {
+  const { trending, recentPacks, parseSlugDate, formatPackDate } = await import('../engine/discovery.js');
+  const rows = [
+    ['1', 'Messi', 'SS', 'big_time', 111, 'lionel-messi-living-legends-2026'],
+    ['2', 'Messi', 'SS', 'epic', 109, 'lionel-messi-epic-17-dec-26'],
+    ['3', 'Rooney', 'SS', 'epic', 109, 'wayne-rooney-epic-manchester-united-17-dec-26'],
+    ['4', 'Zlatan', 'CF', 'epic', 109, 'zlatan-epic-21-dec-26'],
+    ['5', 'Best', 'RWF', 'big_time', 109, 'george-best-big-time-29-may-68']
+  ];
+  // Em alta: maior overall, sem repetir jogador.
+  assert.deepEqual(trending(rows, 3).map(r => r[1]), ['Messi', 'Rooney', 'Zlatan']);
+  // Pacotes: só datas 25/26 do slug, lote mais recente primeiro.
+  assert.equal(parseSlugDate('george-best-big-time-29-may-68'), null);
+  const packs = recentPacks(rows, 3, 12);
+  assert.equal(packs.length, 2);
+  assert.equal(formatPackDate(packs[0].date), '21 de dez de 2026');
+  assert.equal(packs[1].total, 2);
+  const app = read('js/app.js'), html = read('index.html'), css = read('css/app.css');
+  assert.ok(app.includes('🔥 Em alta') && app.includes('📦 Pacotes recentes') && app.includes('⭐ Meu elenco'));
+  assert.ok(app.includes("$('#discovery').hidden = !discovering"));
+  assert.ok(html.includes('id="discovery"') && html.includes('>Início</button>'));
+  assert.ok(css.includes('.rail{display:flex') && css.includes('scroll-snap-type:x proximity'));
+  // Deslize de página não briga com a rolagem horizontal das fileiras.
+  assert.ok(app.includes("closest('input,select,textarea,.rail')"));
 });

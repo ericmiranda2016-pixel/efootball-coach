@@ -321,3 +321,18 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 .attr-grid{display:block;columns:2;column-gap:20px}
 .attr-group{break-inside:avoid}
 .actions label.btn{display:inline-flex;align-items:center;justify-content:center}
+
+/* Home por descoberta (22/12): Em alta, Pacotes recentes, Meu elenco em
+   fileiras horizontais com encaixe; busca/filtro esconde a descoberta. */
+.rail-section{margin:22px 0 6px}
+.rail-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.rail-head h2{margin:0;font-family:Georgia,'Times New Roman',serif;font-size:23px;letter-spacing:.01em}
+.rail-sub{margin:4px 0 10px;color:var(--text-secondary);font-size:13px}
+.rail-link{background:none;border:0;color:var(--brass);font-weight:700;font-size:14px;cursor:pointer;min-height:44px}
+.rail{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 12px;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.rail::-webkit-scrollbar{display:none}
+.rail .card{flex:0 0 138px;scroll-snap-align:start}
+.pack-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:14px 0 2px}
+.pack-head h3{margin:0;font-size:16px}
+.pack-head span{color:var(--text-secondary);font-size:12.5px;white-space:nowrap}
+#search{width:100%;min-height:52px;border-radius:999px;padding:0 20px;font-size:16px}

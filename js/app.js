@@ -2,6 +2,7 @@ import { frameClass, artUrl } from '../engine/media.js';
 import { CATEGORIES, CATEGORY_MAX, allocationCost, categoryCost, levelCost, effectiveAttributes, estimateOverall, estimateLevel } from '../engine/progression.js';
 import { storage } from '../engine/storage.js';
 import { searchCatalog, rowToCard, addToSquad, removeFromSquad, inSquad } from '../engine/catalog.js';
+import { trending, recentPacks, formatPackDate } from '../engine/discovery.js';
 const $ = s => document.querySelector(s);
 const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -68,16 +69,45 @@ function cardHTML(c, i) {
 }
 const pilotByArtId = () => new Map(cards.map(c => [c.external_refs?.efhub_id, c]).filter(([k]) => k));
 function catalogCard(row) { return pilotByArtId().get(row[0]) || rowToCard(row); }
+function railHTML(title, sub, cardsHtml, extra = '') {
+  return `<section class="rail-section">
+    <div class="rail-head"><h2>${title}</h2>${extra}</div>
+    ${sub ? `<p class="rail-sub">${sub}</p>` : ''}
+    <div class="rail">${cardsHtml}</div>
+  </section>`;
+}
+function renderDiscovery() {
+  const host = $('#discovery');
+  if (!catalogRows) { host.innerHTML = ''; return; }
+  const mine = [...cards, ...squadRows.map(row => catalogCard(row))];
+  const packs = recentPacks(catalogRows, 3, 12);
+  host.innerHTML =
+    railHTML('🔥 Em alta', 'Maiores overalls do catálogo — toque para abrir a ficha.',
+      trending(catalogRows, 12).map((row, i) => cardHTML(catalogCard(row), i)).join('')) +
+    `<section class="rail-section"><div class="rail-head"><h2>📦 Pacotes recentes</h2></div>
+      <p class="rail-sub">Lotes mais recentes do índice, agrupados pela data da fonte.</p>
+      ${packs.map(p => `<div class="pack-head"><h3>Lote de ${formatPackDate(p.date)}</h3><span>${p.total} cartas</span></div>
+        <div class="rail">${p.rows.map((row, i) => cardHTML(catalogCard(row), i)).join('')}</div>`).join('')}
+    </section>` +
+    railHTML('⭐ Meu elenco', 'Suas cartas salvas neste aparelho.',
+      mine.map(cardHTML).join(''),
+      '<button type="button" class="rail-link" id="see-squad">Ver tudo →</button>');
+  const see = $('#see-squad');
+  if (see) see.addEventListener('click', () => setView('elenco', -1));
+}
 function render() {
   const q = $('#search').value;
+  const discovering = !q.trim() && filter === 'all';
+  $('#discovery').hidden = !discovering;
   if (!catalogRows) {
     $('#catalog-status').textContent = 'Carregando catálogo de cartas…';
     $('#cards').innerHTML = cards.map(cardHTML).join('');
   } else {
+    if (discovering) renderDiscovery();
     const { total, page } = searchCatalog(catalogRows, q, { type: filter, limit: catalogShown });
-    $('#catalog-status').textContent = q.trim() || filter !== 'all'
-      ? `${total} carta(s) encontrada(s) — mostrando ${page.length}`
-      : `${catalogRows.length.toLocaleString('pt-BR')} cartas no catálogo — pesquise o jogador e escolha a sua versão. Maiores overalls primeiro:`;
+    $('#catalog-status').textContent = discovering
+      ? `Catálogo completo · ${catalogRows.length.toLocaleString('pt-BR')} cartas — maiores overalls primeiro`
+      : `${total} carta(s) encontrada(s) — mostrando ${page.length}`;
     $('#cards').innerHTML = page.map((row, i) => cardHTML(catalogCard(row), i)).join('') || '<p>Nenhuma carta encontrada. Confira a grafia do nome.</p>';
     $('#load-more').hidden = page.length >= total;
   }
@@ -462,7 +492,7 @@ const mainEl = document.querySelector('main');
 mainEl.addEventListener('touchstart', e => {
   const t = e.touches[0];
   if (e.touches.length !== 1 || t.clientX < 24 || t.clientX > innerWidth - 24 ||
-      e.target.closest('input,select,textarea')) { swipe = null; return; }
+      e.target.closest('input,select,textarea,.rail')) { swipe = null; return; }
   swipe = { x: t.clientX, y: t.clientY, horizontal: false };
 }, { passive: true });
 mainEl.addEventListener('touchmove', e => {
