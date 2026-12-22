@@ -117,18 +117,26 @@ test('elenco do usuário: adicionar, não duplicar e remover', () => {
 import { readFileSync } from 'node:fs';
 const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 
-test('correção .6: placeholder premium sem selo cobrindo overall', () => {
+test('correção .7: placeholder sem nenhuma sobreposição', () => {
   const app = read('js/app.js'), css = read('css/app.css');
   assert.ok(app.includes('placeholderHTML'));
-  assert.ok(app.includes('ph-head') && app.includes('ph-badge'));
-  assert.ok(css.includes('.ph-ovr .overall'));
+  assert.ok(app.includes('ph-top') && app.includes('ph-badge'));
+  assert.ok(!app.includes('ph-head') && !app.includes('ph-ovr')); // layout antigo fora
+  // Causa do defeito: regra legada posicionava o selo absoluto sobre o overall.
+  assert.ok(css.includes('.card.compact .badge:not(.ph-badge)'));
+  assert.ok(css.includes('.placeholder .ph-badge{position:static')); // selo em linha própria
+  assert.ok(css.includes('white-space:nowrap')); // selo horizontal, nunca pílula vertical
+  assert.ok(css.includes('grid-template-rows:auto auto minmax(0,1fr) auto')); // linhas separadas
+  assert.ok(!css.includes('radial-gradient(120%')); // sem arco ciano sobre as iniciais
   assert.ok(css.includes('.placeholder-hero')); // mesmo padrão no detalhe
-  assert.ok(!css.includes('.art-wrap.no-art::before{content:"";position:absolute;inset:0')); // listra não cruza texto
+  assert.ok(!css.includes('.art-wrap.no-art::before')); // sem textura cruzando texto
 });
 
-test('correção .6: atualização sem cache preso e sem apagar IndexedDB', () => {
+test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v6"));
+  assert.ok(sw.includes("ef-coach-v7"));
+  assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
+  assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
   assert.ok(!sw.includes("return hit || net")); // sem stale-while-revalidate nos dados
   assert.ok(sw.includes('SKIP_WAITING') && sw.includes('clients.claim'));

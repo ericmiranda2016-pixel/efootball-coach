@@ -37,9 +37,11 @@ function cardArt(c) {
 }
 function placeholderHTML(c, pos, hero=false) {
   const label = versionUnknown(c) ? 'a confirmar' : (TYPE_PT[c.card_type] || c.card_type);
+  // Layout em linhas separadas, sem nenhuma sobreposição:
+  // linha 1 overall + posição · linha 2 selo · centro iniciais · base nome inteiro.
   return `<div class="placeholder${hero ? ' placeholder-hero' : ''}">
-    <div class="ph-head"><div class="ph-ovr"><span class="overall">${c.overall_max_confirmed ?? '—'}</span><span class="pos">${pos}</span></div>
-    <span class="badge badge-small ph-badge">${esc(label)}</span></div>
+    <div class="ph-top"><span class="overall">${c.overall_max_confirmed ?? '—'}</span><span class="pos">${pos}</span></div>
+    <span class="badge ph-badge">${esc(label)}</span>
     <span class="watermark" aria-hidden="true">${esc(initials(c.player_name))}</span>
     <span class="ph-name">${esc(c.player_name)}</span>
   </div>`;
@@ -322,7 +324,8 @@ function showUpdateBanner(reg) {
   banner.hidden = false;
   $('#update-now').onclick = () => {
     sessionStorage.setItem('ef-update-accepted', '1');
-    if (reg?.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+    const waiting = reg?.waiting || reg?.installing;
+    if (waiting) waiting.postMessage({ type: 'SKIP_WAITING' });
     // controllerchange recarrega; se não houver troca, recarrega direto.
     setTimeout(() => location.reload(), 600);
   };
@@ -342,9 +345,16 @@ if ('serviceWorker' in navigator) {
         if (sw.state === 'installed' && navigator.serviceWorker.controller) showUpdateBanner(reg);
       });
     });
-    reg.update().catch(() => {});
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
-    window.addEventListener('focus', () => reg.update().catch(() => {}));
+    const checkUpdate = () => {
+      if (reg.waiting && navigator.serviceWorker.controller) showUpdateBanner(reg);
+      reg.update().catch(() => {});
+    };
+    checkUpdate();
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
+    window.addEventListener('focus', checkUpdate);
+    // Página aberta durante uma publicação: checa a cada 5 min e o banner
+    // aparece sem precisar sair e voltar (updatefound -> installed -> banner).
+    setInterval(checkUpdate, 5 * 60 * 1000);
   }).catch(() => {});
 }
 boot();
