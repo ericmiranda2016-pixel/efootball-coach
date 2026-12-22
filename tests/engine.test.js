@@ -134,7 +134,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v9"));
+  assert.ok(sw.includes("ef-coach-v10"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -174,4 +174,25 @@ test('Frente 1: carta hero domina, ficha recolhida em bottom sheet', () => {
   assert.ok(css.includes('.hero-card-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2}'));
   // Acessibilidade: diálogo rotulado, aria-expanded, Escape fecha ficha antes da carta.
   assert.ok(app.includes('aria-haspopup="dialog"') && app.includes("e.key !== 'Escape'"));
+});
+
+test('Frente 2: fundo editorial clássico, 3D só na ação principal, simetria', () => {
+  const css = read('css/app.css');
+  const frente2 = css.slice(css.indexOf('Frente 2 (22/12)'));
+  // Paleta gramado/giz/latão, sem neon: acento não é mais o ciano brilhante.
+  assert.ok(frente2.includes('--bg-app:#0C1210') && frente2.includes('--brass:#C9A86A'));
+  assert.ok(frente2.includes('--accent-cyan:#C9A86A'));
+  assert.ok(!frente2.includes('#00D4FF'));
+  // Campo clássico discreto: faixas de grama + círculo central e linha de giz.
+  assert.ok(frente2.includes('repeating-linear-gradient(90deg'));
+  assert.ok(frente2.includes('body::before') && frente2.includes('border-radius:50%'));
+  // Editorial: título serifado com kicker, respiros 16/24.
+  assert.ok(frente2.includes("font-family:Georgia"));
+  assert.ok(frente2.includes('main{padding:16px}') && frente2.includes('#load-more{margin-top:24px}'));
+  // 3D físico só no botão principal, com afundamento real ao tocar.
+  assert.ok(frente2.includes('.btn.primary{background:linear-gradient(180deg,#D8BC7E,#B8934F)'));
+  assert.ok(frente2.includes('box-shadow:0 4px 0 var(--brass-dark)'));
+  assert.ok(frente2.includes('.btn.primary:active{transform:translateY(3px)'));
+  // Liquid Glass é a Frente 3: barra inferior segue sólida aqui.
+  assert.ok(frente2.includes('#tabs{background:rgba(12,18,16,.97);backdrop-filter:none'));
 });

@@ -17,3 +17,14 @@ Rotina mínima de 15 min após a atualização do jogo:
 - Da base 2026-12-22.6 em diante, quem já está com o app aberto recebe o aviso "Nova versão disponível — Toque para atualizar" sem precisar sair: a página checa atualização ao abrir, ao focar, ao voltar para a aba e a cada 5 minutos; o SW novo instala em espera (`updatefound` → `installed`) e o banner aparece. O toque manda `SKIP_WAITING` e a página recarrega uma vez no `controllerchange` — nunca no meio do uso sem o toque.
 - Quem estava numa versão anterior à .6 não tinha o código do banner: a troca acontece ao sair e voltar. Isso é esperado e não se repete da .6 em diante.
 - Toda publicação sobe `data_version` em `data/index.json` e a versão do cache em `sw.js` juntas.
+
+## Estado em 22/12/2026 14:02 (pausa do Eric — internet caindo)
+- Commit da base 2026-12-22.8 (selo "a confirmar" sem truncar) está no repo, mas o GitHub Pages ainda servia a .7 após 15 min de vigia; deploy pendente de propagação, sem erro de build no deploy anterior.
+- Frente 1 (carta hero + ficha recolhida) aprovada pelo Eric, execução pausada antes de começar; retomar quando ele chamar.
+- Catálogo de etapas das Frentes 1–4 definido com o Gemini e aprovado em rumo; cada frente só executa com OK item a item e verificação visual pós-commit.
+
+## Estado em 22/12/2026 14:23 (Frente 1 publicada e verificada)
+- Eric retomou ("Pode continuar"). Frente 1 (carta hero dominando a tela, ficha recolhida em bottom sheet 50%→90%) publicada: commit a40dfe86, base 2026-12-22.9, cache ef-coach-v9, 15/15 testes. Pages pulou a .8 e serviu a .9 direto, incluindo a correção do selo "A CONFIRMAR".
+- Correções pré-subida: proporção da carta hero sem cortar bordas da arte no iPhone; arte que falha revela placeholder legível (grid e hero).
+- Verificação visual pós-commit no navegador (desktop): hero Rooney sem ficha embaixo, 3 micro-sinais, folha abre/expande/fecha, Elenco 5 sem arte íntegras com selo inteiro, Schmeichel hero placeholder + ficha bloqueada honesta. Prova no iPhone do Eric segue pendente.
+- Frentes 2 (fundo editorial/3D seletivo/simetria), 3 (Liquid Glass + deslize) e 4 (escalação + coach explicável) aguardam OK item a item.
