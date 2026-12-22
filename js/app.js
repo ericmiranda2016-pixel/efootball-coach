@@ -90,7 +90,9 @@ function renderDiscovery() {
   const packs = recentPacks(catalogRows, 3, 12);
   host.innerHTML =
     railHTML('🔥 Em alta', 'Maiores overalls do catálogo — toque para abrir a ficha.',
-      trending(catalogRows, 12).map((row, i) => cardHTML(catalogCard(row), i)).join('')) +
+      trending(catalogRows, 16).map(row => catalogCard(row))
+        .sort((a, b) => (b.overall_max_confirmed || 0) - (a.overall_max_confirmed || 0))
+        .slice(0, 12).map((c, i) => cardHTML(c, i)).join('')) +
     `<section class="rail-section"><div class="rail-head"><h2>📦 Pacotes recentes</h2></div>
       <p class="rail-sub">Lotes mais recentes do índice, agrupados pela data da fonte.</p>
       ${packs.map((p, pi) => `<div class="pack-head"><h3>Lote de ${formatPackDate(p.date)}</h3><span>${p.total} cartas</span><button type="button" class="rail-link" data-pack="${pi}">Ver lote →</button></div>
@@ -116,15 +118,21 @@ function render() {
     $('#cards').innerHTML = cards.map(cardHTML).join('');
   } else {
     if (discovering) renderDiscovery();
-    const { total, page } = packView && !q.trim() && filter === 'all'
-      ? { total: packView.rows.length, page: packView.rows.slice(0, catalogShown) }
-      : searchCatalog(catalogRows, q, { type: filter, limit: catalogShown });
+    // Ordena pelo overall EXIBIDO (carta piloto pode diferir 1 ponto do índice).
+    const byShown = rows => rows.map(row => catalogCard(row))
+      .sort((a, b) => (b.overall_max_confirmed || 0) - (a.overall_max_confirmed || 0));
+    const found = packView && !q.trim() && filter === 'all'
+      ? { total: packView.rows.length, page: byShown(packView.rows).slice(0, catalogShown) }
+      : (() => { const r = searchCatalog(catalogRows, q, { type: filter, limit: catalogRows.length });
+          return { total: r.total, page: q.trim() ? r.page.slice(0, catalogShown).map(row => catalogCard(row))
+            : byShown(r.page).slice(0, catalogShown) }; })();
+    const { total, page } = found;
     $('#catalog-status').textContent = discovering
       ? `Catálogo completo · ${catalogRows.length.toLocaleString('pt-BR')} cartas — maiores overalls primeiro`
       : packView && !q.trim() && filter === 'all'
         ? `${packView.label} · ${total} cartas — limpe a busca ou toque em Todas para voltar`
         : `${total} carta(s) encontrada(s) — mostrando ${page.length}`;
-    $('#cards').innerHTML = page.map((row, i) => cardHTML(catalogCard(row), i)).join('') || '<p>Nenhuma carta encontrada. Confira a grafia do nome.</p>';
+    $('#cards').innerHTML = page.map((c, i) => cardHTML(c, i)).join('') || '<p>Nenhuma carta encontrada. Confira a grafia do nome.</p>';
     $('#load-more').hidden = page.length >= total;
   }
   const added = squadRows.map(row => catalogCard(row));

@@ -134,7 +134,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v17"));
+  assert.ok(sw.includes("ef-coach-v18"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -265,4 +265,10 @@ test('Correções da home: ordem, lote completo e versão legível', async () =>
   assert.ok(app.includes('prettyVersion(c)') && app.includes("'ficha a confirmar'"));
   assert.ok(app.includes('data-pack=') && app.includes('packView = { label:'));
   assert.ok(app.includes('sort((a, b) => (b.overall_max_confirmed || 0)'));
+});
+
+test('Catálogo ordena pelo overall exibido, não só pelo índice', () => {
+  const app = read('js/app.js');
+  assert.ok(app.includes('Ordena pelo overall EXIBIDO'));
+  assert.ok(app.includes('byShown(packView.rows)'));
 });
