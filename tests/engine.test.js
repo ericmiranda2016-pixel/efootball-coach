@@ -29,11 +29,8 @@ test('Pacote 1: elenco real com 11 cartas e atributo só com fonte', () => {
   assert.equal(pilot.cards.length, 11);
   for (const c of pilot.cards) assert.deepEqual(validateAttributes(c), [], c.card_id);
   const withAttrs = pilot.cards.filter(c => c.base_attributes);
-  assert.equal(withAttrs.length, 6); // 6 piloto identificadas; 5 do print sem versão seguem sem atributo
-  for (const c of pilot.cards.filter(c => ['Schmeichel','Rui Costa'].includes(c.player_name))) {
-    assert.equal(c.base_attributes, null);
-    assert.ok(c.unverified_fields.includes('card_type'));
-  }
+  assert.equal(withAttrs.length, 6); // 6 com atributo no piloto; as outras 5 resolvem pela ficha completa do catálogo (ID confirmado)
+  for (const c of pilot.cards) assert.ok(c.external_refs.efhub_id, c.player_name); // 11/11 versões confirmadas 22/12
 });
 test('Pacote 1: atributo sem fonte é barrado', () => {
   const fake = { card_id: 'x_01', base_attributes: { speed: 99 }, sources: [] };
@@ -46,11 +43,12 @@ import { allocationCost, categoryCost, effectiveAttributes, estimateOverall } fr
 test('arte automática: URL montada só com ID verificado', () => {
   const rooney = pilot.cards.find(c => c.player_name === 'Rooney');
   assert.equal(artUrl(rooney), 'https://boooost.jp/img/p/88047634878520.webp');
-  const semVersao = pilot.cards.find(c => c.player_name === 'Schmeichel');
-  assert.equal(artId(semVersao), null);
-  assert.equal(artUrl(semVersao), null); // fallback moldura, nunca chute de ID
+  const rui = pilot.cards.find(c => c.player_name === 'Rui Costa');
+  assert.equal(artUrl(rui), 'https://boooost.jp/img/p/88045755964125.webp'); // MAT Epic 2026 confirmado pelo Eric 22/12
+  const schmeichel = pilot.cards.find(c => c.player_name === 'Schmeichel');
+  assert.equal(artUrl(schmeichel), 'https://boooost.jp/img/p/88040387255015.webp'); // Epic 2026 confirmado pelo Eric 22/12
   const resolvidas = pilot.cards.filter(c => artUrl(c));
-  assert.equal(resolvidas.length, 9); // +Lahm/Cannavaro/Costacurta ligados 22/12
+  assert.equal(resolvidas.length, 11); // elenco piloto inteiro com arte 22/12
 });
 test('progressão: custo crescente bate com fichas reais conhecidas', () => {
   assert.equal(categoryCost(4), 4);
@@ -134,7 +132,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v30"));
+  assert.ok(sw.includes("ef-coach-v31"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando

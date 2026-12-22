@@ -1,828 +1,816 @@
 {
-  "schema_version": "1.0.0",
-  "box_id": "pilot_eric_2026_12_22",
-  "name": "Piloto — elenco do Eric (22/12/2026)",
-  "cards": [
+ "schema_version": "1.0.0",
+ "box_id": "pilot_eric_2026_12_22",
+ "name": "Piloto — elenco do Eric (22/12/2026)",
+ "cards": [
+  {
+   "card_id": "rodri_highlight_espanha_2026_01",
+   "player_name": "Rodri",
+   "card_type": "highlight",
+   "club_or_nation": "Espanha",
+   "box_origin": null,
+   "release_date": "2026-09-10",
+   "position_main": "DMF",
+   "overall_max_confirmed": 101,
+   "overall_note": "Overall máximo do print do time do Eric em 22/12/2026 (com técnico/ficha dele). 102 com ímpeto Técnica.",
+   "max_level": 30,
+   "progression_points_total": 58,
+   "offensive_style_id": "orchestrator",
+   "defensive_style_id": "pass_disruptor",
+   "fixed_booster": "Técnica (ímpeto do Eric)",
+   "second_booster_slot": false,
+   "special_skills": [],
+   "factory_skills": null,
+   "base_attributes": {
+    "defensive_awareness": 79,
+    "tackling": 76,
+    "defensive_engagement": 82,
+    "aggression": 78,
+    "speed": 73,
+    "acceleration": 73,
+    "stamina": 79,
+    "low_pass": 79,
+    "lofted_pass": 75,
+    "ball_control": 77,
+    "tight_possession": 81,
+    "physical_contact": 79
+   },
+   "external_refs": {
+    "pesdb_id": null,
+    "efhub_id": "105874165182687",
+    "efootbase_id": "105874165182687",
+    "pesmaster_id": null,
+    "art_source": "boooost"
+   },
+   "sources": [
     {
-      "card_id": "rodri_highlight_espanha_2026_01",
-      "player_name": "Rodri",
-      "card_type": "highlight",
-      "club_or_nation": "Espanha",
-      "box_origin": null,
-      "release_date": "2026-09-10",
-      "position_main": "DMF",
-      "overall_max_confirmed": 101,
-      "overall_note": "Overall máximo do print do time do Eric em 22/12/2026 (com técnico/ficha dele). 102 com ímpeto Técnica.",
-      "max_level": 30,
-      "progression_points_total": 58,
-      "offensive_style_id": "orchestrator",
-      "defensive_style_id": "pass_disruptor",
-      "fixed_booster": "Técnica (ímpeto do Eric)",
-      "second_booster_slot": false,
-      "special_skills": [],
-      "factory_skills": null,
-      "base_attributes": {
-        "defensive_awareness": 79,
-        "tackling": 76,
-        "defensive_engagement": 82,
-        "aggression": 78,
-        "speed": 73,
-        "acceleration": 73,
-        "stamina": 79,
-        "low_pass": 79,
-        "lofted_pass": 75,
-        "ball_control": 77,
-        "tight_possession": 81,
-        "physical_contact": 79
-      },
-      "external_refs": {
-        "pesdb_id": null,
-        "efhub_id": "105874165182687",
-        "efootbase_id": "105874165182687",
-        "pesmaster_id": null,
-        "art_source": "boooost"
-      },
-      "sources": [
-        {
-          "type": "print_usuario",
-          "checked_at": "2026-12-22"
-        },
-        {
-          "type": "fonte_anterior_registrada",
-          "name": "eFootball LABO",
-          "checked_at": "2026-12-22",
-          "note": "Base Lv1 parcial registrada anteriormente; demais atributos a confirmar."
-        },
-        {
-          "type": "fonte_publica",
-          "name": "ID da carta e arte automática conferidos",
-          "url": "https://efootbase.com/players/110815/105874165182687?pas=8&dri=6&dex=4&lbs=10&aer=4&def=8&b2=stealing1",
-          "checked_at": "2026-12-22",
-          "note": "Arte resolve em boooost.jp/img/p/{id}.webp (HTTP 200 image/webp conferido); nenhuma imagem commitada."
-        }
-      ],
-      "revision": 3,
-      "unverified_fields": [
-        "factory_skills",
-        "base_attributes_partial",
-        "booster_effects"
-      ],
-      "height_cm": 190,
-      "strong_foot": "Direito",
-      "overall_base": 85,
-      "booster_effects": []
+     "type": "print_usuario",
+     "checked_at": "2026-12-22"
     },
     {
-      "card_id": "rooney_epic_manutd_2026_01",
-      "player_name": "Rooney",
-      "card_type": "epic",
-      "club_or_nation": "Manchester United",
-      "box_origin": null,
-      "release_date": "2026-12-17",
-      "position_main": "SS",
-      "overall_max_confirmed": 108,
-      "overall_note": "Overall máximo do print do time do Eric em 22/12/2026 (com técnico/ficha dele).",
-      "max_level": 33,
-      "progression_points_total": 64,
-      "offensive_style_id": "hole_player",
-      "defensive_style_id": "front_line_poacher",
-      "fixed_booster": "Chute +4",
-      "second_booster_slot": true,
-      "special_skills": [
-        "Finalização Fenomenal",
-        "Passe Fenomenal",
-        "Pés Magnéticos"
-      ],
-      "factory_skills": [
-        "Long-range Curler",
-        "Long-range Shooting",
-        "Rising Shot",
-        "First-time Shot",
-        "One-touch Pass",
-        "Through Passing",
-        "Fighting Spirit"
-      ],
-      "base_attributes": {
-        "attacking_awareness": 82,
-        "ball_control": 77,
-        "dribbling": 80,
-        "tight_possession": 81,
-        "low_pass": 79,
-        "lofted_pass": 77,
-        "finishing": 76,
-        "heading": 75,
-        "set_piece_taking": 76,
-        "curl": 76,
-        "speed": 78,
-        "acceleration": 80,
-        "kicking_power": 80,
-        "jumping": 75,
-        "physical_contact": 76,
-        "balance": 79,
-        "stamina": 75,
-        "defensive_awareness": 54,
-        "tackling": 53,
-        "aggression": 56,
-        "defensive_engagement": 55
-      },
-      "external_refs": {
-        "pesdb_id": null,
-        "efhub_id": "88047634878520",
-        "efootbase_id": "88047634878520",
-        "pesmaster_id": null,
-        "art_source": "boooost"
-      },
-      "sources": [
-        {
-          "type": "print_usuario",
-          "checked_at": "2026-12-22"
-        },
-        {
-          "type": "fonte_publica",
-          "name": "eFootball LABO",
-          "url": "https://ef-labo.com/efootball/wayne-rooney-epic-manchester-united-17-dec-26/",
-          "checked_at": "2026-12-22"
-        },
-        {
-          "type": "fonte_publica",
-          "name": "ID da carta e arte automática conferidos",
-          "url": "https://efootballbuild-4a791.web.app/build/wayne-rooney-88047634878520/",
-          "checked_at": "2026-12-22",
-          "note": "Arte resolve em boooost.jp/img/p/{id}.webp (HTTP 200 image/webp conferido); nenhuma imagem commitada."
-        }
-      ],
-      "revision": 3,
-      "unverified_fields": [],
-      "height_cm": 176,
-      "strong_foot": "Direito",
-      "overall_base": 88,
-      "booster_effects": [
-        {
-          "name": "Shooting",
-          "value": 4,
-          "attributes": [
-            "ball_control",
-            "finishing",
-            "kicking_power",
-            "physical_contact"
-          ],
-          "slot": 1
-        }
-      ]
+     "type": "fonte_anterior_registrada",
+     "name": "eFootball LABO",
+     "checked_at": "2026-12-22",
+     "note": "Base Lv1 parcial registrada anteriormente; demais atributos a confirmar."
     },
     {
-      "card_id": "tevez_epic_manutd_2026_01",
-      "player_name": "Tevez",
-      "card_type": "epic",
-      "club_or_nation": "Manchester United",
-      "box_origin": null,
-      "release_date": "2026-12-17",
-      "position_main": "CF",
-      "overall_max_confirmed": 107,
-      "overall_note": "Overall máximo do print do time do Eric em 22/12/2026 (com técnico/ficha dele).",
-      "max_level": 34,
-      "progression_points_total": 66,
-      "offensive_style_id": "deep_lying_forward",
-      "defensive_style_id": "front_line_pressure",
-      "fixed_booster": "Strength +4",
-      "second_booster_slot": true,
-      "special_skills": [
-        "Arrancada de Aceleração",
-        "Low Screamer"
-      ],
-      "factory_skills": [
-        "Double Touch",
-        "Long-range Curler",
-        "Long-range Shooting",
-        "Dipping Shot",
-        "First-time Shot",
-        "Outside Curler",
-        "Track Back",
-        "Fighting Spirit"
-      ],
-      "base_attributes": {
-        "attacking_awareness": 81,
-        "ball_control": 82,
-        "dribbling": 82,
-        "tight_possession": 83,
-        "low_pass": 69,
-        "lofted_pass": 65,
-        "finishing": 79,
-        "heading": 68,
-        "set_piece_taking": 73,
-        "curl": 74,
-        "speed": 75,
-        "acceleration": 81,
-        "kicking_power": 78,
-        "jumping": 70,
-        "physical_contact": 75,
-        "balance": 80,
-        "stamina": 76,
-        "defensive_awareness": 54,
-        "tackling": 56,
-        "aggression": 70,
-        "defensive_engagement": 64
-      },
-      "external_refs": {
-        "pesdb_id": null,
-        "efhub_id": "88047634878080",
-        "efootbase_id": "88047634878080",
-        "pesmaster_id": null,
-        "art_source": "boooost"
-      },
-      "sources": [
-        {
-          "type": "print_usuario",
-          "checked_at": "2026-12-22"
-        },
-        {
-          "type": "fonte_publica",
-          "name": "eFootball LABO",
-          "url": "https://ef-labo.com/efootball/carlos-tevez-epic-manchester-united-17-dec-26/",
-          "checked_at": "2026-12-22"
-        },
-        {
-          "type": "fonte_publica",
-          "name": "ID da carta e arte automática conferidos",
-          "url": "https://efootballbuild-4a791.web.app/build/carlos-tevez-88047634878080/",
-          "checked_at": "2026-12-22",
-          "note": "Arte resolve em boooost.jp/img/p/{id}.webp (HTTP 200 image/webp conferido); nenhuma imagem commitada."
-        }
-      ],
-      "revision": 3,
-      "unverified_fields": [],
-      "strong_foot": "Direito",
-      "height_cm": 171,
-      "overall_base": 88,
-      "booster_effects": [
-        {
-          "name": "Strength",
-          "value": 4,
-          "attributes": [
-            "kicking_power",
-            "speed",
-            "physical_contact",
-            "jumping"
-          ],
-          "slot": 1
-        }
-      ]
-    },
-    {
-      "card_id": "mbappe_ballon_dor_2026_01",
-      "player_name": "Mbappé",
-      "card_type": "ballon_dor",
-      "club_or_nation": "França",
-      "box_origin": "World Player of the Year 2026",
-      "release_date": "2026",
-      "position_main": "CF",
-      "overall_max_confirmed": 107,
-      "overall_note": "Overall máximo do print do time do Eric em 22/12/2026 (com técnico/ficha dele).",
-      "max_level": 32,
-      "progression_points_total": 62,
-      "offensive_style_id": "goal_poacher",
-      "defensive_style_id": "attack_outlet",
-      "fixed_booster": "Agility +4; Finishing +6",
-      "second_booster_slot": true,
-      "special_skills": [
-        "Acceleration Burst",
-        "Low Screamer"
-      ],
-      "factory_skills": [
-        "Scissors Feint",
-        "Double Touch",
-        "Long-range Curler",
-        "Long-range Shooting",
-        "First-time Shot",
-        "Outside Curler",
-        "Captaincy",
-        "Fighting Spirit"
-      ],
-      "base_attributes": {
-        "attacking_awareness": 81,
-        "ball_control": 84,
-        "dribbling": 86,
-        "tight_possession": 83,
-        "low_pass": 70,
-        "lofted_pass": 68,
-        "finishing": 81,
-        "heading": 56,
-        "set_piece_taking": 69,
-        "curl": 74,
-        "speed": 81,
-        "acceleration": 80,
-        "kicking_power": 80,
-        "jumping": 62,
-        "physical_contact": 75,
-        "balance": 76,
-        "stamina": 70,
-        "defensive_awareness": 43,
-        "tackling": 44,
-        "aggression": 43,
-        "defensive_engagement": 43
-      },
-      "external_refs": {
-        "pesdb_id": null,
-        "efhub_id": "88047366549630",
-        "efootbase_id": "88047366549630",
-        "pesmaster_id": null,
-        "art_source": "boooost"
-      },
-      "sources": [
-        {
-          "type": "print_usuario",
-          "checked_at": "2026-12-22"
-        },
-        {
-          "type": "fonte_publica",
-          "name": "eFootball LABO",
-          "url": "https://ef-labo.com/efootball/kylian-mbappe-world-player-of-the-year-2026/",
-          "checked_at": "2026-12-22"
-        },
-        {
-          "type": "fonte_publica",
-          "name": "ID da carta e arte automática conferidos",
-          "url": "https://efootbase.com/en-US/players/110718/88047366549630",
-          "checked_at": "2026-12-22",
-          "note": "Arte resolve em boooost.jp/img/p/{id}.webp (HTTP 200 image/webp conferido); nenhuma imagem commitada."
-        }
-      ],
-      "revision": 3,
-      "unverified_fields": [],
-      "strong_foot": "Direito",
-      "height_cm": 178,
-      "overall_base": 87,
-      "booster_effects": [
-        {
-          "name": "Agility",
-          "value": 4,
-          "attributes": [
-            "speed",
-            "acceleration",
-            "balance",
-            "stamina"
-          ],
-          "slot": 1
-        },
-        {
-          "name": "Finishing",
-          "value": 6,
-          "attributes": [
-            "finishing"
-          ],
-          "slot": 2,
-          "fixed": true
-        }
-      ]
-    },
-    {
-      "card_id": "vieira_epic_iron_wall_arsenal_01",
-      "player_name": "Vieira",
-      "card_type": "epic",
-      "club_or_nation": "Arsenal",
-      "box_origin": "Epic Iron Wall",
-      "release_date": "2026-12-03",
-      "position_main": "DMF",
-      "overall_max_confirmed": 105,
-      "overall_note": "Overall máximo do print do time do Eric em 22/12/2026 (com técnico/ficha dele).",
-      "max_level": 33,
-      "progression_points_total": 64,
-      "offensive_style_id": "basic",
-      "defensive_style_id": "all_action_defender",
-      "fixed_booster": "Hard Worker +4",
-      "second_booster_slot": true,
-      "special_skills": [
-        "Desarme Poderoso",
-        "Desencadeador de Ataque",
-        "Caça Sombra"
-      ],
-      "factory_skills": [
-        "One-touch Pass",
-        "Man Marking",
-        "Interception",
-        "Fighting Spirit",
-        "Blocker",
-        "Aerial Superiority",
-        "Sliding Tackle"
-      ],
-      "base_attributes": {
-        "attacking_awareness": 70,
-        "ball_control": 77,
-        "dribbling": 74,
-        "tight_possession": 76,
-        "low_pass": 78,
-        "lofted_pass": 77,
-        "finishing": 68,
-        "heading": 77,
-        "set_piece_taking": 62,
-        "curl": 67,
-        "speed": 77,
-        "acceleration": 70,
-        "kicking_power": 74,
-        "jumping": 76,
-        "physical_contact": 80,
-        "balance": 67,
-        "stamina": 80,
-        "defensive_awareness": 75,
-        "tackling": 82,
-        "aggression": 79,
-        "defensive_engagement": 79
-      },
-      "external_refs": {
-        "pesdb_id": null,
-        "efhub_id": "88046292831677",
-        "efootbase_id": "88046292831677",
-        "pesmaster_id": null,
-        "art_source": "boooost"
-      },
-      "sources": [
-        {
-          "type": "print_usuario",
-          "checked_at": "2026-12-22"
-        },
-        {
-          "type": "fonte_publica",
-          "name": "eFootball LABO",
-          "url": "https://ef-labo.com/efootball/patrick-vieira-epic-iron-wall-3-dec-26/",
-          "checked_at": "2026-12-22"
-        },
-        {
-          "type": "fonte_publica",
-          "name": "ID da carta e arte automática conferidos",
-          "url": "https://efootballbuild-4a791.web.app/build/patrick-vieira-88046292831677/",
-          "checked_at": "2026-12-22",
-          "note": "Arte resolve em boooost.jp/img/p/{id}.webp (HTTP 200 image/webp conferido); nenhuma imagem commitada."
-        }
-      ],
-      "revision": 3,
-      "unverified_fields": [],
-      "strong_foot": "Direito",
-      "height_cm": 192,
-      "overall_base": 87,
-      "booster_effects": [
-        {
-          "name": "Hard Worker",
-          "value": 4,
-          "attributes": [
-            "aggression",
-            "acceleration",
-            "physical_contact",
-            "stamina"
-          ],
-          "slot": 1
-        }
-      ]
-    },
-    {
-      "card_id": "ferdinand_epic_2026_01",
-      "player_name": "Ferdinand",
-      "card_type": "epic",
-      "club_or_nation": "Manchester United",
-      "box_origin": null,
-      "release_date": "2026-12-17",
-      "position_main": "CB",
-      "overall_max_confirmed": 107,
-      "overall_note": "Overall máximo do print do time do Eric em 22/12/2026 (com técnico/ficha dele).",
-      "max_level": 29,
-      "progression_points_total": 56,
-      "offensive_style_id": "build_up",
-      "defensive_style_id": "deep_defender",
-      "fixed_booster": "Defending +4; Physical Contact +6",
-      "second_booster_slot": true,
-      "special_skills": [
-        "Fortaleza Aérea",
-        "Desarme de Longo Alcance"
-      ],
-      "factory_skills": [
-        "Weighted Pass",
-        "Low Lofted Pass",
-        "Man Marking",
-        "Interception",
-        "Fighting Spirit",
-        "Blocker",
-        "Aerial Superiority",
-        "Sliding Tackle"
-      ],
-      "base_attributes": {
-        "attacking_awareness": 47,
-        "ball_control": 68,
-        "dribbling": 61,
-        "tight_possession": 61,
-        "low_pass": 71,
-        "lofted_pass": 71,
-        "finishing": 50,
-        "heading": 76,
-        "set_piece_taking": 49,
-        "curl": 61,
-        "speed": 78,
-        "acceleration": 70,
-        "kicking_power": 70,
-        "jumping": 76,
-        "physical_contact": 82,
-        "balance": 61,
-        "stamina": 76,
-        "defensive_awareness": 80,
-        "tackling": 78,
-        "aggression": 79,
-        "defensive_engagement": 81
-      },
-      "external_refs": {
-        "pesdb_id": null,
-        "efhub_id": "88047634875188",
-        "efootbase_id": "88047634875188",
-        "pesmaster_id": null,
-        "art_source": "boooost"
-      },
-      "sources": [
-        {
-          "type": "print_usuario",
-          "checked_at": "2026-12-22"
-        },
-        {
-          "type": "fonte_publica",
-          "name": "eFootball LABO",
-          "url": "https://ef-labo.com/efootball/rio-ferdinand-epic-manchester-united-17-dec-26/",
-          "checked_at": "2026-12-22"
-        },
-        {
-          "type": "fonte_publica",
-          "name": "ID da carta e arte automática conferidos",
-          "url": "https://efootballbuild-4a791.web.app/build/rio-ferdinand-88047634875188/",
-          "checked_at": "2026-12-22",
-          "note": "Arte resolve em boooost.jp/img/p/{id}.webp (HTTP 200 image/webp conferido); nenhuma imagem commitada."
-        }
-      ],
-      "revision": 3,
-      "unverified_fields": [],
-      "strong_foot": "Direito",
-      "height_cm": 192,
-      "overall_base": 86,
-      "booster_effects": [
-        {
-          "name": "Defending",
-          "value": 4,
-          "attributes": [
-            "defensive_awareness",
-            "tackling",
-            "acceleration",
-            "jumping"
-          ],
-          "slot": 1
-        },
-        {
-          "name": "Physical Contact",
-          "value": 6,
-          "attributes": [
-            "physical_contact"
-          ],
-          "slot": 2,
-          "fixed": true
-        }
-      ]
-    },
-    {
-      "card_id": "schmeichel_a_confirmar_01",
-      "player_name": "Schmeichel",
-      "card_type": "epic",
-      "club_or_nation": null,
-      "box_origin": null,
-      "release_date": null,
-      "position_main": "GK",
-      "overall_max_confirmed": 107,
-      "overall_note": "Overall e posição no print do time do Eric em 22/12/2026. Versão exata da carta não confirmada.",
-      "max_level": null,
-      "progression_points_total": null,
-      "offensive_style_id": null,
-      "defensive_style_id": null,
-      "fixed_booster": null,
-      "second_booster_slot": null,
-      "special_skills": [],
-      "factory_skills": null,
-      "base_attributes": null,
-      "height_cm": null,
-      "strong_foot": null,
-      "external_refs": {
-        "pesdb_id": null,
-        "efhub_id": null,
-        "pesmaster_id": null
-      },
-      "sources": [
-        {
-          "type": "print_usuario",
-          "checked_at": "2026-12-22"
-        }
-      ],
-      "revision": 1,
-      "unverified_fields": [
-        "card_type",
-        "club_or_nation",
-        "box_origin",
-        "release_date",
-        "max_level",
-        "progression_points_total",
-        "offensive_style_id",
-        "defensive_style_id",
-        "fixed_booster",
-        "second_booster_slot",
-        "factory_skills",
-        "base_attributes",
-        "external_refs",
-        "height_cm",
-        "strong_foot"
-      ]
-    },
-    {
-      "card_id": "lahm_a_confirmar_01",
-      "player_name": "Lahm",
-      "card_type": "epic",
-      "club_or_nation": null,
-      "box_origin": "München RW 13-14",
-      "release_date": null,
-      "position_main": "RB",
-      "overall_max_confirmed": 107,
-      "overall_note": "Overall e posição no print do time do Eric em 22/12/2026. Versão exata da carta não confirmada.",
-      "max_level": null,
-      "progression_points_total": null,
-      "offensive_style_id": null,
-      "defensive_style_id": null,
-      "fixed_booster": null,
-      "second_booster_slot": null,
-      "special_skills": [],
-      "factory_skills": null,
-      "base_attributes": null,
-      "height_cm": null,
-      "strong_foot": null,
-      "external_refs": {
-        "pesdb_id": null,
-        "efhub_id": "88036360591553",
-        "pesmaster_id": null
-      },
-      "sources": [
-        {
-          "type": "print_usuario",
-          "checked_at": "2026-12-22"
-        }
-      ],
-      "revision": 1,
-      "unverified_fields": [
-        "club_or_nation",
-        "release_date",
-        "fixed_booster",
-        "second_booster_slot",
-        "strong_foot"
-      ]
-    },
-    {
-      "card_id": "cannavaro_a_confirmar_01",
-      "player_name": "Cannavaro",
-      "card_type": "epic",
-      "club_or_nation": null,
-      "box_origin": "Epic",
-      "release_date": null,
-      "position_main": "CB",
-      "overall_max_confirmed": 107,
-      "overall_note": "Overall e posição no print do time do Eric em 22/12/2026. Versão exata da carta não confirmada.",
-      "max_level": null,
-      "progression_points_total": null,
-      "offensive_style_id": null,
-      "defensive_style_id": null,
-      "fixed_booster": null,
-      "second_booster_slot": null,
-      "special_skills": [],
-      "factory_skills": null,
-      "base_attributes": null,
-      "height_cm": null,
-      "strong_foot": null,
-      "external_refs": {
-        "pesdb_id": null,
-        "efhub_id": "88036360723173",
-        "pesmaster_id": null
-      },
-      "sources": [
-        {
-          "type": "print_usuario",
-          "checked_at": "2026-12-22"
-        }
-      ],
-      "revision": 1,
-      "unverified_fields": [
-        "club_or_nation",
-        "release_date",
-        "fixed_booster",
-        "second_booster_slot",
-        "strong_foot"
-      ]
-    },
-    {
-      "card_id": "costacurta_a_confirmar_01",
-      "player_name": "Costacurta",
-      "card_type": "epic",
-      "club_or_nation": null,
-      "box_origin": "AC Milan 02-03",
-      "release_date": null,
-      "position_main": "LB",
-      "overall_max_confirmed": 103,
-      "overall_note": "Overall e posição no print do time do Eric em 22/12/2026. Versão exata da carta não confirmada.",
-      "max_level": null,
-      "progression_points_total": null,
-      "offensive_style_id": null,
-      "defensive_style_id": null,
-      "fixed_booster": null,
-      "second_booster_slot": null,
-      "special_skills": [],
-      "factory_skills": null,
-      "base_attributes": null,
-      "height_cm": null,
-      "strong_foot": null,
-      "external_refs": {
-        "pesdb_id": null,
-        "efhub_id": "88032334055527",
-        "pesmaster_id": null
-      },
-      "sources": [
-        {
-          "type": "print_usuario",
-          "checked_at": "2026-12-22"
-        }
-      ],
-      "revision": 1,
-      "unverified_fields": [
-        "club_or_nation",
-        "release_date",
-        "fixed_booster",
-        "second_booster_slot",
-        "strong_foot"
-      ]
-    },
-    {
-      "card_id": "rui_costa_a_confirmar_01",
-      "player_name": "Rui Costa",
-      "card_type": "epic",
-      "club_or_nation": null,
-      "box_origin": null,
-      "release_date": null,
-      "position_main": "AMF",
-      "overall_max_confirmed": 104,
-      "overall_note": "Overall e posição no print do time do Eric em 22/12/2026. Versão exata da carta não confirmada.",
-      "max_level": null,
-      "progression_points_total": null,
-      "offensive_style_id": null,
-      "defensive_style_id": null,
-      "fixed_booster": null,
-      "second_booster_slot": null,
-      "special_skills": [],
-      "factory_skills": null,
-      "base_attributes": null,
-      "height_cm": null,
-      "strong_foot": null,
-      "external_refs": {
-        "pesdb_id": null,
-        "efhub_id": null,
-        "pesmaster_id": null
-      },
-      "sources": [
-        {
-          "type": "print_usuario",
-          "checked_at": "2026-12-22"
-        }
-      ],
-      "revision": 1,
-      "unverified_fields": [
-        "card_type",
-        "club_or_nation",
-        "box_origin",
-        "release_date",
-        "max_level",
-        "progression_points_total",
-        "offensive_style_id",
-        "defensive_style_id",
-        "fixed_booster",
-        "second_booster_slot",
-        "factory_skills",
-        "base_attributes",
-        "external_refs",
-        "height_cm",
-        "strong_foot"
-      ]
+     "type": "fonte_publica",
+     "name": "ID da carta e arte automática conferidos",
+     "url": "https://efootbase.com/players/110815/105874165182687?pas=8&dri=6&dex=4&lbs=10&aer=4&def=8&b2=stealing1",
+     "checked_at": "2026-12-22",
+     "note": "Arte resolve em boooost.jp/img/p/{id}.webp (HTTP 200 image/webp conferido); nenhuma imagem commitada."
     }
-  ],
-  "managers": [
+   ],
+   "revision": 3,
+   "unverified_fields": [
+    "factory_skills",
+    "base_attributes_partial",
+    "booster_effects"
+   ],
+   "height_cm": 190,
+   "strong_foot": "Direito",
+   "overall_base": 85,
+   "booster_effects": []
+  },
+  {
+   "card_id": "rooney_epic_manutd_2026_01",
+   "player_name": "Rooney",
+   "card_type": "epic",
+   "club_or_nation": "Manchester United",
+   "box_origin": null,
+   "release_date": "2026-12-17",
+   "position_main": "SS",
+   "overall_max_confirmed": 108,
+   "overall_note": "Overall máximo do print do time do Eric em 22/12/2026 (com técnico/ficha dele).",
+   "max_level": 33,
+   "progression_points_total": 64,
+   "offensive_style_id": "hole_player",
+   "defensive_style_id": "front_line_poacher",
+   "fixed_booster": "Chute +4",
+   "second_booster_slot": true,
+   "special_skills": [
+    "Finalização Fenomenal",
+    "Passe Fenomenal",
+    "Pés Magnéticos"
+   ],
+   "factory_skills": [
+    "Long-range Curler",
+    "Long-range Shooting",
+    "Rising Shot",
+    "First-time Shot",
+    "One-touch Pass",
+    "Through Passing",
+    "Fighting Spirit"
+   ],
+   "base_attributes": {
+    "attacking_awareness": 82,
+    "ball_control": 77,
+    "dribbling": 80,
+    "tight_possession": 81,
+    "low_pass": 79,
+    "lofted_pass": 77,
+    "finishing": 76,
+    "heading": 75,
+    "set_piece_taking": 76,
+    "curl": 76,
+    "speed": 78,
+    "acceleration": 80,
+    "kicking_power": 80,
+    "jumping": 75,
+    "physical_contact": 76,
+    "balance": 79,
+    "stamina": 75,
+    "defensive_awareness": 54,
+    "tackling": 53,
+    "aggression": 56,
+    "defensive_engagement": 55
+   },
+   "external_refs": {
+    "pesdb_id": null,
+    "efhub_id": "88047634878520",
+    "efootbase_id": "88047634878520",
+    "pesmaster_id": null,
+    "art_source": "boooost"
+   },
+   "sources": [
     {
-      "manager_id": "mikel_arteta_01",
-      "name": "Mikel Arteta",
-      "team_style_id": "long_ball_counter",
-      "proficiency": 90,
-      "booster_note": "+1 Aceleração / +1 Bola Parada (citado em pesquisa)",
-      "sources": [
-        {
-          "type": "pesquisa_comunitaria",
-          "checked_at": "2026-12-22"
-        }
-      ],
-      "unverified_fields": [
-        "proficiency",
-        "booster_note"
-      ]
+     "type": "print_usuario",
+     "checked_at": "2026-12-22"
+    },
+    {
+     "type": "fonte_publica",
+     "name": "eFootball LABO",
+     "url": "https://ef-labo.com/efootball/wayne-rooney-epic-manchester-united-17-dec-26/",
+     "checked_at": "2026-12-22"
+    },
+    {
+     "type": "fonte_publica",
+     "name": "ID da carta e arte automática conferidos",
+     "url": "https://efootballbuild-4a791.web.app/build/wayne-rooney-88047634878520/",
+     "checked_at": "2026-12-22",
+     "note": "Arte resolve em boooost.jp/img/p/{id}.webp (HTTP 200 image/webp conferido); nenhuma imagem commitada."
     }
-  ]
+   ],
+   "revision": 3,
+   "unverified_fields": [],
+   "height_cm": 176,
+   "strong_foot": "Direito",
+   "overall_base": 88,
+   "booster_effects": [
+    {
+     "name": "Shooting",
+     "value": 4,
+     "attributes": [
+      "ball_control",
+      "finishing",
+      "kicking_power",
+      "physical_contact"
+     ],
+     "slot": 1
+    }
+   ]
+  },
+  {
+   "card_id": "tevez_epic_manutd_2026_01",
+   "player_name": "Tevez",
+   "card_type": "epic",
+   "club_or_nation": "Manchester United",
+   "box_origin": null,
+   "release_date": "2026-12-17",
+   "position_main": "CF",
+   "overall_max_confirmed": 107,
+   "overall_note": "Overall máximo do print do time do Eric em 22/12/2026 (com técnico/ficha dele).",
+   "max_level": 34,
+   "progression_points_total": 66,
+   "offensive_style_id": "deep_lying_forward",
+   "defensive_style_id": "front_line_pressure",
+   "fixed_booster": "Strength +4",
+   "second_booster_slot": true,
+   "special_skills": [
+    "Arrancada de Aceleração",
+    "Low Screamer"
+   ],
+   "factory_skills": [
+    "Double Touch",
+    "Long-range Curler",
+    "Long-range Shooting",
+    "Dipping Shot",
+    "First-time Shot",
+    "Outside Curler",
+    "Track Back",
+    "Fighting Spirit"
+   ],
+   "base_attributes": {
+    "attacking_awareness": 81,
+    "ball_control": 82,
+    "dribbling": 82,
+    "tight_possession": 83,
+    "low_pass": 69,
+    "lofted_pass": 65,
+    "finishing": 79,
+    "heading": 68,
+    "set_piece_taking": 73,
+    "curl": 74,
+    "speed": 75,
+    "acceleration": 81,
+    "kicking_power": 78,
+    "jumping": 70,
+    "physical_contact": 75,
+    "balance": 80,
+    "stamina": 76,
+    "defensive_awareness": 54,
+    "tackling": 56,
+    "aggression": 70,
+    "defensive_engagement": 64
+   },
+   "external_refs": {
+    "pesdb_id": null,
+    "efhub_id": "88047634878080",
+    "efootbase_id": "88047634878080",
+    "pesmaster_id": null,
+    "art_source": "boooost"
+   },
+   "sources": [
+    {
+     "type": "print_usuario",
+     "checked_at": "2026-12-22"
+    },
+    {
+     "type": "fonte_publica",
+     "name": "eFootball LABO",
+     "url": "https://ef-labo.com/efootball/carlos-tevez-epic-manchester-united-17-dec-26/",
+     "checked_at": "2026-12-22"
+    },
+    {
+     "type": "fonte_publica",
+     "name": "ID da carta e arte automática conferidos",
+     "url": "https://efootballbuild-4a791.web.app/build/carlos-tevez-88047634878080/",
+     "checked_at": "2026-12-22",
+     "note": "Arte resolve em boooost.jp/img/p/{id}.webp (HTTP 200 image/webp conferido); nenhuma imagem commitada."
+    }
+   ],
+   "revision": 3,
+   "unverified_fields": [],
+   "strong_foot": "Direito",
+   "height_cm": 171,
+   "overall_base": 88,
+   "booster_effects": [
+    {
+     "name": "Strength",
+     "value": 4,
+     "attributes": [
+      "kicking_power",
+      "speed",
+      "physical_contact",
+      "jumping"
+     ],
+     "slot": 1
+    }
+   ]
+  },
+  {
+   "card_id": "mbappe_ballon_dor_2026_01",
+   "player_name": "Mbappé",
+   "card_type": "ballon_dor",
+   "club_or_nation": "França",
+   "box_origin": "World Player of the Year 2026",
+   "release_date": "2026",
+   "position_main": "CF",
+   "overall_max_confirmed": 107,
+   "overall_note": "Overall máximo do print do time do Eric em 22/12/2026 (com técnico/ficha dele).",
+   "max_level": 32,
+   "progression_points_total": 62,
+   "offensive_style_id": "goal_poacher",
+   "defensive_style_id": "attack_outlet",
+   "fixed_booster": "Agility +4; Finishing +6",
+   "second_booster_slot": true,
+   "special_skills": [
+    "Acceleration Burst",
+    "Low Screamer"
+   ],
+   "factory_skills": [
+    "Scissors Feint",
+    "Double Touch",
+    "Long-range Curler",
+    "Long-range Shooting",
+    "First-time Shot",
+    "Outside Curler",
+    "Captaincy",
+    "Fighting Spirit"
+   ],
+   "base_attributes": {
+    "attacking_awareness": 81,
+    "ball_control": 84,
+    "dribbling": 86,
+    "tight_possession": 83,
+    "low_pass": 70,
+    "lofted_pass": 68,
+    "finishing": 81,
+    "heading": 56,
+    "set_piece_taking": 69,
+    "curl": 74,
+    "speed": 81,
+    "acceleration": 80,
+    "kicking_power": 80,
+    "jumping": 62,
+    "physical_contact": 75,
+    "balance": 76,
+    "stamina": 70,
+    "defensive_awareness": 43,
+    "tackling": 44,
+    "aggression": 43,
+    "defensive_engagement": 43
+   },
+   "external_refs": {
+    "pesdb_id": null,
+    "efhub_id": "88047366549630",
+    "efootbase_id": "88047366549630",
+    "pesmaster_id": null,
+    "art_source": "boooost"
+   },
+   "sources": [
+    {
+     "type": "print_usuario",
+     "checked_at": "2026-12-22"
+    },
+    {
+     "type": "fonte_publica",
+     "name": "eFootball LABO",
+     "url": "https://ef-labo.com/efootball/kylian-mbappe-world-player-of-the-year-2026/",
+     "checked_at": "2026-12-22"
+    },
+    {
+     "type": "fonte_publica",
+     "name": "ID da carta e arte automática conferidos",
+     "url": "https://efootbase.com/en-US/players/110718/88047366549630",
+     "checked_at": "2026-12-22",
+     "note": "Arte resolve em boooost.jp/img/p/{id}.webp (HTTP 200 image/webp conferido); nenhuma imagem commitada."
+    }
+   ],
+   "revision": 3,
+   "unverified_fields": [],
+   "strong_foot": "Direito",
+   "height_cm": 178,
+   "overall_base": 87,
+   "booster_effects": [
+    {
+     "name": "Agility",
+     "value": 4,
+     "attributes": [
+      "speed",
+      "acceleration",
+      "balance",
+      "stamina"
+     ],
+     "slot": 1
+    },
+    {
+     "name": "Finishing",
+     "value": 6,
+     "attributes": [
+      "finishing"
+     ],
+     "slot": 2,
+     "fixed": true
+    }
+   ]
+  },
+  {
+   "card_id": "vieira_epic_iron_wall_arsenal_01",
+   "player_name": "Vieira",
+   "card_type": "epic",
+   "club_or_nation": "Arsenal",
+   "box_origin": "Epic Iron Wall",
+   "release_date": "2026-12-03",
+   "position_main": "DMF",
+   "overall_max_confirmed": 105,
+   "overall_note": "Overall máximo do print do time do Eric em 22/12/2026 (com técnico/ficha dele).",
+   "max_level": 33,
+   "progression_points_total": 64,
+   "offensive_style_id": "basic",
+   "defensive_style_id": "all_action_defender",
+   "fixed_booster": "Hard Worker +4",
+   "second_booster_slot": true,
+   "special_skills": [
+    "Desarme Poderoso",
+    "Desencadeador de Ataque",
+    "Caça Sombra"
+   ],
+   "factory_skills": [
+    "One-touch Pass",
+    "Man Marking",
+    "Interception",
+    "Fighting Spirit",
+    "Blocker",
+    "Aerial Superiority",
+    "Sliding Tackle"
+   ],
+   "base_attributes": {
+    "attacking_awareness": 70,
+    "ball_control": 77,
+    "dribbling": 74,
+    "tight_possession": 76,
+    "low_pass": 78,
+    "lofted_pass": 77,
+    "finishing": 68,
+    "heading": 77,
+    "set_piece_taking": 62,
+    "curl": 67,
+    "speed": 77,
+    "acceleration": 70,
+    "kicking_power": 74,
+    "jumping": 76,
+    "physical_contact": 80,
+    "balance": 67,
+    "stamina": 80,
+    "defensive_awareness": 75,
+    "tackling": 82,
+    "aggression": 79,
+    "defensive_engagement": 79
+   },
+   "external_refs": {
+    "pesdb_id": null,
+    "efhub_id": "88046292831677",
+    "efootbase_id": "88046292831677",
+    "pesmaster_id": null,
+    "art_source": "boooost"
+   },
+   "sources": [
+    {
+     "type": "print_usuario",
+     "checked_at": "2026-12-22"
+    },
+    {
+     "type": "fonte_publica",
+     "name": "eFootball LABO",
+     "url": "https://ef-labo.com/efootball/patrick-vieira-epic-iron-wall-3-dec-26/",
+     "checked_at": "2026-12-22"
+    },
+    {
+     "type": "fonte_publica",
+     "name": "ID da carta e arte automática conferidos",
+     "url": "https://efootballbuild-4a791.web.app/build/patrick-vieira-88046292831677/",
+     "checked_at": "2026-12-22",
+     "note": "Arte resolve em boooost.jp/img/p/{id}.webp (HTTP 200 image/webp conferido); nenhuma imagem commitada."
+    }
+   ],
+   "revision": 3,
+   "unverified_fields": [],
+   "strong_foot": "Direito",
+   "height_cm": 192,
+   "overall_base": 87,
+   "booster_effects": [
+    {
+     "name": "Hard Worker",
+     "value": 4,
+     "attributes": [
+      "aggression",
+      "acceleration",
+      "physical_contact",
+      "stamina"
+     ],
+     "slot": 1
+    }
+   ]
+  },
+  {
+   "card_id": "ferdinand_epic_2026_01",
+   "player_name": "Ferdinand",
+   "card_type": "epic",
+   "club_or_nation": "Manchester United",
+   "box_origin": null,
+   "release_date": "2026-12-17",
+   "position_main": "CB",
+   "overall_max_confirmed": 107,
+   "overall_note": "Overall máximo do print do time do Eric em 22/12/2026 (com técnico/ficha dele).",
+   "max_level": 29,
+   "progression_points_total": 56,
+   "offensive_style_id": "build_up",
+   "defensive_style_id": "deep_defender",
+   "fixed_booster": "Defending +4; Physical Contact +6",
+   "second_booster_slot": true,
+   "special_skills": [
+    "Fortaleza Aérea",
+    "Desarme de Longo Alcance"
+   ],
+   "factory_skills": [
+    "Weighted Pass",
+    "Low Lofted Pass",
+    "Man Marking",
+    "Interception",
+    "Fighting Spirit",
+    "Blocker",
+    "Aerial Superiority",
+    "Sliding Tackle"
+   ],
+   "base_attributes": {
+    "attacking_awareness": 47,
+    "ball_control": 68,
+    "dribbling": 61,
+    "tight_possession": 61,
+    "low_pass": 71,
+    "lofted_pass": 71,
+    "finishing": 50,
+    "heading": 76,
+    "set_piece_taking": 49,
+    "curl": 61,
+    "speed": 78,
+    "acceleration": 70,
+    "kicking_power": 70,
+    "jumping": 76,
+    "physical_contact": 82,
+    "balance": 61,
+    "stamina": 76,
+    "defensive_awareness": 80,
+    "tackling": 78,
+    "aggression": 79,
+    "defensive_engagement": 81
+   },
+   "external_refs": {
+    "pesdb_id": null,
+    "efhub_id": "88047634875188",
+    "efootbase_id": "88047634875188",
+    "pesmaster_id": null,
+    "art_source": "boooost"
+   },
+   "sources": [
+    {
+     "type": "print_usuario",
+     "checked_at": "2026-12-22"
+    },
+    {
+     "type": "fonte_publica",
+     "name": "eFootball LABO",
+     "url": "https://ef-labo.com/efootball/rio-ferdinand-epic-manchester-united-17-dec-26/",
+     "checked_at": "2026-12-22"
+    },
+    {
+     "type": "fonte_publica",
+     "name": "ID da carta e arte automática conferidos",
+     "url": "https://efootballbuild-4a791.web.app/build/rio-ferdinand-88047634875188/",
+     "checked_at": "2026-12-22",
+     "note": "Arte resolve em boooost.jp/img/p/{id}.webp (HTTP 200 image/webp conferido); nenhuma imagem commitada."
+    }
+   ],
+   "revision": 3,
+   "unverified_fields": [],
+   "strong_foot": "Direito",
+   "height_cm": 192,
+   "overall_base": 86,
+   "booster_effects": [
+    {
+     "name": "Defending",
+     "value": 4,
+     "attributes": [
+      "defensive_awareness",
+      "tackling",
+      "acceleration",
+      "jumping"
+     ],
+     "slot": 1
+    },
+    {
+     "name": "Physical Contact",
+     "value": 6,
+     "attributes": [
+      "physical_contact"
+     ],
+     "slot": 2,
+     "fixed": true
+    }
+   ]
+  },
+  {
+   "card_id": "schmeichel_a_confirmar_01",
+   "player_name": "Schmeichel",
+   "card_type": "epic",
+   "club_or_nation": null,
+   "box_origin": "Epic 2026",
+   "release_date": null,
+   "position_main": "GK",
+   "overall_max_confirmed": 107,
+   "overall_note": "Overall e posição no print do time do Eric em 22/12/2026. Versão Epic 2026 confirmada pelo Eric em 22/12/2026.",
+   "max_level": null,
+   "progression_points_total": null,
+   "offensive_style_id": null,
+   "defensive_style_id": null,
+   "fixed_booster": null,
+   "second_booster_slot": null,
+   "special_skills": [],
+   "factory_skills": null,
+   "base_attributes": null,
+   "height_cm": null,
+   "strong_foot": null,
+   "external_refs": {
+    "pesdb_id": null,
+    "efhub_id": "88040387255015",
+    "pesmaster_id": null
+   },
+   "sources": [
+    {
+     "type": "print_usuario",
+     "checked_at": "2026-12-22"
+    },
+    {
+     "type": "confirmacao_usuario",
+     "checked_at": "2026-12-22"
+    }
+   ],
+   "revision": 1,
+   "unverified_fields": [
+    "club_or_nation",
+    "release_date",
+    "fixed_booster",
+    "second_booster_slot",
+    "strong_foot"
+   ]
+  },
+  {
+   "card_id": "lahm_a_confirmar_01",
+   "player_name": "Lahm",
+   "card_type": "epic",
+   "club_or_nation": null,
+   "box_origin": "München RW 13-14",
+   "release_date": null,
+   "position_main": "RB",
+   "overall_max_confirmed": 107,
+   "overall_note": "Overall e posição no print do time do Eric em 22/12/2026. Versão exata da carta não confirmada.",
+   "max_level": null,
+   "progression_points_total": null,
+   "offensive_style_id": null,
+   "defensive_style_id": null,
+   "fixed_booster": null,
+   "second_booster_slot": null,
+   "special_skills": [],
+   "factory_skills": null,
+   "base_attributes": null,
+   "height_cm": null,
+   "strong_foot": null,
+   "external_refs": {
+    "pesdb_id": null,
+    "efhub_id": "88036360591553",
+    "pesmaster_id": null
+   },
+   "sources": [
+    {
+     "type": "print_usuario",
+     "checked_at": "2026-12-22"
+    }
+   ],
+   "revision": 1,
+   "unverified_fields": [
+    "club_or_nation",
+    "release_date",
+    "fixed_booster",
+    "second_booster_slot",
+    "strong_foot"
+   ]
+  },
+  {
+   "card_id": "cannavaro_a_confirmar_01",
+   "player_name": "Cannavaro",
+   "card_type": "epic",
+   "club_or_nation": null,
+   "box_origin": "Epic",
+   "release_date": null,
+   "position_main": "CB",
+   "overall_max_confirmed": 107,
+   "overall_note": "Overall e posição no print do time do Eric em 22/12/2026. Versão exata da carta não confirmada.",
+   "max_level": null,
+   "progression_points_total": null,
+   "offensive_style_id": null,
+   "defensive_style_id": null,
+   "fixed_booster": null,
+   "second_booster_slot": null,
+   "special_skills": [],
+   "factory_skills": null,
+   "base_attributes": null,
+   "height_cm": null,
+   "strong_foot": null,
+   "external_refs": {
+    "pesdb_id": null,
+    "efhub_id": "88036360723173",
+    "pesmaster_id": null
+   },
+   "sources": [
+    {
+     "type": "print_usuario",
+     "checked_at": "2026-12-22"
+    }
+   ],
+   "revision": 1,
+   "unverified_fields": [
+    "club_or_nation",
+    "release_date",
+    "fixed_booster",
+    "second_booster_slot",
+    "strong_foot"
+   ]
+  },
+  {
+   "card_id": "costacurta_a_confirmar_01",
+   "player_name": "Costacurta",
+   "card_type": "epic",
+   "club_or_nation": null,
+   "box_origin": "AC Milan 02-03",
+   "release_date": null,
+   "position_main": "LB",
+   "overall_max_confirmed": 103,
+   "overall_note": "Overall e posição no print do time do Eric em 22/12/2026. Versão exata da carta não confirmada.",
+   "max_level": null,
+   "progression_points_total": null,
+   "offensive_style_id": null,
+   "defensive_style_id": null,
+   "fixed_booster": null,
+   "second_booster_slot": null,
+   "special_skills": [],
+   "factory_skills": null,
+   "base_attributes": null,
+   "height_cm": null,
+   "strong_foot": null,
+   "external_refs": {
+    "pesdb_id": null,
+    "efhub_id": "88032334055527",
+    "pesmaster_id": null
+   },
+   "sources": [
+    {
+     "type": "print_usuario",
+     "checked_at": "2026-12-22"
+    }
+   ],
+   "revision": 1,
+   "unverified_fields": [
+    "club_or_nation",
+    "release_date",
+    "fixed_booster",
+    "second_booster_slot",
+    "strong_foot"
+   ]
+  },
+  {
+   "card_id": "rui_costa_a_confirmar_01",
+   "player_name": "Rui Costa",
+   "card_type": "epic",
+   "club_or_nation": null,
+   "box_origin": "Firenze V 95-96 (Epic 2026)",
+   "release_date": null,
+   "position_main": "AMF",
+   "overall_max_confirmed": 104,
+   "overall_note": "Overall e posição no print do time do Eric em 22/12/2026. Versão MAT Epic 2026 (Firenze V 95-96, Criador de Jogadas/Bloqueador de Linha, máx. 105 na LABO) confirmada pelo Eric em 22/12/2026.",
+   "max_level": null,
+   "progression_points_total": null,
+   "offensive_style_id": null,
+   "defensive_style_id": null,
+   "fixed_booster": null,
+   "second_booster_slot": null,
+   "special_skills": [],
+   "factory_skills": null,
+   "base_attributes": null,
+   "height_cm": null,
+   "strong_foot": null,
+   "external_refs": {
+    "pesdb_id": null,
+    "efhub_id": "88045755964125",
+    "pesmaster_id": null
+   },
+   "sources": [
+    {
+     "type": "print_usuario",
+     "checked_at": "2026-12-22"
+    },
+    {
+     "type": "confirmacao_usuario",
+     "checked_at": "2026-12-22"
+    }
+   ],
+   "revision": 1,
+   "unverified_fields": [
+    "club_or_nation",
+    "release_date",
+    "fixed_booster",
+    "second_booster_slot",
+    "strong_foot"
+   ]
+  }
+ ],
+ "managers": [
+  {
+   "manager_id": "mikel_arteta_01",
+   "name": "Mikel Arteta",
+   "team_style_id": "long_ball_counter",
+   "proficiency": 90,
+   "booster_note": "+1 Aceleração / +1 Bola Parada (citado em pesquisa)",
+   "sources": [
+    {
+     "type": "pesquisa_comunitaria",
+     "checked_at": "2026-12-22"
+    }
+   ],
+   "unverified_fields": [
+    "proficiency",
+    "booster_note"
+   ]
+  }
+ ]
 }
