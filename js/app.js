@@ -364,7 +364,7 @@ function renderSimulator(c) {
       }).join('')}</div>`).join('')}
       </div>`;
     const cat = CATEGORIES.find(x => x.id === openCat);
-    const fb = $('#ficha-body'); if (fb) fb.style.paddingBottom = cat ? '310px' : '190px';
+    const fb = $('#ficha-body'); if (fb) fb.style.paddingBottom = cat ? '330px' : '220px';
     fixed.innerHTML = `
       ${cat ? `<div class="cat-pop" role="group" aria-label="Ajustar ${cat.name_pt}">
         <div class="cat-pop-info"><strong>${cat.name_pt}</strong><small>${cat.attrs.map(a => `${ATTR_PT[a] || a} ${eff[a]?.effective ?? '—'}`).join(' · ')}</small></div>
