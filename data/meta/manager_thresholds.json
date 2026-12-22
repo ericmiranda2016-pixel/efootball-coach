@@ -1,0 +1,1 @@
+{"max_bonus":3,"note":"Piso de atributo base para bônus +3 do técnico, teto +3. Fonte: pesquisa comunitária via Deep Research 22/12/2026; calibrar se a Konami mudar a fórmula.","schema_version":"1.0.0","thresholds":[{"base_for_plus3":93,"proficiency":85},{"base_for_plus3":85,"proficiency":88},{"base_for_plus3":84,"proficiency":89},{"base_for_plus3":83,"proficiency":90}]}

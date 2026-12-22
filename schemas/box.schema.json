@@ -1,0 +1,1 @@
+{"$schema":"https://json-schema.org/draft/2020-12/schema","properties":{"cards":{"type":"array"},"schema_version":{"type":"string"}},"required":["schema_version","box_id","cards"],"title":"Box","type":"object"}

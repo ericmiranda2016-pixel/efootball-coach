@@ -1,0 +1,37 @@
+import { readFileSync, readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const CARD_TYPES = ['standard','trending','highlight','epic','big_time','show_time','ballon_dor'];
+export function validateCard(card) {
+  const errors = [];
+  if (!/_[0-9]{2}$/.test(card.card_id || '')) errors.push(`card_id sem sufixo _NN: ${card.card_id}`);
+  if (!CARD_TYPES.includes(card.card_type)) errors.push(`card_type inválido: ${card.card_type}`);
+  if (!Array.isArray(card.unverified_fields)) errors.push(`unverified_fields ausente: ${card.card_id}`);
+  if (!card.external_refs || typeof card.external_refs !== 'object') errors.push(`external_refs ausente: ${card.card_id}`);
+  for (const f of card.unverified_fields || []) if (!(f in card)) errors.push(`unverified_fields cita campo inexistente ${f} em ${card.card_id}`);
+  return errors;
+}
+export function validateAll(base = root) {
+  const errors = [];
+  const read = (p) => JSON.parse(readFileSync(join(base, p), 'utf8'));
+  const index = read('data/index.json');
+  if (!index.schema_version) errors.push('data/index.json sem schema_version');
+  for (const p of index.meta) { const m = read('data/' + p); if (!m.schema_version) errors.push(`${p} sem schema_version`); }
+  const styles = read('data/meta/team_styles.json').team_styles.map(s => s.id);
+  for (const id of ['possession','quick_counter','long_ball_counter','out_wide','long_ball','overload'])
+    if (!styles.includes(id)) errors.push(`estilo de time faltando: ${id}`);
+  const th = read('data/meta/manager_thresholds.json');
+  if (th.max_bonus !== 3) errors.push('manager_thresholds max_bonus deve ser 3');
+  for (const p of index.boxes) {
+    const box = read('data/' + p);
+    if (!box.schema_version) errors.push(`${p} sem schema_version`);
+    for (const card of box.cards) errors.push(...validateCard(card));
+  }
+  return errors;
+}
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const errors = validateAll();
+  if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
+  console.log('Dados válidos ✓');
+}

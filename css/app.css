@@ -1,0 +1,26 @@
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#0a1128;color:#eef2ff;padding-bottom:76px}
+header{padding:16px}h1{margin:0;font-size:22px}header p{margin:4px 0 0;color:#8fb8d8;font-size:13px}
+main{padding:0 16px;max-width:720px;margin:auto}
+#search{width:100%;min-height:48px;border-radius:12px;border:1px solid #22355e;background:#101c3d;color:#fff;padding:0 14px;font-size:16px}
+#chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+#chips button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #2b4a7a;background:#101c3d;color:#cfe6ff}
+#chips button.active{background:#00c2ff;color:#04121f;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.card{border-radius:16px;padding:14px;min-height:150px;border:2px solid #334;position:relative}
+.card h3{margin:6px 0 2px;font-size:17px}.card p{margin:2px 0;font-size:13px;opacity:.9}
+.badge{display:inline-block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.14)}
+.overall{font-size:28px;font-weight:800}
+.frame-epic{background:linear-gradient(160deg,#1c1c22,#3a2f14);border-color:#d4af37}
+.frame-big-time{background:linear-gradient(160deg,#0b0b0f,#33241a);border-color:#c98a4b}
+.frame-show-time{background:linear-gradient(160deg,#0b1e3a,#123a5e);border-color:#00c2ff}
+.frame-highlight{background:linear-gradient(160deg,#14264d,#1d3a6e);border-color:#4a7ac9}
+.frame-trending{background:linear-gradient(160deg,#0d2e2a,#14524a);border-color:#2fd4b6}
+.frame-standard{background:linear-gradient(160deg,#1a2338,#232f4a);border-color:#5a6b8c}
+.frame-ballon-dor{background:linear-gradient(160deg,#241a08,#4a3608);border-color:#f2d27c}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ffb300;margin-right:6px;vertical-align:middle}
+.unverified{font-size:12px;color:#ffcf6b}
+#tabs{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:#0d1730;border-top:1px solid #22355e;padding-bottom:env(safe-area-inset-bottom)}
+#tabs button{min-height:56px;background:none;border:0;color:#cfe6ff;font-size:15px}
+#tabs button.active{color:#00c2ff;font-weight:700}
+#tabs button:disabled{opacity:.35}
+.hint{color:#8fb8d8}

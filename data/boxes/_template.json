@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0.0",
+  "box_id": "_template",
+  "name": "Copie e renomeie para a box nova",
+  "cards": [
+    {
+      "card_id": "sobrenome_tipo_ano_clube_01",
+      "player_name": null,
+      "card_type": "epic",
+      "club_or_nation": null,
+      "box_origin": null,
+      "release_date": null,
+      "position_main": null,
+      "overall_max_confirmed": null,
+      "overall_note": null,
+      "max_level": null,
+      "progression_points_total": null,
+      "offensive_style_id": null,
+      "defensive_style_id": null,
+      "fixed_booster": null,
+      "second_booster_slot": null,
+      "special_skills": [],
+      "factory_skills": null,
+      "base_attributes": null,
+      "external_refs": {
+        "pesdb_id": null,
+        "efhub_id": null,
+        "pesmaster_id": null
+      },
+      "sources": [
+        {
+          "type": "print_usuario",
+          "checked_at": "2026-12-22"
+        }
+      ],
+      "revision": 1,
+      "unverified_fields": [
+        "player_name"
+      ]
+    }
+  ],
+  "managers": []
+}

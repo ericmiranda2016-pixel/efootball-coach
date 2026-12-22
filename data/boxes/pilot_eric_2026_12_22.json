@@ -1,0 +1,288 @@
+{
+  "schema_version": "1.0.0",
+  "box_id": "pilot_eric_2026_12_22",
+  "name": "Piloto — elenco do Eric (22/12/2026)",
+  "cards": [
+    {
+      "card_id": "rodri_highlight_espanha_2026_01",
+      "player_name": "Rodri",
+      "card_type": "highlight",
+      "club_or_nation": "Espanha",
+      "box_origin": null,
+      "release_date": "2026-09-10",
+      "position_main": "DMF",
+      "overall_max_confirmed": 101,
+      "overall_note": "Overall máximo do print do time do Eric em 22/12/2026 (com técnico/ficha dele). 102 com ímpeto Técnica.",
+      "max_level": 30,
+      "progression_points_total": 58,
+      "offensive_style_id": "orchestrator",
+      "defensive_style_id": "pass_disruptor",
+      "fixed_booster": "Técnica (ímpeto do Eric)",
+      "second_booster_slot": false,
+      "special_skills": [],
+      "factory_skills": null,
+      "base_attributes": null,
+      "external_refs": {
+        "pesdb_id": null,
+        "efhub_id": null,
+        "pesmaster_id": null
+      },
+      "sources": [
+        {
+          "type": "print_usuario",
+          "checked_at": "2026-12-22"
+        }
+      ],
+      "revision": 1,
+      "unverified_fields": [
+        "factory_skills",
+        "base_attributes",
+        "external_refs"
+      ]
+    },
+    {
+      "card_id": "rooney_epic_manutd_2026_01",
+      "player_name": "Rooney",
+      "card_type": "epic",
+      "club_or_nation": "Manchester United",
+      "box_origin": null,
+      "release_date": "2026-12-17",
+      "position_main": "SS",
+      "overall_max_confirmed": 108,
+      "overall_note": "Overall máximo do print do time do Eric em 22/12/2026 (com técnico/ficha dele).",
+      "max_level": 33,
+      "progression_points_total": null,
+      "offensive_style_id": "hole_player",
+      "defensive_style_id": "adv_striker",
+      "fixed_booster": "Chute +4",
+      "second_booster_slot": null,
+      "special_skills": [
+        "Finalização Fenomenal",
+        "Passe Fenomenal",
+        "Pés Magnéticos"
+      ],
+      "factory_skills": null,
+      "base_attributes": null,
+      "external_refs": {
+        "pesdb_id": null,
+        "efhub_id": null,
+        "pesmaster_id": null
+      },
+      "sources": [
+        {
+          "type": "print_usuario",
+          "checked_at": "2026-12-22"
+        }
+      ],
+      "revision": 1,
+      "unverified_fields": [
+        "progression_points_total",
+        "second_booster_slot",
+        "factory_skills",
+        "base_attributes",
+        "external_refs"
+      ]
+    },
+    {
+      "card_id": "tevez_epic_manutd_2026_01",
+      "player_name": "Tevez",
+      "card_type": "epic",
+      "club_or_nation": "Manchester United",
+      "box_origin": null,
+      "release_date": "2026-12-17",
+      "position_main": "CF",
+      "overall_max_confirmed": 107,
+      "overall_note": "Overall máximo do print do time do Eric em 22/12/2026 (com técnico/ficha dele).",
+      "max_level": null,
+      "progression_points_total": null,
+      "offensive_style_id": "deep_lying_forward",
+      "defensive_style_id": "front_line_pressure",
+      "fixed_booster": null,
+      "second_booster_slot": null,
+      "special_skills": [
+        "Arrancada de Aceleração",
+        "Low Screamer"
+      ],
+      "factory_skills": null,
+      "base_attributes": null,
+      "external_refs": {
+        "pesdb_id": null,
+        "efhub_id": null,
+        "pesmaster_id": null
+      },
+      "sources": [
+        {
+          "type": "print_usuario",
+          "checked_at": "2026-12-22"
+        }
+      ],
+      "revision": 1,
+      "unverified_fields": [
+        "max_level",
+        "progression_points_total",
+        "fixed_booster",
+        "second_booster_slot",
+        "factory_skills",
+        "base_attributes",
+        "external_refs"
+      ]
+    },
+    {
+      "card_id": "mbappe_ballon_dor_2026_01",
+      "player_name": "Mbappé",
+      "card_type": "ballon_dor",
+      "club_or_nation": null,
+      "box_origin": null,
+      "release_date": "2026",
+      "position_main": "CF",
+      "overall_max_confirmed": 107,
+      "overall_note": "Overall máximo do print do time do Eric em 22/12/2026 (com técnico/ficha dele).",
+      "max_level": 32,
+      "progression_points_total": 62,
+      "offensive_style_id": "goal_poacher",
+      "defensive_style_id": "attack_outlet",
+      "fixed_booster": null,
+      "second_booster_slot": null,
+      "special_skills": [
+        "Acceleration Burst",
+        "Low Screamer"
+      ],
+      "factory_skills": null,
+      "base_attributes": null,
+      "external_refs": {
+        "pesdb_id": null,
+        "efhub_id": null,
+        "pesmaster_id": null
+      },
+      "sources": [
+        {
+          "type": "print_usuario",
+          "checked_at": "2026-12-22"
+        }
+      ],
+      "revision": 1,
+      "unverified_fields": [
+        "club_or_nation",
+        "fixed_booster",
+        "second_booster_slot",
+        "factory_skills",
+        "base_attributes",
+        "external_refs"
+      ]
+    },
+    {
+      "card_id": "vieira_epic_iron_wall_arsenal_01",
+      "player_name": "Vieira",
+      "card_type": "epic",
+      "club_or_nation": "Arsenal",
+      "box_origin": null,
+      "release_date": null,
+      "position_main": "DMF",
+      "overall_max_confirmed": 105,
+      "overall_note": "Overall máximo do print do time do Eric em 22/12/2026 (com técnico/ficha dele).",
+      "max_level": null,
+      "progression_points_total": null,
+      "offensive_style_id": null,
+      "defensive_style_id": "all_action_defender",
+      "fixed_booster": null,
+      "second_booster_slot": null,
+      "special_skills": [
+        "Desarme Poderoso",
+        "Desencadeador de Ataque",
+        "Caça Sombra"
+      ],
+      "factory_skills": null,
+      "base_attributes": null,
+      "external_refs": {
+        "pesdb_id": null,
+        "efhub_id": null,
+        "pesmaster_id": null
+      },
+      "sources": [
+        {
+          "type": "print_usuario",
+          "checked_at": "2026-12-22"
+        }
+      ],
+      "revision": 1,
+      "unverified_fields": [
+        "box_origin",
+        "release_date",
+        "max_level",
+        "progression_points_total",
+        "offensive_style_id",
+        "fixed_booster",
+        "second_booster_slot",
+        "factory_skills",
+        "base_attributes",
+        "external_refs"
+      ]
+    },
+    {
+      "card_id": "ferdinand_epic_2026_01",
+      "player_name": "Ferdinand",
+      "card_type": "epic",
+      "club_or_nation": null,
+      "box_origin": null,
+      "release_date": "2026-12-17",
+      "position_main": "CB",
+      "overall_max_confirmed": 107,
+      "overall_note": "Overall máximo do print do time do Eric em 22/12/2026 (com técnico/ficha dele).",
+      "max_level": null,
+      "progression_points_total": null,
+      "offensive_style_id": null,
+      "defensive_style_id": null,
+      "fixed_booster": null,
+      "second_booster_slot": null,
+      "special_skills": [
+        "Fortaleza Aérea",
+        "Desarme de Longo Alcance"
+      ],
+      "factory_skills": null,
+      "base_attributes": null,
+      "external_refs": {
+        "pesdb_id": null,
+        "efhub_id": null,
+        "pesmaster_id": null
+      },
+      "sources": [
+        {
+          "type": "print_usuario",
+          "checked_at": "2026-12-22"
+        }
+      ],
+      "revision": 1,
+      "unverified_fields": [
+        "club_or_nation",
+        "max_level",
+        "progression_points_total",
+        "offensive_style_id",
+        "defensive_style_id",
+        "fixed_booster",
+        "second_booster_slot",
+        "factory_skills",
+        "base_attributes",
+        "external_refs"
+      ]
+    }
+  ],
+  "managers": [
+    {
+      "manager_id": "mikel_arteta_01",
+      "name": "Mikel Arteta",
+      "team_style_id": "long_ball_counter",
+      "proficiency": 90,
+      "booster_note": "+1 Aceleração / +1 Bola Parada (citado em pesquisa)",
+      "sources": [
+        {
+          "type": "pesquisa_comunitaria",
+          "checked_at": "2026-12-22"
+        }
+      ],
+      "unverified_fields": [
+        "proficiency",
+        "booster_note"
+      ]
+    }
+  ]
+}
