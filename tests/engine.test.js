@@ -134,7 +134,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v21"));
+  assert.ok(sw.includes("ef-coach-v22"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -326,4 +326,10 @@ test('Revisão Gemini: barra do coach, escalação livre e CSS sem duplicata', a
   assert.ok(app.includes("lineup.formation = 'custom'") && app.includes('Compartilhar escalação'));
   assert.equal((css.match(/^:root/gm) || []).length, 1);
   assert.ok(!css.includes('body::before'));
+});
+
+test('Grade do elenco mantém display:grid e barra boa é verde', () => {
+  const css = read('css/app.css');
+  assert.ok(css.includes('.grid{display:grid'));
+  assert.ok(css.includes('.coach-meter[data-band="good"] .coach-meter-fill{background:#57C46A}'));
 });

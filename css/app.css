@@ -62,7 +62,7 @@ h4{margin:20px 0 8px;font-size:15px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 /* Pacote arte+ficha: cards menores, arte automática, simulador */
-.grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
 .card.compact{min-height:0;padding:8px;border-radius:14px}
 .art-wrap{position:relative;aspect-ratio:240/339;border-radius:10px;overflow:hidden;background:rgba(0,0,0,.35);display:grid;place-items:center}
 .card-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -375,7 +375,7 @@ main{padding-top:env(safe-area-inset-top)}
 .coach-meter-delta.is-flat{background:rgba(47,212,196,.16);color:#2FD4C4}
 .coach-meter-track{height:12px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}
 .coach-meter-fill{display:block;height:100%;border-radius:999px;transition:width .28s ease}
-.coach-meter[data-band="good"] .coach-meter-fill{background:#2FD4C4}
+.coach-meter[data-band="good"] .coach-meter-fill{background:#57C46A}
 .coach-meter[data-band="mid"] .coach-meter-fill{background:#E8C86A}
 .coach-meter[data-band="low"] .coach-meter-fill{background:#F0766B}
 .coach-meter-line{margin:0;font-size:14px;color:var(--text-primary)}
