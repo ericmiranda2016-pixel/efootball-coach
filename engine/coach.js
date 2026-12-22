@@ -27,6 +27,8 @@ export const FORMATIONS = {
     ['CB',24,80],['CB',50,84],['CB',76,80],['GK',50,92]
   ]
 };
+export const POS_PT = { GK:'GOL', RB:'LD', LB:'LE', CB:'ZAG', DMF:'VOL', CMF:'MLG',
+  AMF:'MAT', LMF:'ME', RMF:'MD', LWF:'PE', RWF:'PD', SS:'SA', CF:'CA' };
 const ADJACENT = {
   GK:[], RB:['CB','RMF'], LB:['CB','LMF'], CB:['RB','LB','DMF'],
   DMF:['CB','CMF'], CMF:['DMF','AMF','LMF','RMF'], AMF:['CMF','SS','LMF','RMF'],
@@ -41,9 +43,9 @@ export function fitScore(card, slotPos) {
   let position, reason;
   if (pos === slotPos) { position = 60; reason = 'posição natural'; }
   else if (slotPos === 'GK' || pos === 'GK') { position = 0; reason = 'goleiro fora do gol (ou linha no gol)'; }
-  else if ((ADJACENT[pos] || []).includes(slotPos)) { position = 38; reason = `adaptado de ${pos}`; }
-  else if (SECTOR[pos] === SECTOR[slotPos]) { position = 20; reason = `fora de posição (${pos})`; }
-  else { position = 8; reason = `improvisado de ${pos}`; }
+  else if ((ADJACENT[pos] || []).includes(slotPos)) { position = 38; reason = `adaptado de ${POS_PT[pos] || pos}`; }
+  else if (SECTOR[pos] === SECTOR[slotPos]) { position = 20; reason = `fora de posição (${POS_PT[pos] || pos})`; }
+  else { position = 8; reason = `improvisado de ${POS_PT[pos] || pos}`; }
   const quality = Math.max(0, Math.min(35, (card.overall_max_confirmed || 75) - 75));
   const styleKnown = Boolean(card.offensive_style_id && card.defensive_style_id);
   const style = styleKnown ? 5 : 0;
@@ -103,14 +105,17 @@ export function formationScore(assignment) {
 export function evaluateFormations(cards) {
   return Object.keys(FORMATIONS)
     .map(f => { const a = assignBest(cards, f); return { formation: f, score: formationScore(a), assignment: a }; })
-    .sort((a, b) => b.score - a.score);
+    .sort((a, b) => b.score - a.score
+      || a.assignment.slots.filter(s => s.fit && !s.fit.natural).length
+       - b.assignment.slots.filter(s => s.fit && !s.fit.natural).length
+      || a.formation.localeCompare(b.formation));
 }
 export function coachAlerts(assignment, cards) {
   const alerts = [];
   for (const s of assignment.slots) {
-    if (!s.card) { alerts.push({ level:'alerta', text:`Vaga de ${s.pos} vazia — elenco sem carta suficiente.` }); continue; }
+    if (!s.card) { alerts.push({ level:'alerta', text:`Vaga de ${POS_PT[s.pos] || s.pos} vazia — elenco sem carta suficiente.` }); continue; }
     if (!s.fit.natural) alerts.push({ level:'alerta',
-      text:`${s.card.player_name} está ${s.fit.reason} em ${s.pos} (encaixe ${s.fit.total}/100).` });
+      text:`${s.card.player_name} está ${s.fit.reason} em ${POS_PT[s.pos] || s.pos} (encaixe ${s.fit.total}/100).` });
     if ((s.card.unverified_fields || []).length >= 10) alerts.push({ level:'aviso',
       text:`${s.card.player_name}: versão ainda a confirmar — encaixe calculado só por posição e overall.` });
   }
@@ -122,7 +127,7 @@ export function coachAlerts(assignment, cards) {
       .filter(x => x.fit.total > s.fit.total + 4)
       .sort((a, b) => b.fit.total - a.fit.total)[0];
     if (better) alerts.push({ level:'dica',
-      text:`${better.c.player_name} no banco encaixa melhor em ${s.pos} (${better.fit.total} contra ${s.fit.total} de ${s.card.player_name}): ${better.fit.reason}.` });
+      text:`${better.c.player_name} no banco encaixa melhor em ${POS_PT[s.pos] || s.pos} (${better.fit.total} contra ${s.fit.total} de ${s.card.player_name}): ${better.fit.reason}.` });
   }
   const unknownStyle = assignment.slots.filter(s => s.card && !s.fit.styleKnown).length;
   if (unknownStyle) alerts.push({ level:'aviso',

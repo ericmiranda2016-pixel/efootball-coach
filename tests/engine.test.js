@@ -134,7 +134,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v19"));
+  assert.ok(sw.includes("ef-coach-v20"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -296,4 +296,15 @@ test('Frente 4: coach explicável com atribuição ótima e alertas', async () =
   assert.ok(html.includes('data-view="time"') && html.includes('id="view-time"'));
   assert.ok(app.includes('Formação recomendada') && app.includes('Aplicar recomendação'));
   assert.ok(app.includes("storage.put('lineup:v1'"));
+});
+
+test('Correções da Frente 4: topo ao trocar aba, siglas PT e desempate', async () => {
+  const app = read('js/app.js');
+  assert.ok(app.includes("currentView = view;\n  window.scrollTo({ top: 0 });"));
+  assert.ok(app.includes('posição ${s.fit.position} + overall ${s.fit.quality} + estilo ${s.fit.style}'));
+  const { evaluateFormations, coachAlerts } = await import('../engine/coach.js');
+  const box = JSON.parse(read('data/boxes/pilot_eric_2026_12_22.json'));
+  const ranked = evaluateFormations(box.cards);
+  const alerts = coachAlerts(ranked[0].assignment, box.cards).map(a => a.text).join(' ');
+  assert.ok(alerts.includes('adaptado de MAT em SA') && !alerts.includes('AMF'));
 });

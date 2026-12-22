@@ -483,7 +483,7 @@ function renderLineup() {
       style="left:${s.x}%;top:${s.y}%" data-slot="${s.i}"
       aria-label="${esc(POS_PT[s.pos] || s.pos)}: ${s.card ? esc(s.card.player_name) : 'vaga vazia'}">
       <span class="slot-dot">${s.card ? esc(initials(s.card.player_name)) : '＋'}</span>
-      <span class="slot-name">${s.card ? esc(s.card.player_name.split(' ').slice(-1)[0]) : 'vazio'}</span>
+      <span class="slot-name">${s.card ? esc(s.card.player_name.length <= 12 ? s.card.player_name : s.card.player_name.split(' ').slice(-1)[0]) : 'vazio'}</span>
       <span class="slot-meta">${esc(POS_PT[s.pos] || s.pos)}${s.card ? ' · ' + (s.card.overall_max_confirmed ?? '—') : ''}${s.fit && !s.fit.natural ? ' ⚠' : ''}</span>
     </button>`;
   host.innerHTML = `
@@ -509,13 +509,14 @@ function renderLineup() {
         : '<p class="hint">Nenhum alerta: todos na posição natural com estilo confirmado.</p>'}
       <details class="formation-ranking"><summary>Ranking das formações para seu elenco</summary>
         <ol>${ranked.map(r => `<li><b>${r.formation}</b> — encaixe ${r.score}/100</li>`).join('')}</ol>
+        <p class="hint">Empate no encaixe: vence a formação com menos jogadores fora de posição.</p>
       </details>
     </section>
     <h3 class="lineup-h">Titulares</h3>
     <div class="lineup-list">
       ${assignment.slots.map(s => `<button type="button" class="lineup-row${selectedSlot === s.i ? ' selected' : ''}" data-slot="${s.i}">
         <span class="lineup-pos">${esc(POS_PT[s.pos] || s.pos)}</span>
-        <span class="lineup-name">${s.card ? esc(s.card.player_name) : 'vaga vazia'}<small>${s.fit ? esc(s.fit.reason) : ''}</small></span>
+        <span class="lineup-name">${s.card ? esc(s.card.player_name) : 'vaga vazia'}<small>${s.fit ? esc(s.fit.reason) + ` · posição ${s.fit.position} + overall ${s.fit.quality} + estilo ${s.fit.style}` : ''}</small></span>
         <b class="fit-badge ${s.fit && s.fit.total >= 85 ? 'fit-good' : s.fit && s.fit.total >= 65 ? 'fit-mid' : 'fit-low'}">${s.fit ? s.fit.total : '—'}</b>
       </button>`).join('')}
     </div>
@@ -611,6 +612,7 @@ let currentView = 'catalogo';
 function setView(view, dir = 0) {
   if (!VIEWS.includes(view)) return;
   currentView = view;
+  window.scrollTo({ top: 0 });
   document.querySelectorAll('#tabs button[data-view]').forEach(b => {
     const on = b.dataset.view === view;
     b.classList.toggle('active', on);
