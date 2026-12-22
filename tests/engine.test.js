@@ -132,7 +132,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v31"));
+  assert.ok(sw.includes("ef-coach-v32"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -380,4 +380,19 @@ test('Ficha do catálogo não entra em loop e sem selo indevido', () => {
   const app = read('js/app.js');
   assert.ok(app.includes('detailTried') && app.includes('detailCache'));
   assert.ok(!app.includes("'ficha a confirmar'"));
+});
+
+import { decodeBooster } from '../engine/boosters.js';
+test('ímpeto fixo: blocos regulares decodificados pelas âncoras conferidas', () => {
+  assert.equal(decodeBooster(1012), 'Shooting +2');
+  assert.equal(decodeBooster(1034), 'Shooting +4');
+  assert.equal(decodeBooster(1045), 'Shooting +5');
+  assert.equal(decodeBooster(1037), 'Passing +4'); // Rui Costa do Eric
+  assert.equal(decodeBooster(1018), 'Defending +2'); // Costacurta
+  assert.equal(decodeBooster(1029), 'Defending +3'); // Cannavaro
+  assert.equal(decodeBooster(1030), 'Duelling +3'); // Lahm
+  assert.equal(decodeBooster(1079), 'Saving +3'); // Schmeichel
+  assert.equal(decodeBooster(1084), 'Hard Worker +4'); // Vieira
+  assert.equal(decodeBooster(1151), null); // fora dos blocos: a confirmar, sem chute
+  assert.equal(decodeBooster(0), null);
 });

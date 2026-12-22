@@ -5,6 +5,7 @@ import { searchCatalog, rowToCard, addToSquad, removeFromSquad, inSquad } from '
 import { trending, recentPacks, formatPackDate } from '../engine/discovery.js';
 import { FORMATIONS, fitScore, assignBest, formationScore, evaluateFormations, coachAlerts } from '../engine/coach.js';
 import { deriveZonePosition, clampPct, encodeLineup, decodeLineup, normalizeLineup } from '../engine/lineup.js';
+import { decodeBooster } from '../engine/boosters.js';
 const $ = s => document.querySelector(s);
 const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -284,8 +285,9 @@ function applyDetail(c, d) {
   c.factory_skills = skills;
   if (pack) c.box_origin = pack;
   c.second_booster_slot = slot2 ? true : c.second_booster_slot;
+  if (!c.fixed_booster) c.fixed_booster = decodeBooster(slot1);
   c.unverified_fields = (c.unverified_fields || []).filter(f =>
-    !['base_attributes','progression_points_total','max_level'].includes(f));
+    !['base_attributes','progression_points_total','max_level'].includes(f) && !(f === 'fixed_booster' && c.fixed_booster));
   return c;
 }
 async function loadCardDetail(c) {
