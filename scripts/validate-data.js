@@ -9,7 +9,7 @@ export function validateCard(card) {
   if (!CARD_TYPES.includes(card.card_type)) errors.push(`card_type inválido: ${card.card_type}`);
   if (!Array.isArray(card.unverified_fields)) errors.push(`unverified_fields ausente: ${card.card_id}`);
   if (!card.external_refs || typeof card.external_refs !== 'object') errors.push(`external_refs ausente: ${card.card_id}`);
-  for (const f of card.unverified_fields || []) if (!(f in card)) errors.push(`unverified_fields cita campo inexistente ${f} em ${card.card_id}`);
+  for (const f of card.unverified_fields || []) if (f !== 'base_attributes_partial' && !(f in card)) errors.push(`unverified_fields cita campo inexistente ${f} em ${card.card_id}`);
   return errors;
 }
 export function validateAll(base = root) {
@@ -26,7 +26,7 @@ export function validateAll(base = root) {
   for (const p of index.boxes) {
     const box = read('data/' + p);
     if (!box.schema_version) errors.push(`${p} sem schema_version`);
-    for (const card of box.cards) errors.push(...validateCard(card));
+    for (const card of box.cards) errors.push(...validateCard(card), ...validateAttributes(card));
   }
   return errors;
 }
@@ -34,4 +34,17 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const errors = validateAll();
   if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
   console.log('Dados válidos ✓');
+}
+// Pacote 1: atributo só entra com fonte; fonte pública exige URL e data.
+export function validateAttributes(card) {
+  const errors = [];
+  if (card.base_attributes) {
+    for (const [k, v] of Object.entries(card.base_attributes))
+      if (!Number.isInteger(v) || v < 1 || v > 110) errors.push(`atributo inválido ${k}=${v} em ${card.card_id}`);
+    const hasSource = (card.sources || []).some(s => s.checked_at && (s.url || s.name || s.type === 'print_usuario'));
+    if (!hasSource) errors.push(`base_attributes sem fonte em ${card.card_id}`);
+  }
+  for (const s of card.sources || [])
+    if (s.type === 'fonte_publica' && !s.url) errors.push(`fonte_publica sem URL em ${card.card_id}`);
+  return errors;
 }

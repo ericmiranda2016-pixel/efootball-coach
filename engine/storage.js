@@ -20,6 +20,7 @@ async function tx(mode, fn) {
 export const storage = {
   get: (key) => tx('readonly', s => s.get(key)),
   put: (key, value) => tx('readwrite', s => s.put(value, key)),
+  remove: (key) => tx('readwrite', s => s.delete(key)),
   async exportAll() {
     const db = await open();
     return new Promise((res, rej) => {
