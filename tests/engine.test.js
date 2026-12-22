@@ -134,7 +134,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v28"));
+  assert.ok(sw.includes("ef-coach-v29"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -376,4 +376,10 @@ test('Fichas completas: 64 fragmentos locais com 15.658 cartas', () => {
   assert.equal(total, 15658);
   const app = read('js/app.js');
   assert.ok(app.includes('loadCardDetail') && app.includes('data/cards/'));
+});
+
+test('Ficha do catálogo não entra em loop e sem selo indevido', () => {
+  const app = read('js/app.js');
+  assert.ok(app.includes('detailTried') && app.includes('detailCache'));
+  assert.ok(!app.includes("'ficha a confirmar'"));
 });

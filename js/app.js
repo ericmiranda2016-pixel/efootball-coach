@@ -66,7 +66,7 @@ function cardHTML(c, i) {
       <p class="card-max">Máx <b>${c.overall_max_confirmed ?? '—'}</b> · ${pos}${hasArt ? '' : ' · versão a confirmar'}</p>
       ${c.box_origin && c.catalog_id ? `<p class="card-version${prettyVersion(c).length > 26 ? ' long-version' : ''}" title="${esc(prettyVersion(c))}">${esc(prettyVersion(c))}</p>` : ''}
       ${miniHTML(c)}
-      ${un ? `<p class="unverified"><span class="dot"></span>${c.catalog_id ? 'ficha a confirmar' : un + ' a confirmar'}</p>` : ''}
+      ${un && !c.catalog_id ? `<p class="unverified"><span class="dot"></span>${un} a confirmar</p>` : ''}
     </div>
   </button>`;
 }
@@ -272,18 +272,9 @@ function findCard(cardId) {
 
 // Ficha completa sob demanda: fragmentos locais data/cards/{id%64}.json
 // gerados dos fragmentos públicos da LABO (fatos de jogo, fonte atribuída).
-const shardCache = {};
+const shardCache = {}, detailCache = {}, detailTried = new Set();
 const DETAIL_ATTRS = ['attacking_awareness','ball_control','dribbling','tight_possession','low_pass','lofted_pass','finishing','heading','set_piece_taking','curl','speed','acceleration','kicking_power','jumping','physical_contact','balance','stamina','defensive_awareness','tackling','defensive_engagement','aggression','gk_awareness','gk_catching','gk_clearing','gk_reflexes','gk_reach'];
-async function loadCardDetail(c) {
-  const id = c.catalog_id || c.external_refs?.efhub_id;
-  if (!id || c.base_attributes) return c;
-  const shard = Number(BigInt(id) % 64n);
-  if (!shardCache[shard]) {
-    try { shardCache[shard] = (await (await fetch(`data/cards/${shard}.json`)).json()).cards; }
-    catch { shardCache[shard] = {}; }
-  }
-  const d = shardCache[shard][id];
-  if (!d) return c;
+function applyDetail(c, d) {
   const [attrs, levelCap, height, styleOff, styleDef, skills, pack, slot1, slot2] = d;
   c.base_attributes = Object.fromEntries(DETAIL_ATTRS.map((k, i) => [k, attrs[i]]));
   c.max_level = levelCap;
@@ -295,6 +286,21 @@ async function loadCardDetail(c) {
   c.second_booster_slot = slot2 ? true : c.second_booster_slot;
   c.unverified_fields = (c.unverified_fields || []).filter(f =>
     !['base_attributes','progression_points_total','max_level'].includes(f));
+  return c;
+}
+async function loadCardDetail(c) {
+  const id = c.catalog_id || c.external_refs?.efhub_id;
+  if (!id || c.base_attributes) return c;
+  if (detailCache[id]) return applyDetail(c, detailCache[id]);
+  const shard = Number(BigInt(id) % 64n);
+  if (!shardCache[shard]) {
+    try { shardCache[shard] = (await (await fetch(`data/cards/${shard}.json`)).json()).cards; }
+    catch { shardCache[shard] = {}; }
+  }
+  const d = shardCache[shard][id];
+  if (!d) return c;
+  detailCache[id] = d;
+  applyDetail(c, d);
   c.sources = [...(c.sources || []), { type:'fonte_publica', name:'eFootball LABO (ficha da carta)',
     url:'https://ef-labo.com/', checked_at:'2026-12-22',
     note:'Atributos base, estilos, habilidades, nível máximo e orçamento derivado (nível-1)×2.' }];
@@ -304,8 +310,10 @@ async function loadCardDetail(c) {
 let pendingAlloc = null; // build vinda de link compartilhado (?card=..&CHU=..)
 function openDetail(cardId) {
   const c = findCard(cardId); if (!c) return;
-  if (!c.base_attributes && (c.catalog_id || c.external_refs?.efhub_id) && !c._detailTried) {
-    c._detailTried = true;
+  const detailId = c.catalog_id || c.external_refs?.efhub_id;
+  if (!c.base_attributes && detailId && detailCache[detailId]) applyDetail(c, detailCache[detailId]);
+  else if (!c.base_attributes && detailId && !detailTried.has(cardId)) {
+    detailTried.add(cardId);
     loadCardDetail(c).then(() => { if ($('#sheet-host').innerHTML) openDetail(cardId); });
   }
   const host = $('#sheet-host');
@@ -424,7 +432,7 @@ function renderSimulator(c) {
         <button class="icon-btn" id="cat-close" aria-label="Fechar ajuste">✕</button>
       </div>` : ''}
       <div class="prog-capsules" role="group" aria-label="Categorias de progressão">
-        ${CATEGORIES.map(x => `<button type="button" class="capsule${openCat === x.id ? ' active' : ''}" data-cat="${x.id}" aria-label="${x.name_pt}: ${state.alloc[x.id] || 0} níveis">
+        ${CATEGORIES.filter(x => x.id !== 'goalkeeping' || c.position_main === 'GK').map(x => `<button type="button" class="capsule${openCat === x.id ? ' active' : ''}" data-cat="${x.id}" aria-label="${x.name_pt}: ${state.alloc[x.id] || 0} níveis">
           <small>${CAT_SHORT[x.id]}</small><strong>${state.alloc[x.id] || 0}</strong></button>`).join('')}
       </div>
       <div class="pts-bar">
