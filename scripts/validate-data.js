@@ -23,6 +23,7 @@ export function validateAll(base = root) {
     if (!styles.includes(id)) errors.push(`estilo de time faltando: ${id}`);
   const th = read('data/meta/manager_thresholds.json');
   if (th.max_bonus !== 3) errors.push('manager_thresholds max_bonus deve ser 3');
+  if (index.catalog) errors.push(...validateCatalog(read('data/' + index.catalog)));
   for (const p of index.boxes) {
     const box = read('data/' + p);
     if (!box.schema_version) errors.push(`${p} sem schema_version`);
@@ -55,5 +56,26 @@ export function validateArtRef(card) {
   if (id != null && !/^[0-9]{10,}$/.test(String(id))) errors.push(`efhub_id inválido em ${card.card_id}: ${id}`);
   if (id != null && (card.unverified_fields || []).includes('external_refs'))
     errors.push(`external_refs verificado mas ainda marcado a confirmar em ${card.card_id}`);
+  return errors;
+}
+
+// Catálogo pesquisável: índice local gerado da LABO, sem imagem commitada.
+export function validateCatalog(cat) {
+  const errors = [];
+  const TYPES = ['standard','trending','highlight','epic','big_time','show_time','featured','legendary'];
+  if (!cat.schema_version) errors.push('catalog_index sem schema_version');
+  if (!Array.isArray(cat.cards) || !cat.cards.length) errors.push('catalog_index sem cartas');
+  if (cat.count !== cat.cards?.length) errors.push('catalog_index count não bate com cards');
+  const seen = new Set();
+  for (const row of cat.cards || []) {
+    const [id, name, pos, type, ovr, slug] = row;
+    if (!/^[0-9]{4,}$/.test(String(id))) errors.push(`catálogo: id inválido ${id}`);
+    if (seen.has(id)) errors.push(`catálogo: id duplicado ${id}`);
+    seen.add(id);
+    if (!name || !pos) errors.push(`catálogo: nome/posição vazios em ${id}`);
+    if (!TYPES.includes(type)) errors.push(`catálogo: tipo inválido ${type} em ${id}`);
+    if (!Number.isInteger(ovr) || ovr < 40 || ovr > 120) errors.push(`catálogo: overall inválido ${ovr} em ${id}`);
+    if (slug != null && !/^[a-z0-9-]+$/.test(slug)) errors.push(`catálogo: slug inválido ${slug}`);
+  }
   return errors;
 }

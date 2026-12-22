@@ -1,12 +1,14 @@
 import { frameClass, artUrl } from '../engine/media.js';
 import { CATEGORIES, CATEGORY_MAX, allocationCost, categoryCost, levelCost, effectiveAttributes, estimateOverall, estimateLevel } from '../engine/progression.js';
 import { storage } from '../engine/storage.js';
+import { searchCatalog, rowToCard, addToSquad, removeFromSquad, inSquad } from '../engine/catalog.js';
 const $ = s => document.querySelector(s);
 const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 let cards = [], filter = 'all', styleNames = {}, photos = {}, thresholds = [], builds = {};
-const TYPE_PT = { epic:'Epic', big_time:'Big Time', show_time:'Show Time', highlight:'Highlight', trending:'Trending', standard:'Standard', ballon_dor:'Bola de Ouro' };
-const POS_PT = { GK:'GOL', RB:'LD', LB:'LE', CB:'ZAG', DMF:'VOL', CMF:'MLG', AMF:'MAT', SS:'SA', CF:'CA' };
+let catalogRows = null, catalogShown = 24, squadRows = []; // catálogo pesquisável + elenco do usuário (IndexedDB)
+const TYPE_PT = { epic:'Epic', big_time:'Big Time', show_time:'Show Time', highlight:'Highlight', trending:'Trending', standard:'Standard', ballon_dor:'Bola de Ouro', featured:'Featured', legendary:'Legendary' };
+const POS_PT = { GK:'GOL', RB:'LD', LB:'LE', CB:'ZAG', DMF:'VOL', CMF:'MLG', AMF:'MAT', SS:'SA', CF:'CA', RWF:'PD', LWF:'PE', RMF:'MD', LMF:'ME' };
 const ATTR_PT = { attacking_awareness:'Consciência Ofensiva', ball_control:'Controle de Bola', dribbling:'Drible', tight_possession:'Condução Firme', low_pass:'Passe Rasteiro', lofted_pass:'Passe Alto', finishing:'Finalização', heading:'Cabeçada', set_piece_taking:'Bola Parada', curl:'Efeito', speed:'Velocidade', acceleration:'Aceleração', kicking_power:'Força do Chute', jumping:'Impulsão', physical_contact:'Contato Físico', balance:'Equilíbrio', stamina:'Resistência', defensive_awareness:'Consciência Defensiva', tackling:'Desarme', aggression:'Agressividade', defensive_engagement:'Engajamento Defensivo' };
 const GROUPS = [
   ['Ataque', ['attacking_awareness','ball_control','dribbling','tight_possession','low_pass','lofted_pass','finishing','heading','set_piece_taking','curl']],
@@ -51,16 +53,29 @@ function cardHTML(c, i) {
     <div class="card-info">
       <h3>${esc(c.player_name)}</h3>
       <p class="card-max">Máx <b>${c.overall_max_confirmed ?? '—'}</b> · ${pos}${hasArt ? '' : ' · versão a confirmar'}</p>
+      ${c.box_origin && c.catalog_id ? `<p class="card-version">${esc(c.box_origin)}</p>` : ''}
       ${miniHTML(c)}
       ${un ? `<p class="unverified"><span class="dot"></span>${un} a confirmar</p>` : ''}
     </div>
   </button>`;
 }
+const pilotByArtId = () => new Map(cards.map(c => [c.external_refs?.efhub_id, c]).filter(([k]) => k));
+function catalogCard(row) { return pilotByArtId().get(row[0]) || rowToCard(row); }
 function render() {
-  const q = norm($('#search').value);
-  const list = cards.filter(c => (filter === 'all' || c.card_type === filter) && norm(c.player_name).includes(q)).slice(0, 24);
-  $('#cards').innerHTML = list.map(cardHTML).join('') || '<p>Nenhuma carta encontrada.</p>';
-  $('#squad').innerHTML = cards.map(cardHTML).join('');
+  const q = $('#search').value;
+  if (!catalogRows) {
+    $('#catalog-status').textContent = 'Carregando catálogo de cartas…';
+    $('#cards').innerHTML = cards.map(cardHTML).join('');
+  } else {
+    const { total, page } = searchCatalog(catalogRows, q, { type: filter, limit: catalogShown });
+    $('#catalog-status').textContent = q.trim() || filter !== 'all'
+      ? `${total} carta(s) encontrada(s) — mostrando ${page.length}`
+      : `${catalogRows.length.toLocaleString('pt-BR')} cartas no catálogo — pesquise o jogador e escolha a sua versão. Maiores overalls primeiro:`;
+    $('#cards').innerHTML = page.map((row, i) => cardHTML(catalogCard(row), i)).join('') || '<p>Nenhuma carta encontrada. Confira a grafia do nome.</p>';
+    $('#load-more').hidden = page.length >= total;
+  }
+  const added = squadRows.map(row => catalogCard(row));
+  $('#squad').innerHTML = [...cards, ...added].map(cardHTML).join('');
 }
 function attrRows(c, keys) {
   const a = c.base_attributes || {};
@@ -111,6 +126,7 @@ function detailHTML(c) {
     <h4>Slots ensinados (5)</h4>
     <div class="slots">${[1,2,3,4,5].map(n => `<div>slot ${n}<br>livre</div>`).join('')}</div>
     <div id="simulator"></div>
+    <div class="actions" id="squad-actions"></div>
     <div class="actions">
       <label class="btn primary" for="photo-input">${photo ? 'Trocar foto/print' : 'Adicionar foto/print'}</label>
       <input id="photo-input" type="file" accept="image/*" hidden>
@@ -129,8 +145,18 @@ async function compressPhoto(file) {
   canvas.getContext('2d').drawImage(bmp, 0, 0, canvas.width, canvas.height);
   return canvas.toDataURL('image/jpeg', 0.82);
 }
+function findCard(cardId) {
+  const pilot = cards.find(x => x.card_id === cardId); if (pilot) return pilot;
+  if (cardId.startsWith('cat_')) {
+    const id = cardId.slice(4);
+    const full = pilotByArtId().get(id); if (full) return full;
+    const row = (catalogRows || []).find(r => r[0] === id) || squadRows.find(r => r[0] === id);
+    if (row) return rowToCard(row);
+  }
+  return null;
+}
 function openDetail(cardId) {
-  const c = cards.find(x => x.card_id === cardId); if (!c) return;
+  const c = findCard(cardId); if (!c) return;
   const host = $('#sheet-host');
   host.innerHTML = `<div class="sheet-backdrop">${detailHTML(c)}</div>`;
   host.querySelector('.sheet-backdrop').addEventListener('click', e => { if (e.target.classList.contains('sheet-backdrop')) host.innerHTML = ''; });
@@ -142,6 +168,25 @@ function openDetail(cardId) {
     photos[c.card_id] = dataUrl; render(); openDetail(c.card_id);
   });
   renderSimulator(c);
+  const sa = $('#squad-actions');
+  const artIdC = c.external_refs?.efhub_id;
+  if (artIdC) {
+    const row = (catalogRows || []).find(r => r[0] === artIdC) || squadRows.find(r => r[0] === artIdC);
+    const isPilot = cards.some(x => x.card_id === c.card_id);
+    if (row && !isPilot) {
+      const mine = inSquad(squadRows, artIdC);
+      sa.innerHTML = mine
+        ? '<button class="btn danger" id="squad-toggle">Remover do meu elenco</button>'
+        : '<button class="btn primary" id="squad-toggle">＋ Adicionar ao meu elenco</button>';
+      $('#squad-toggle').addEventListener('click', async () => {
+        squadRows = mine ? removeFromSquad(squadRows, artIdC) : addToSquad(squadRows, row);
+        await storage.put('squad:added', squadRows);
+        render(); openDetail(c.card_id);
+      });
+    } else if (isPilot) {
+      sa.innerHTML = '<p class="hint" style="font-size:12.5px">Carta do elenco piloto do Eric.</p>';
+    }
+  }
   const rm = $('#remove-photo');
   if (rm) rm.addEventListener('click', async () => {
     await storage.remove('photo:' + c.card_id);
@@ -246,12 +291,19 @@ async function boot() {
   for (const p of index.boxes) { const box = await (await fetch('data/' + p)).json(); cards.push(...box.cards); }
   try {
     const all = await storage.exportAll();
-    for (const [k, v] of Object.entries(all || {})) if (k.startsWith('photo:')) photos[k.slice(6)] = v; if (k.startsWith('build:')) builds[k.slice(6)] = v;
+    for (const [k, v] of Object.entries(all || {})) { if (k.startsWith('photo:')) photos[k.slice(6)] = v; if (k.startsWith('build:')) builds[k.slice(6)] = v; if (k === 'squad:added' && Array.isArray(v)) squadRows = v; }
   } catch { /* sem IndexedDB: app segue sem foto local */ }
-  const types = ['all', ...new Set(cards.map(c => c.card_type))];
+  const types = ['all', 'epic', 'big_time', 'show_time', 'highlight', 'trending', 'featured', 'legendary', 'standard'];
   $('#chips').innerHTML = types.map(t => `<button data-t="${t}" class="${t === 'all' ? 'active' : ''}">${t === 'all' ? 'Todas' : TYPE_PT[t] || t}</button>`).join('');
-  $('#chips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; filter = b.dataset.t; document.querySelectorAll('#chips button').forEach(x => x.classList.toggle('active', x === b)); render(); });
-  let timer; $('#search').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(render, 150); });
+  $('#chips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; filter = b.dataset.t; catalogShown = 24; document.querySelectorAll('#chips button').forEach(x => x.classList.toggle('active', x === b)); render(); });
+  let timer; $('#search').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => { catalogShown = 24; render(); }, 150); });
+  $('#load-more').addEventListener('click', () => { catalogShown += 24; render(); });
+  render();
+  try {
+    const cat = await (await fetch('data/catalog_index.json')).json();
+    catalogRows = cat.cards || [];
+    $('#data-version').textContent = 'base ' + index.data_version + ' · catálogo ' + catalogRows.length.toLocaleString('pt-BR') + ' cartas (' + (cat.generated_at || '') + ')';
+  } catch { $('#catalog-status').textContent = 'Catálogo não carregou — mostrando o elenco piloto.'; }
   render();
 }
 document.querySelectorAll('#tabs button[data-view]').forEach(b => b.addEventListener('click', () => {

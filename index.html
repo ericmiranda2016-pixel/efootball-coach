@@ -11,12 +11,14 @@
 <header><h1>eFootball Coach</h1><p id="data-version">carregando base…</p></header>
 <main>
   <section id="view-catalogo">
-    <input id="search" type="search" placeholder="Buscar carta…" aria-label="Buscar carta">
+    <input id="search" type="search" placeholder="Pesquisar jogador — ex.: Messi, Neymar, Schmeichel…" aria-label="Pesquisar jogador no catálogo">
     <div id="chips" role="group" aria-label="Filtrar por tipo"></div>
+    <p id="catalog-status" role="status"></p>
     <div id="cards" class="grid"></div>
+    <button id="load-more" class="btn" hidden>Mostrar mais cartas</button>
   </section>
   <section id="view-elenco" hidden>
-    <p class="hint">Seu elenco piloto. Fichas e times pessoais ficam só neste aparelho.</p>
+    <p class="hint">Elenco piloto do Eric + cartas que você adicionou do catálogo. Tudo fica só neste aparelho.</p>
     <div id="squad" class="grid"></div>
   </section>
 </main>

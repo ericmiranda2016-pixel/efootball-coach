@@ -6,13 +6,13 @@
 export const RARITY_CLASS = {
   epic: 'frame-epic', big_time: 'frame-big-time', show_time: 'frame-show-time',
   highlight: 'frame-highlight', trending: 'frame-trending', standard: 'frame-standard',
-  ballon_dor: 'frame-ballon-dor'
+  ballon_dor: 'frame-ballon-dor', featured: 'frame-featured', legendary: 'frame-legendary'
 };
 export const frameClass = (cardType) => RARITY_CLASS[cardType] || 'frame-standard';
 export function artId(card) {
   const r = card?.external_refs || {};
   const id = r.efhub_id || r.efootbase_id || null;
-  return id && /^[0-9]{10,}$/.test(String(id)) ? String(id) : null;
+  return id && /^[0-9]{4,}$/.test(String(id)) ? String(id) : null; // Standard tem ID curto (ex.: 133543), conferido 200 em 22/12/2026
 }
 export function artUrl(card) {
   const id = artId(card);

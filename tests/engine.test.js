@@ -72,3 +72,44 @@ test('atributo efetivo: base + progressão + ímpeto + técnico teto +3 e sweet 
   assert.equal(estimateOverall(mbappe, 0), 87);
   assert.equal(estimateOverall(mbappe, 62), 107);
 });
+
+import { searchCatalog, rowToCard, addToSquad, removeFromSquad, inSquad } from '../engine/catalog.js';
+import catalog from '../data/catalog_index.json' with { type: 'json' };
+
+test('catálogo: índice amplo, íntegro e com arte por ID', () => {
+  assert.ok(catalog.cards.length > 15000, 'catálogo deve ter mais de 15 mil cartas');
+  assert.equal(catalog.count, catalog.cards.length);
+  const rooney = catalog.cards.find(r => r[0] === '88047634878520');
+  assert.ok(rooney && rooney[1] === 'Wayne Rooney');
+  assert.equal(artUrl(rowToCard(rooney)), 'https://boooost.jp/img/p/88047634878520.webp');
+});
+
+test('catálogo: busca traz todas as versões do jogador', () => {
+  const messi = searchCatalog(catalog.cards, 'messi', { limit: 100 });
+  assert.ok(messi.total >= 20, `Messi deve ter muitas versões, veio ${messi.total}`);
+  assert.ok(messi.page.every(r => r[1].toLowerCase().includes('messi')));
+  const schmeichel = searchCatalog(catalog.cards, 'schmeichel', { limit: 50 });
+  assert.ok(schmeichel.total >= 10);
+  assert.ok(schmeichel.page.some(r => r[1] === 'Peter Schmeichel' && r[4] >= 107));
+  const epics = searchCatalog(catalog.cards, 'lahm', { type: 'epic', limit: 50 });
+  assert.ok(epics.total >= 4 && epics.page.every(r => r[3] === 'epic'));
+  assert.equal(searchCatalog(catalog.cards, 'zzzznaoexiste').total, 0);
+  const page1 = searchCatalog(catalog.cards, '', { limit: 24 });
+  assert.equal(page1.page.length, 24);
+  assert.ok(page1.page[0][4] >= page1.page[23][4]); // maiores overalls primeiro
+});
+
+test('elenco do usuário: adicionar, não duplicar e remover', () => {
+  const row = catalog.cards.find(r => r[1] === 'Peter Schmeichel' && r[4] === 108) || catalog.cards[0];
+  let squad = addToSquad([], row);
+  assert.equal(squad.length, 1);
+  squad = addToSquad(squad, row);
+  assert.equal(squad.length, 1); // sem duplicar
+  assert.ok(inSquad(squad, row[0]));
+  squad = removeFromSquad(squad, row[0]);
+  assert.equal(squad.length, 0);
+  const card = rowToCard(row);
+  assert.equal(card.base_attributes, null); // sem atributo inventado
+  assert.equal(card.progression_points_total, null); // ficha bloqueada com aviso
+  assert.ok(card.unverified_fields.includes('base_attributes'));
+});
