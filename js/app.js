@@ -97,8 +97,14 @@ function fichaStatus(c) {
   if (pending) return { ok: false, label: `⚠ Ficha com ${pending} a confirmar`, detail: 'dados parciais confirmados em fonte' };
   return { ok: true, label: '✓ Ficha confirmada', detail: 'dados conferidos em fonte' };
 }
-// Frente 1: Hero Card domina a tela; a ficha completa vive recolhida no
-// bottom sheet (fichaHTML) e só aparece ao tocar na carta ou no botão Ficha.
+// Ficha no padrão conhecido (mapa eFootBase 22/12, aprovado pelo Eric):
+// página cheia, cabeçalho nome/estilos/overall com legenda única, abas
+// Visão geral/Habilidades/Builds, atributos em 2 colunas coloridos por faixa,
+// cápsulas de progressão + barra PTS fixa, ajuste tocando no atributo.
+// Identidade própria (verde-gramado/giz/latão); método adotado, marca não.
+const CAT_SHORT = { shooting:'CHU', passing:'PAS', dribbling:'DRI', dexterity:'DES', lower_body:'PER', aerial:'AÉR', defending:'DEF' };
+const ATTR_CAT = {};
+for (const cat of CATEGORIES) for (const a of cat.attrs) ATTR_CAT[a] = cat.id;
 function detailHTML(c) {
   const photo = photos[c.card_id];
   const pos = esc(POS_PT[c.position_main] || c.position_main || '');
@@ -108,55 +114,53 @@ function detailHTML(c) {
     : (artUrl(c)
       ? `<img class="hero-card-art" src="${artUrl(c)}" alt="Carta completa de ${esc(c.player_name)}" referrerpolicy="no-referrer" onerror="this.remove()">`
       : ''));
-  return `<div class="hero-view ${frameClass(c.card_type)}" role="dialog" aria-modal="true" aria-label="Carta de ${esc(c.player_name)}">
-    <div class="hero-topbar">
-      <span class="badge">${versionUnknown(c) ? 'Versão a confirmar' : esc(TYPE_PT[c.card_type] || c.card_type)}</span>
-      <button class="icon-btn" id="close-sheet" aria-label="Fechar carta">✕</button>
-    </div>
-    <button type="button" class="hero-stage" id="hero-stage" aria-label="Abrir ficha de ${esc(c.player_name)}" aria-haspopup="dialog" aria-expanded="false" aria-controls="ficha-sheet">
-      <span class="hero-card">${art}</span>
-    </button>
-    <h2 class="hero-name">${esc(c.player_name)}</h2>
-    <div class="micro-signals" aria-label="Resumo da carta">
-      <span><small>Máx</small><strong>${c.overall_max_confirmed ?? '—'}</strong></span>
-      <span><small>Posição</small><strong>${pos || '—'}</strong></span>
-      <span class="${st.ok ? 'micro-ok' : 'micro-pending'}"><small>Status</small><strong>${esc(st.label)}</strong></span>
-    </div>
-    <div class="hero-actions">
-      <button type="button" class="btn primary hero-ficha-btn" id="open-ficha" aria-haspopup="dialog" aria-expanded="false" aria-controls="ficha-sheet">Ficha</button>
-      <div class="actions" id="squad-actions"></div>
-      <label class="btn" for="photo-input">${photo ? 'Trocar foto/print' : 'Adicionar foto/print'}</label>
-      <input id="photo-input" type="file" accept="image/*" hidden>
-      ${photo ? '<button class="btn" id="remove-photo">Remover foto</button>' : ''}
-    </div>
-    <p class="hint hero-hint">Toque na carta para abrir a ficha. A foto fica só neste aparelho.</p>
-    <div class="ficha-layer" id="ficha-layer" hidden>
-      <div class="ficha-backdrop" id="ficha-backdrop"></div>
-      <section class="ficha-sheet" id="ficha-sheet" role="dialog" aria-modal="true" aria-label="Ficha de ${esc(c.player_name)}" data-size="half">
-        <div class="ficha-handle" id="ficha-handle" role="button" tabindex="0" aria-label="Arraste para expandir ou recolher a ficha"><span></span></div>
-        <div class="ficha-head">
-          <h3>Ficha · ${esc(c.player_name)}</h3>
-          <div class="ficha-head-actions">
-            <button type="button" class="btn ficha-expand" id="ficha-expand" aria-expanded="false">Expandir</button>
-            <button type="button" class="icon-btn" id="close-ficha" aria-label="Fechar ficha">✕</button>
-          </div>
+  const chips = [
+    pos, c.club_or_nation, c.height_cm ? c.height_cm + ' cm' : null,
+    c.strong_foot ? 'Pé ' + c.strong_foot : null,
+    c.max_level ? 'Lv máx ' + c.max_level : null,
+    versionUnknown(c) ? 'Versão a confirmar' : (TYPE_PT[c.card_type] || c.card_type)
+  ].filter(Boolean);
+  return `<div class="ficha-page ${frameClass(c.card_type)}" role="dialog" aria-modal="true" aria-label="Ficha de ${esc(c.player_name)}">
+    <header class="ficha-top">
+      <button class="icon-btn" id="close-sheet" aria-label="Voltar">←</button>
+      <div class="ficha-title">
+        <h2>${esc(c.player_name)}</h2>
+        <p class="style-chips">
+          <span class="style-off">⚔ ${esc(styleName(c.offensive_style_id))}</span>
+          <span class="style-def">🛡 ${esc(styleName(c.defensive_style_id))}</span>
+        </p>
+      </div>
+      <div class="ovr-legend" title="Overall base no nível 1 e máximo confirmado">
+        <span><small>Base</small><strong>${c.overall_base ?? '—'}</strong></span>
+        <span class="ovr-arrow">→</span>
+        <span><small>Máx</small><strong>${c.overall_max_confirmed ?? '—'}</strong></span>
+      </div>
+    </header>
+    <nav class="ficha-tabs" role="tablist" aria-label="Seções da ficha">
+      <button role="tab" data-ftab="geral" class="active" aria-selected="true">Visão geral</button>
+      <button role="tab" data-ftab="habilidades" aria-selected="false">Habilidades</button>
+      <button role="tab" data-ftab="builds" aria-selected="false">Builds</button>
+    </nav>
+    <div class="ficha-body" id="ficha-body">
+      <section data-fpanel="geral">
+        <div class="ficha-card-wrap"><span class="hero-card ficha-card">${art}</span></div>
+        <p class="ficha-status ${st.ok ? 'micro-ok' : 'micro-pending'}">${esc(st.label)} · ${esc(st.detail)}</p>
+        <div class="chip-row">${chips.map(x => `<span class="info-chip">${esc(x)}</span>`).join('')}</div>
+        <div class="actions" id="squad-actions"></div>
+        <div class="actions">
+          <label class="btn" for="photo-input">${photo ? 'Trocar foto/print' : 'Adicionar foto/print'}</label>
+          <input id="photo-input" type="file" accept="image/*" hidden>
+          ${photo ? '<button class="btn" id="remove-photo">Remover foto</button>' : ''}
         </div>
-        <div class="ficha-scroll" id="ficha-scroll">${fichaHTML(c)}</div>
+        <div id="simulator"></div>
       </section>
+      <section data-fpanel="habilidades" hidden>${habilidadesHTML(c)}</section>
+      <section data-fpanel="builds" hidden><div id="builds-panel"></div></section>
     </div>
+    <div id="ficha-fixed"></div>
   </div>`;
 }
-function fichaHTML(c) {
-  const meta = [
-    ['Nível máximo', c.max_level ? 'Lv ' + c.max_level : 'a confirmar'],
-    ['Orçamento', c.progression_points_total != null ? c.progression_points_total + ' pontos' : 'a confirmar'],
-    ['Ímpeto fixo', c.fixed_booster || 'a confirmar'],
-    ['Segundo ímpeto', c.second_booster_slot == null ? 'a confirmar' : c.second_booster_slot ? 'tem slot' : 'sem slot'],
-    ['Box', c.box_origin || 'a confirmar'],
-    ['Lançamento', c.release_date || 'a confirmar'],
-    ['Pé dominante', c.strong_foot || 'a confirmar'],
-    ['Altura', c.height_cm ? c.height_cm + ' cm' : 'a confirmar']
-  ];
+function habilidadesHTML(c) {
   const factory = c.factory_skills?.length
     ? `<div class="skill-list">${c.factory_skills.map(s => `<span>${esc(s)}</span>`).join('')}</div>`
     : '<p class="hint">Habilidades de fábrica a confirmar.</p>';
@@ -164,24 +168,20 @@ function fichaHTML(c) {
     ? `<div class="skill-list">${c.special_skills.map(s => `<span class="special">★ ${esc(s)}</span>`).join('')}</div>` : '';
   const sources = (c.sources || []).map(s =>
     `${esc(s.name || s.type)}${s.url ? ' — ' + esc(s.url) : ''} (conferido ${esc(s.checked_at || '')})${s.note ? ' · ' + esc(s.note) : ''}`).join('<br>');
-  const st = fichaStatus(c);
+  const meta = [
+    ['Ímpeto fixo', c.fixed_booster || 'a confirmar'],
+    ['Segundo ímpeto', c.second_booster_slot == null ? 'a confirmar' : c.second_booster_slot ? 'tem slot' : 'sem slot'],
+    ['Orçamento', c.progression_points_total != null ? c.progression_points_total + ' pontos' : 'a confirmar'],
+    ['Box', c.box_origin || 'a confirmar'],
+    ['Lançamento', c.release_date || 'a confirmar']
+  ];
   return `
-    <div class="ficha-summary">
-      <div><small>Overall na arte (Lv1)</small><strong>${c.overall_base ?? 'a confirmar'}</strong></div>
-      <div><small>Overall máximo confirmado</small><strong>${c.overall_max_confirmed ?? '—'}</strong></div>
-      <div><small>Posição · clube/seleção</small><strong>${esc(POS_PT[c.position_main] || c.position_main || '')} · ${esc(c.club_or_nation || 'clube a confirmar')}</strong></div>
-      <div><small>Status da ficha</small><strong class="${st.ok ? 'micro-ok' : 'micro-pending'}">${esc(st.label)}</strong></div>
-    </div>
-    <div class="styles">⚔ Ofensivo: ${esc(styleName(c.offensive_style_id))}<br>🛡 Defensivo: ${esc(styleName(c.defensive_style_id))}</div>
     ${c.overall_note ? `<p class="sub">${esc(c.overall_note)}</p>` : ''}
     <div class="meta-grid">${meta.map(([k,v]) => `<div><small>${k}</small><strong>${esc(v)}</strong></div>`).join('')}</div>
-    <p class="hint" style="font-size:12.5px">Atributos base no nível 1, sem ficha, ímpeto ou técnico.</p>
-    ${GROUPS.map(([g, keys]) => `<h4>${g}</h4>${attrRows(c, keys)}`).join('')}
     ${special ? `<h4>Habilidades especiais</h4>${special}` : ''}
     <h4>Habilidades de fábrica</h4>${factory}
     <h4>Slots ensinados (5)</h4>
     <div class="slots">${[1,2,3,4,5].map(n => `<div>slot ${n}<br>livre</div>`).join('')}</div>
-    <div id="simulator"></div>
     ${c.unverified_fields?.length ? `<h4>A confirmar</h4><p class="unverified"><span class="dot"></span>${esc(c.unverified_fields.join(', '))}</p>` : ''}
     <h4>Fontes</h4><p class="sources">${sources || '—'}</p>`;
 }
@@ -203,54 +203,24 @@ function findCard(cardId) {
   }
   return null;
 }
+let pendingAlloc = null; // build vinda de link compartilhado (?card=..&CHU=..)
 function openDetail(cardId) {
   const c = findCard(cardId); if (!c) return;
   const host = $('#sheet-host');
   host.innerHTML = detailHTML(c);
   document.body.classList.add('hero-open');
   const closeAll = () => { host.innerHTML = ''; document.body.classList.remove('hero-open'); document.removeEventListener('keydown', onKey); };
-  const layer = $('#ficha-layer'), sheet = $('#ficha-sheet');
-  const setExpanded = full => {
-    sheet.dataset.size = full ? 'full' : 'half';
-    $('#ficha-expand').textContent = full ? 'Recolher' : 'Expandir';
-    $('#ficha-expand').setAttribute('aria-expanded', String(full));
-  };
-  const openFicha = () => {
-    layer.hidden = false;
-    $('#hero-stage').setAttribute('aria-expanded', 'true');
-    $('#open-ficha').setAttribute('aria-expanded', 'true');
-    $('#close-ficha').focus();
-  };
-  const closeFicha = () => {
-    layer.hidden = true; setExpanded(false);
-    $('#hero-stage').setAttribute('aria-expanded', 'false');
-    $('#open-ficha').setAttribute('aria-expanded', 'false');
-    $('#open-ficha').focus();
-  };
-  const onKey = e => {
-    if (e.key !== 'Escape') return;
-    if (!layer.hidden) closeFicha(); else closeAll();
-  };
+  const onKey = e => { if (e.key === 'Escape') closeAll(); };
   document.addEventListener('keydown', onKey);
   $('#close-sheet').addEventListener('click', closeAll);
-  $('#hero-stage').addEventListener('click', openFicha);
-  $('#open-ficha').addEventListener('click', openFicha);
-  $('#close-ficha').addEventListener('click', closeFicha);
-  $('#ficha-backdrop').addEventListener('click', closeFicha);
-  $('#ficha-expand').addEventListener('click', () => setExpanded(sheet.dataset.size !== 'full'));
-  // Arrastar só pela alça: o conteúdo rola por dentro sem fechar o sheet.
-  const handle = $('#ficha-handle');
-  let dragY = null;
-  handle.addEventListener('pointerdown', e => { dragY = e.clientY; handle.setPointerCapture(e.pointerId); });
-  handle.addEventListener('pointerup', e => {
-    if (dragY == null) return;
-    const dy = e.clientY - dragY; dragY = null;
-    if (dy < -48) setExpanded(true);
-    else if (dy > 48) { if (sheet.dataset.size === 'full') setExpanded(false); else closeFicha(); }
-  });
-  handle.addEventListener('keydown', e => {
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setExpanded(sheet.dataset.size !== 'full'); }
-  });
+  document.querySelectorAll('[data-ftab]').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('[data-ftab]').forEach(x => {
+      x.classList.toggle('active', x === b);
+      x.setAttribute('aria-selected', String(x === b));
+    });
+    document.querySelectorAll('[data-fpanel]').forEach(p => { p.hidden = p.dataset.fpanel !== b.dataset.ftab; });
+    $('#ficha-fixed').style.display = b.dataset.ftab === 'geral' ? '' : 'none';
+  }));
   $('#photo-input').addEventListener('change', async e => {
     const file = e.target.files[0]; if (!file) return;
     const dataUrl = await compressPhoto(file);
@@ -274,7 +244,7 @@ function openDetail(cardId) {
         render(); openDetail(c.card_id);
       });
     } else if (isPilot) {
-      sa.innerHTML = '<p class="hint hero-pilot">Carta do elenco piloto do Eric.</p>';
+      sa.innerHTML = '<p class="hint">Carta do elenco piloto do Eric.</p>';
     }
   }
   const rm = $('#remove-photo');
@@ -285,69 +255,115 @@ function openDetail(cardId) {
   $('#close-sheet').focus();
 }
 
-// ---- Simulador de ficha ajustável ----
+// ---- Ficha ajustável no padrão conhecido ----
 function renderSimulator(c) {
-  const host = $('#simulator'); if (!host) return;
+  const host = $('#simulator'), fixed = $('#ficha-fixed'), buildsPanel = $('#builds-panel');
+  if (!host) return;
   if (c.progression_points_total == null || !c.base_attributes) {
-    host.innerHTML = `<h4>Ficha ajustável</h4><p class="hint">Simulador bloqueado: ${c.progression_points_total == null ? 'orçamento de pontos' : 'atributos base'} a confirmar nesta carta. Sem fonte, sem número inventado.</p>`;
+    host.innerHTML = `<h4>Atributos</h4><p class="hint">Ficha bloqueada: ${c.progression_points_total == null ? 'orçamento de pontos' : 'atributos base'} a confirmar nesta carta. Sem fonte, sem número inventado.</p>`;
+    fixed.innerHTML = '';
+    buildsPanel.innerHTML = '<p class="hint">Builds indisponíveis até os dados desta carta serem confirmados.</p>';
     return;
   }
   const saved = builds[c.card_id] || {};
-  const state = { alloc: { ...(saved.alloc || {}) }, proficiency: saved.proficiency ?? 90, secondBoosterAttr: saved.secondBoosterAttr || '' };
+  const state = { alloc: { ...(pendingAlloc || saved.alloc || {}) }, proficiency: saved.proficiency ?? 90, secondBoosterAttr: saved.secondBoosterAttr || '' };
+  pendingAlloc = null;
+  let openCat = null, msg = '';
   const fixedSecond = (c.booster_effects || []).some(b => b.slot === 2 && b.fixed);
   const draw = () => {
     const spent = allocationCost(state.alloc);
     const remaining = c.progression_points_total - spent;
     const eff = effectiveAttributes(c, state.alloc, { proficiency: state.proficiency, thresholds, secondBoosterAttr: state.secondBoosterAttr || null });
     const ovr = estimateOverall(c, spent), lvl = estimateLevel(c, spent);
-    host.innerHTML = `<h4>Ficha ajustável</h4>
-      <div class="sim-head">
-        <div><small>Overall estimado*</small><strong class="sim-ovr">${ovr ?? '—'}</strong></div>
-        <div><small>Nível estimado</small><strong>Lv ${lvl ?? '—'}${c.max_level ? ' / ' + c.max_level : ''}</strong></div>
-        <div><small>Pontos</small><strong class="${remaining < 0 ? 't60' : ''}">${spent} / ${c.progression_points_total}</strong></div>
+    host.innerHTML = `
+      <div class="impeto-row">
+        <span class="impeto-chip">⬡ Ímpeto fixo: <b>${esc(c.fixed_booster || 'a confirmar')}</b></span>
+        ${c.second_booster_slot && !fixedSecond ? `<label class="impeto-chip">⬡ 2º ímpeto +1
+          <select id="sim-booster2"><option value="">nenhum</option>${Object.keys(c.base_attributes).map(a => `<option value="${a}" ${state.secondBoosterAttr === a ? 'selected' : ''}>${ATTR_PT[a] || a}</option>`).join('')}</select></label>` : ''}
+        <label class="impeto-chip">Técnico
+          <select id="sim-prof">${[0,85,88,89,90].map(p => `<option value="${p}" ${state.proficiency === p ? 'selected' : ''}>${p === 0 ? 'sem técnico' : 'prof. ' + p}</option>`).join('')}</select></label>
       </div>
-      <div class="bar sim-bar"><i class="${remaining < 0 ? 'bg60' : 'bg90'}" style="width:${Math.min(100, spent / c.progression_points_total * 100)}%"></i></div>
-      <p class="hint" style="font-size:12px">*Estimativa proporcional aos pontos gastos entre o overall base Lv1 (${c.overall_base ?? 'a confirmar'}) e o máximo confirmado (${c.overall_max_confirmed ?? '—'}). Atributos efetivos = base + progressão + ímpeto + técnico (teto +3).</p>
       ${c.unverified_fields?.includes('booster_effects') ? '<p class="unverified"><span class="dot"></span>efeito do ímpeto fixo a confirmar — não somado</p>' : ''}
-      <label class="sim-row"><span>Proficiência do técnico</span>
-        <select id="sim-prof">${[0,85,88,89,90].map(p => `<option value="${p}" ${state.proficiency === p ? 'selected' : ''}>${p === 0 ? 'sem técnico' : p}</option>`).join('')}</select></label>
-      ${c.second_booster_slot && !fixedSecond ? `<label class="sim-row"><span>Segundo ímpeto (+1)</span>
-        <select id="sim-booster2"><option value="">nenhum</option>${Object.keys(c.base_attributes).map(a => `<option value="${a}" ${state.secondBoosterAttr === a ? 'selected' : ''}>${ATTR_PT[a] || a}</option>`).join('')}</select></label>` : ''}
-      ${CATEGORIES.map(cat => {
-        const lv = state.alloc[cat.id] || 0;
-        const next = lv < CATEGORY_MAX ? levelCost(lv + 1) : null;
-        return `<div class="sim-cat"><div class="sim-cat-info"><strong>${cat.name_pt}</strong><small>${cat.attrs.map(a => ATTR_PT[a] || a).join(' · ')}</small></div>
-          <div class="stepper"><button data-dec="${cat.id}" ${lv === 0 ? 'disabled' : ''} aria-label="Diminuir ${cat.name_pt}">−</button>
-          <b>${lv}</b>
-          <button data-inc="${cat.id}" ${next == null || next > remaining ? 'disabled' : ''} aria-label="Aumentar ${cat.name_pt}">+</button></div>
-          <small class="sim-cost">${categoryCost(lv)} pts${next != null ? ' · próx. ' + next : ''}</small></div>`;
-      }).join('')}
-      <div class="actions">
+      <p class="hint" style="font-size:12px">Toque num atributo ou numa cápsula para ajustar a categoria. Overall estimado* ${ovr ?? '—'} · Lv ${lvl ?? '—'}${c.max_level ? '/' + c.max_level : ''} — *proporcional aos pontos, não oficial.</p>
+      <div class="attr-grid">
+      ${GROUPS.map(([g, keys]) => `<div class="attr-group"><h4>${g}</h4>${keys.filter(k => eff[k]).map(k => {
+        const e = eff[k], t = tier(e.effective);
+        return `<button type="button" class="attr-line" data-attr="${k}" aria-label="Ajustar ${ATTR_PT[k] || k}">
+          <span class="attr-name t${t}">${ATTR_PT[k] || k}${e.sweetSpot ? ' <span class="sweet" title="Bônus +3 do técnico ativo">●</span>' : ''}${e.oneAway ? ' <span class="oneaway" title="A 1 ponto do bônus +3">○</span>' : ''}</span>
+          <b class="attr-val bg${t}">${e.effective}</b></button>`;
+      }).join('')}</div>`).join('')}
+      </div>`;
+    const cat = CATEGORIES.find(x => x.id === openCat);
+    fixed.innerHTML = `
+      ${cat ? `<div class="cat-pop" role="group" aria-label="Ajustar ${cat.name_pt}">
+        <div class="cat-pop-info"><strong>${cat.name_pt}</strong><small>${cat.attrs.map(a => `${ATTR_PT[a] || a} ${eff[a]?.effective ?? '—'}`).join(' · ')}</small></div>
+        <div class="stepper">
+          <button data-dec="${cat.id}" ${(state.alloc[cat.id] || 0) === 0 ? 'disabled' : ''} aria-label="Diminuir ${cat.name_pt}">−</button>
+          <b>${state.alloc[cat.id] || 0}</b>
+          <button data-inc="${cat.id}" ${((state.alloc[cat.id] || 0) >= CATEGORY_MAX || levelCost((state.alloc[cat.id] || 0) + 1) > remaining) ? 'disabled' : ''} aria-label="Aumentar ${cat.name_pt}">+</button>
+        </div>
+        <button class="icon-btn" id="cat-close" aria-label="Fechar ajuste">✕</button>
+      </div>` : ''}
+      <div class="prog-capsules" role="group" aria-label="Categorias de progressão">
+        ${CATEGORIES.map(x => `<button type="button" class="capsule${openCat === x.id ? ' active' : ''}" data-cat="${x.id}" aria-label="${x.name_pt}: ${state.alloc[x.id] || 0} níveis">
+          <small>${CAT_SHORT[x.id]}</small><strong>${state.alloc[x.id] || 0}</strong></button>`).join('')}
+      </div>
+      <div class="pts-bar">
+        <span class="pts-ovr" title="Overall estimado">${ovr ?? '—'}</span>
+        <span class="pts-count">PTS <b class="${remaining < 0 ? 't60' : ''}">${spent}/${c.progression_points_total}</b></span>
+        <button class="btn" id="sim-reset" aria-label="Zerar ficha">↺</button>
         <button class="btn primary" id="sim-save">Salvar ficha</button>
-        <button class="btn" id="sim-reset">Zerar</button>
+      </div>
+      ${msg ? `<p class="pts-msg">${esc(msg)}</p>` : ''}`;
+    const savedBuild = builds[c.card_id];
+    buildsPanel.innerHTML = `
+      <h4>Minha build</h4>
+      ${savedBuild ? `<div class="build-card">
+          <p><b>${esc(c.player_name)}</b> · salva neste aparelho${savedBuild.saved_at ? ' em ' + esc(savedBuild.saved_at.slice(0,10)) : ''}</p>
+          <div class="chip-row">${CATEGORIES.map(x => `<span class="info-chip">${CAT_SHORT[x.id]} ${savedBuild.alloc?.[x.id] || 0}</span>`).join('')}</div>
+          <button class="btn primary" id="build-apply">Aplicar</button>
+        </div>` : '<p class="hint">Nenhuma build salva ainda. Ajuste na Visão geral e toque em Salvar ficha.</p>'}
+      <h4>Compartilhar</h4>
+      <p class="hint">O link carrega a alocação atual — quem abrir vê a mesma ficha.</p>
+      <div class="actions">
+        <button class="btn" id="build-share">Copiar link da build</button>
         <button class="btn" id="sim-export">Exportar backup</button>
         <label class="btn" for="sim-import">Importar backup</label>
         <input id="sim-import" type="file" accept="application/json" hidden>
       </div>
-      <p class="hint" id="sim-msg" style="font-size:12.5px"></p>
-      <h4>Atributos efetivos</h4>
-      ${GROUPS.map(([g, keys]) => `<h5>${g}</h5>` + keys.filter(k => eff[k]).map(k => {
-        const e = eff[k];
-        return `<div class="attr"><label>${ATTR_PT[k] || k}${e.sweetSpot ? ' <span class="sweet" title="Ponto doce do técnico: bônus +3">●+3</span>' : ''}${e.oneAway ? ' <span class="oneaway" title="A 1 ponto do bônus +3 do técnico">○ a 1 do +3</span>' : ''}</label>
-        <b class="t${tier(e.effective)}">${e.effective}</b>
-        <div class="bar"><i class="bg${tier(e.effective)}" style="width:${Math.min(100, e.effective)}%"></i></div>
-        <small class="attr-break">${e.base}${e.progression ? ' +' + e.progression + ' prog.' : ''}${e.booster ? ' +' + e.booster + ' ímpeto' : ''}${e.manager ? ' +' + e.manager + ' técnico' : ''}</small></div>`;
-      }).join('')).join('')}`;
-    host.querySelectorAll('[data-inc]').forEach(b => b.addEventListener('click', () => { state.alloc[b.dataset.inc] = (state.alloc[b.dataset.inc] || 0) + 1; draw(); }));
-    host.querySelectorAll('[data-dec]').forEach(b => b.addEventListener('click', () => { state.alloc[b.dataset.dec] = Math.max(0, (state.alloc[b.dataset.dec] || 0) - 1); draw(); }));
-    $('#sim-prof').addEventListener('change', e => { state.proficiency = Number(e.target.value); draw(); });
+      <p class="hint" id="build-msg" style="font-size:12.5px"></p>
+      <h4>Builds de referência</h4>
+      <p class="hint">Nenhuma build de referência cadastrada para esta carta. Só entra aqui build com fonte citada e função no time — sem número inventado.</p>`;
+    host.querySelectorAll('[data-attr]').forEach(b => b.addEventListener('click', () => {
+      openCat = ATTR_CAT[b.dataset.attr]; draw();
+    }));
+    fixed.querySelectorAll('[data-cat]').forEach(b => b.addEventListener('click', () => {
+      openCat = openCat === b.dataset.cat ? null : b.dataset.cat; draw();
+    }));
+    fixed.querySelectorAll('[data-inc]').forEach(b => b.addEventListener('click', () => { state.alloc[b.dataset.inc] = (state.alloc[b.dataset.inc] || 0) + 1; msg = ''; draw(); }));
+    fixed.querySelectorAll('[data-dec]').forEach(b => b.addEventListener('click', () => { state.alloc[b.dataset.dec] = Math.max(0, (state.alloc[b.dataset.dec] || 0) - 1); msg = ''; draw(); }));
+    const cc = $('#cat-close'); if (cc) cc.addEventListener('click', () => { openCat = null; draw(); });
+    const prof = $('#sim-prof'); if (prof) prof.addEventListener('change', e => { state.proficiency = Number(e.target.value); draw(); });
     const b2 = $('#sim-booster2'); if (b2) b2.addEventListener('change', e => { state.secondBoosterAttr = e.target.value; draw(); });
     $('#sim-save').addEventListener('click', async () => {
       builds[c.card_id] = { ...state, saved_at: new Date().toISOString() };
       await storage.put('build:' + c.card_id, builds[c.card_id]);
-      $('#sim-msg').textContent = 'Ficha salva neste aparelho ✓';
+      msg = 'Ficha salva neste aparelho ✓'; draw();
     });
-    $('#sim-reset').addEventListener('click', () => { state.alloc = {}; draw(); });
+    $('#sim-reset').addEventListener('click', () => { state.alloc = {}; msg = ''; draw(); });
+    const apply = $('#build-apply');
+    if (apply) apply.addEventListener('click', () => {
+      state.alloc = { ...(builds[c.card_id]?.alloc || {}) };
+      document.querySelector('[data-ftab="geral"]').click();
+      msg = 'Build aplicada ✓'; draw();
+    });
+    $('#build-share').addEventListener('click', async () => {
+      const params = new URLSearchParams({ card: c.card_id });
+      for (const x of CATEGORIES) if (state.alloc[x.id]) params.set(CAT_SHORT[x.id], state.alloc[x.id]);
+      const url = location.origin + location.pathname + '?' + params.toString();
+      try { await navigator.clipboard.writeText(url); $('#build-msg').textContent = 'Link copiado ✓'; }
+      catch { $('#build-msg').textContent = url; }
+    });
     $('#sim-export').addEventListener('click', async () => {
       const all = await storage.exportAll();
       const blob = new Blob([JSON.stringify(all, null, 2)], { type: 'application/json' });
@@ -364,7 +380,7 @@ function renderSimulator(c) {
           if (k.startsWith('build:')) builds[k.slice(6)] = v;
         }
         render(); openDetail(c.card_id);
-      } catch { $('#sim-msg').textContent = 'Arquivo inválido — nada foi importado.'; }
+      } catch { $('#build-msg').textContent = 'Arquivo inválido — nada foi importado.'; }
     });
   };
   draw();
@@ -396,6 +412,18 @@ async function boot() {
     $('#data-version').textContent = 'base ' + index.data_version + ' · catálogo ' + catalogRows.length.toLocaleString('pt-BR') + ' cartas (' + (cat.generated_at || '') + ')';
   } catch { $('#catalog-status').textContent = 'Catálogo não carregou — mostrando o elenco piloto.'; }
   render();
+  // Link de build compartilhada: ?card=<id>&CHU=11&PAS=1... abre a ficha pronta.
+  const params = new URLSearchParams(location.search);
+  const sharedCard = params.get('card');
+  if (sharedCard && findCard(sharedCard)) {
+    const alloc = {};
+    for (const cat of CATEGORIES) {
+      const v = Number(params.get(CAT_SHORT[cat.id]));
+      if (Number.isInteger(v) && v > 0) alloc[cat.id] = Math.min(CATEGORY_MAX, v);
+    }
+    pendingAlloc = alloc;
+    openDetail(sharedCard);
+  }
 }
 // Frente 3: dock Liquid Glass com indicador deslizante + deslize lateral
 // protegido entre páginas. O gesto só vale dentro de <main> (carta hero e
