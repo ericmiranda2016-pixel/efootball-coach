@@ -144,6 +144,7 @@ function detailHTML(c) {
     <div class="ficha-body" id="ficha-body">
       <section data-fpanel="geral">
         <div class="ficha-card-wrap"><span class="hero-card ficha-card">${art}</span></div>
+        <p class="hint" style="text-align:center;font-size:12px;margin:6px 0 0">Arte da carta no Lv1 (overall base). O máximo confirmado está no topo.</p>
         <p class="ficha-status ${st.ok ? 'micro-ok' : 'micro-pending'}">${esc(st.label)} · ${esc(st.detail)}</p>
         <div class="chip-row">${chips.map(x => `<span class="info-chip">${esc(x)}</span>`).join('')}</div>
         <div class="actions" id="squad-actions"></div>
@@ -167,7 +168,7 @@ function habilidadesHTML(c) {
   const special = c.special_skills?.length
     ? `<div class="skill-list">${c.special_skills.map(s => `<span class="special">★ ${esc(s)}</span>`).join('')}</div>` : '';
   const sources = (c.sources || []).map(s =>
-    `${esc(s.name || s.type)}${s.url ? ' — ' + esc(s.url) : ''} (conferido ${esc(s.checked_at || '')})${s.note ? ' · ' + esc(s.note) : ''}`).join('<br>');
+    `${esc(s.name || s.type)}${s.checked_at ? ' · conferido em ' + esc(s.checked_at) : ''}`).join('<br>');
   const meta = [
     ['Ímpeto fixo', c.fixed_booster || 'a confirmar'],
     ['Segundo ímpeto', c.second_booster_slot == null ? 'a confirmar' : c.second_booster_slot ? 'tem slot' : 'sem slot'],
@@ -220,6 +221,8 @@ function openDetail(cardId) {
     });
     document.querySelectorAll('[data-fpanel]').forEach(p => { p.hidden = p.dataset.fpanel !== b.dataset.ftab; });
     $('#ficha-fixed').style.display = b.dataset.ftab === 'geral' ? '' : 'none';
+    $('#ficha-body').scrollTop = 0;
+    const cc = $('#cat-close'); if (cc && b.dataset.ftab !== 'geral') cc.click();
   }));
   $('#photo-input').addEventListener('change', async e => {
     const file = e.target.files[0]; if (!file) return;
@@ -294,6 +297,7 @@ function renderSimulator(c) {
       }).join('')}</div>`).join('')}
       </div>`;
     const cat = CATEGORIES.find(x => x.id === openCat);
+    const fb = $('#ficha-body'); if (fb) fb.style.paddingBottom = cat ? '310px' : '190px';
     fixed.innerHTML = `
       ${cat ? `<div class="cat-pop" role="group" aria-label="Ajustar ${cat.name_pt}">
         <div class="cat-pop-info"><strong>${cat.name_pt}</strong><small>${cat.attrs.map(a => `${ATTR_PT[a] || a} ${eff[a]?.effective ?? '—'}`).join(' · ')}</small></div>

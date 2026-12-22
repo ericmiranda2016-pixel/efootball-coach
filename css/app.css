@@ -315,3 +315,9 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 .pts-count b{background:var(--brass);color:#1A1408;border-radius:8px;padding:2px 8px}
 .pts-msg{text-align:center;margin:0;color:var(--brass);font-weight:700;font-size:13px}
 @media (max-width:380px){.attr-name{font-size:13px}.ficha-title h2{font-size:21px}}
+
+/* Correções da verificação da ficha (22/12): grade balanceada em colunas,
+   rótulos de arquivo alinhados como botão. */
+.attr-grid{display:block;columns:2;column-gap:20px}
+.attr-group{break-inside:avoid}
+.actions label.btn{display:inline-flex;align-items:center;justify-content:center}
