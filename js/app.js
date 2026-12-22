@@ -9,7 +9,7 @@ const $ = s => document.querySelector(s);
 const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 let cards = [], filter = 'all', styleNames = {}, photos = {}, thresholds = [], builds = {};
-let catalogRows = null, catalogShown = 24, squadRows = [], packView = null, managers = [], lineup = null, selectedSlot = null, justDragged = false; // packView: {label, rows} // catálogo pesquisável + elenco do usuário (IndexedDB)
+let catalogRows = null, catalogShown = 24, squadRows = [], packView = null, managers = [], lineup = null, selectedSlot = null, justDragged = false, compareIds = []; // packView: {label, rows} // catálogo pesquisável + elenco do usuário (IndexedDB)
 const TYPE_PT = { epic:'Epic', big_time:'Big Time', show_time:'Show Time', highlight:'Highlight', trending:'Trending', standard:'Standard', ballon_dor:'Bola de Ouro', featured:'Featured', legendary:'Legendary' };
 const POS_PT = { GK:'GOL', RB:'LD', LB:'LE', CB:'ZAG', DMF:'VOL', CMF:'MLG', AMF:'MAT', SS:'SA', CF:'CA', RWF:'PD', LWF:'PE', RMF:'MD', LMF:'ME' };
 const ATTR_PT = { attacking_awareness:'Consciência Ofensiva', ball_control:'Controle de Bola', dribbling:'Drible', tight_possession:'Condução Firme', low_pass:'Passe Rasteiro', lofted_pass:'Passe Alto', finishing:'Finalização', heading:'Cabeçada', set_piece_taking:'Bola Parada', curl:'Efeito', speed:'Velocidade', acceleration:'Aceleração', kicking_power:'Força do Chute', jumping:'Impulsão', physical_contact:'Contato Físico', balance:'Equilíbrio', stamina:'Resistência', defensive_awareness:'Consciência Defensiva', tackling:'Desarme', aggression:'Agressividade', defensive_engagement:'Engajamento Defensivo' };
@@ -206,6 +206,7 @@ function detailHTML(c) {
         <p class="ficha-status ${st.ok ? 'micro-ok' : 'micro-pending'}">${esc(st.label)} · ${esc(st.detail)}</p>
         <div class="chip-row">${chips.map(x => `<span class="info-chip">${esc(x)}</span>`).join('')}</div>
         <div class="actions" id="squad-actions"></div>
+        <div class="actions"><button class="btn" id="compare-toggle">⚖ Comparar carta</button></div>
         <div class="actions">
           <label class="btn" for="photo-input">${photo ? 'Trocar foto/print' : 'Adicionar foto/print'}</label>
           <input id="photo-input" type="file" accept="image/*" hidden>
@@ -309,6 +310,11 @@ function openDetail(cardId) {
       sa.innerHTML = '<p class="hint">Carta do elenco piloto do Eric.</p>';
     }
   }
+  const cmpBtn = $('#compare-toggle');
+  const syncCmp = () => { cmpBtn.textContent = compareIds.includes(c.card_id)
+    ? '⚖ Na comparação ✓ (toque para tirar)' : '⚖ Comparar carta'; };
+  syncCmp();
+  cmpBtn.addEventListener('click', () => { toggleCompare(c.card_id); syncCmp(); });
   const rm = $('#remove-photo');
   if (rm) rm.addEventListener('click', async () => {
     await storage.remove('photo:' + c.card_id);
@@ -327,7 +333,9 @@ function renderSimulator(c) {
     buildsPanel.innerHTML = '<p class="hint">Builds indisponíveis até os dados desta carta serem confirmados.</p>';
     return;
   }
-  const saved = builds[c.card_id] || {};
+  if (builds[c.card_id] && !builds[c.card_id].list)
+    builds[c.card_id] = { list: [{ name: 'Minha build', ...builds[c.card_id] }] };
+  const saved = builds[c.card_id]?.list?.[0] || {};
   const state = { alloc: { ...(pendingAlloc || saved.alloc || {}) }, proficiency: saved.proficiency ?? 90, secondBoosterAttr: saved.secondBoosterAttr || '' };
   pendingAlloc = null;
   let openCat = null, msg = '';
@@ -378,14 +386,22 @@ function renderSimulator(c) {
         <button class="btn primary" id="sim-save">Salvar ficha</button>
       </div>
       ${msg ? `<p class="pts-msg">${esc(msg)}</p>` : ''}`;
-    const savedBuild = builds[c.card_id];
+    const savedList = builds[c.card_id]?.list || [];
     buildsPanel.innerHTML = `
-      <h4>Minha build</h4>
-      ${savedBuild ? `<div class="build-card">
-          <p><b>${esc(c.player_name)}</b> · salva neste aparelho${savedBuild.saved_at ? ' em ' + esc(savedBuild.saved_at.slice(0,10)) : ''}</p>
-          <div class="chip-row">${CATEGORIES.map(x => `<span class="info-chip">${CAT_SHORT[x.id]} ${savedBuild.alloc?.[x.id] || 0}</span>`).join('')}</div>
-          <button class="btn primary" id="build-apply">Aplicar</button>
-        </div>` : '<p class="hint">Nenhuma build salva ainda. Ajuste na Visão geral e toque em Salvar ficha.</p>'}
+      <h4>Minhas builds (${savedList.length})</h4>
+      <div class="actions">
+        <input id="build-name" type="text" placeholder="Nome da build — ex.: Contra-ataque" maxlength="40" aria-label="Nome da build">
+        <button class="btn primary" id="build-save-new">Salvar como nova</button>
+      </div>
+      ${savedList.length ? savedList.map((b, bi) => `<div class="build-card">
+          <p><b>${esc(b.name || 'Build ' + (bi + 1))}</b> · salva neste aparelho${b.saved_at ? ' em ' + esc(b.saved_at.slice(0,10)) : ''}</p>
+          <div class="chip-row">${CATEGORIES.map(x => `<span class="info-chip">${CAT_SHORT[x.id]} ${b.alloc?.[x.id] || 0}</span>`).join('')}</div>
+          <div class="actions">
+            <button class="btn primary" data-build-apply="${bi}">Aplicar</button>
+            <button class="btn danger" data-build-del="${bi}">Excluir</button>
+          </div>
+        </div>`).join('')
+      : '<p class="hint">Nenhuma build salva ainda. Ajuste na Visão geral e salve com um nome.</p>'}
       <h4>Compartilhar</h4>
       <p class="hint">O link carrega a alocação atual — quem abrir vê a mesma ficha.</p>
       <div class="actions">
@@ -408,18 +424,34 @@ function renderSimulator(c) {
     const cc = $('#cat-close'); if (cc) cc.addEventListener('click', () => { openCat = null; draw(); });
     const prof = $('#sim-prof'); if (prof) prof.addEventListener('change', e => { state.proficiency = Number(e.target.value); draw(); });
     const b2 = $('#sim-booster2'); if (b2) b2.addEventListener('change', e => { state.secondBoosterAttr = e.target.value; draw(); });
+    const persistBuilds = async () => storage.put('build:' + c.card_id, builds[c.card_id]);
     $('#sim-save').addEventListener('click', async () => {
-      builds[c.card_id] = { ...state, saved_at: new Date().toISOString() };
-      await storage.put('build:' + c.card_id, builds[c.card_id]);
+      if (!builds[c.card_id]) builds[c.card_id] = { list: [] };
+      const first = { name: builds[c.card_id].list[0]?.name || 'Minha build',
+        ...state, saved_at: new Date().toISOString() };
+      builds[c.card_id].list[0] = first;
+      await persistBuilds();
       msg = 'Ficha salva neste aparelho ✓'; draw();
     });
-    $('#sim-reset').addEventListener('click', () => { state.alloc = {}; msg = ''; draw(); });
-    const apply = $('#build-apply');
-    if (apply) apply.addEventListener('click', () => {
-      state.alloc = { ...(builds[c.card_id]?.alloc || {}) };
-      document.querySelector('[data-ftab="geral"]').click();
-      msg = 'Build aplicada ✓'; draw();
+    const saveNew = $('#build-save-new');
+    if (saveNew) saveNew.addEventListener('click', async () => {
+      if (!builds[c.card_id]) builds[c.card_id] = { list: [] };
+      const name = $('#build-name').value.trim() || 'Build ' + (builds[c.card_id].list.length + 1);
+      builds[c.card_id].list.push({ name, ...state, saved_at: new Date().toISOString() });
+      await persistBuilds();
+      msg = `Build “${name}” salva ✓`; draw();
     });
+    buildsPanel.querySelectorAll('[data-build-apply]').forEach(b => b.addEventListener('click', () => {
+      const chosen = builds[c.card_id].list[Number(b.dataset.buildApply)];
+      state.alloc = { ...(chosen?.alloc || {}) };
+      document.querySelector('[data-ftab="geral"]').click();
+      msg = `Build “${chosen?.name || ''}” aplicada ✓`; draw();
+    }));
+    buildsPanel.querySelectorAll('[data-build-del]').forEach(b => b.addEventListener('click', async () => {
+      builds[c.card_id].list.splice(Number(b.dataset.buildDel), 1);
+      await persistBuilds(); draw();
+    }));
+    $('#sim-reset').addEventListener('click', () => { state.alloc = {}; msg = ''; draw(); });
     $('#build-share').addEventListener('click', async () => {
       const params = new URLSearchParams({ card: c.card_id });
       for (const x of CATEGORIES) if (state.alloc[x.id]) params.set(CAT_SHORT[x.id], state.alloc[x.id]);
@@ -449,6 +481,57 @@ function renderSimulator(c) {
   draw();
 }
 
+
+
+// ---- Comparar cartas (fila Gemini 22/12): até 4, só dado confirmado ----
+function toggleCompare(cardId) {
+  compareIds = compareIds.includes(cardId)
+    ? compareIds.filter(id => id !== cardId)
+    : [...compareIds.slice(-3), cardId];
+  renderCompareTray();
+}
+function renderCompareTray() {
+  const host = $('#compare-host'); if (!host) return;
+  if (!compareIds.length) { host.innerHTML = ''; return; }
+  const names = compareIds.map(id => findCard(id)?.player_name || id);
+  host.innerHTML = `<div class="compare-tray" role="region" aria-label="Comparação">
+    <span>⚖ ${names.map(esc).join(' × ')}</span>
+    <button class="btn primary" id="compare-open" ${compareIds.length < 2 ? 'disabled' : ''}>Comparar</button>
+    <button class="btn" id="compare-clear">Limpar</button>
+  </div>`;
+  $('#compare-clear').addEventListener('click', () => { compareIds = []; renderCompareTray(); });
+  const open = $('#compare-open');
+  if (open) open.addEventListener('click', openCompare);
+}
+function openCompare() {
+  const list = compareIds.map(findCard).filter(Boolean);
+  if (list.length < 2) return;
+  const host = $('#compare-host');
+  const keys = [...new Set(list.flatMap(c => Object.keys(c.base_attributes || {})))];
+  const cell = (c, k) => {
+    const v = c.base_attributes?.[k];
+    if (v == null) return '<td class="cmp-na">a confirmar</td>';
+    const best = Math.max(...list.map(x => x.base_attributes?.[k] ?? -1));
+    return `<td class="${v === best ? 'cmp-best' : ''}"><b class="attr-val bg${tier(v)}">${v}</b></td>`;
+  };
+  host.innerHTML = `<div class="compare-page" role="dialog" aria-modal="true" aria-label="Comparação de cartas">
+    <header class="ficha-top">
+      <button class="icon-btn" id="compare-close" aria-label="Voltar">←</button>
+      <div class="ficha-title"><h2>Comparar cartas</h2>
+      <p class="hint">Atributos base confirmados; maior valor de cada linha destacado.</p></div>
+    </header>
+    <div class="compare-scroll"><table class="compare-table">
+      <thead><tr><th></th>${list.map(c => `<th>${esc(c.player_name)}<small>${esc(POS_PT[c.position_main] || c.position_main || '')} · Máx ${c.overall_max_confirmed ?? '—'}</small>
+        <small>${esc(styleName(c.offensive_style_id))}</small></th>`).join('')}</tr></thead>
+      <tbody>${keys.map(k => `<tr><th>${esc(ATTR_PT[k] || k)}</th>${list.map(c => cell(c, k)).join('')}</tr>`).join('')
+        || '<tr><td colspan="5">Sem atributos confirmados para comparar — sem fonte, sem número inventado.</td></tr>'}</tbody>
+    </table></div>
+  </div>`;
+  document.body.classList.add('hero-open');
+  $('#compare-close').addEventListener('click', () => {
+    document.body.classList.remove('hero-open'); renderCompareTray();
+  });
+}
 
 // ---- Frente 4: escalação + coach explicável ----
 const squadCards = () => [...cards, ...squadRows.map(row => catalogCard(row))];
