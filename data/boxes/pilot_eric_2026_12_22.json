@@ -37,8 +37,10 @@
       },
       "external_refs": {
         "pesdb_id": null,
-        "efhub_id": null,
-        "pesmaster_id": null
+        "efhub_id": "105874165182687",
+        "efootbase_id": "105874165182687",
+        "pesmaster_id": null,
+        "art_source": "boooost"
       },
       "sources": [
         {
@@ -50,16 +52,25 @@
           "name": "eFootball LABO",
           "checked_at": "2026-12-22",
           "note": "Base Lv1 parcial registrada anteriormente; demais atributos a confirmar."
+        },
+        {
+          "type": "fonte_publica",
+          "name": "ID da carta e arte automática conferidos",
+          "url": "https://efootbase.com/players/110815/105874165182687?pas=8&dri=6&dex=4&lbs=10&aer=4&def=8&b2=stealing1",
+          "checked_at": "2026-12-22",
+          "note": "Arte resolve em boooost.jp/img/p/{id}.webp (HTTP 200 image/webp conferido); nenhuma imagem commitada."
         }
       ],
-      "revision": 2,
+      "revision": 3,
       "unverified_fields": [
         "factory_skills",
         "base_attributes_partial",
-        "external_refs"
+        "booster_effects"
       ],
       "height_cm": 190,
-      "strong_foot": "Direito"
+      "strong_foot": "Direito",
+      "overall_base": 85,
+      "booster_effects": []
     },
     {
       "card_id": "rooney_epic_manutd_2026_01",
@@ -116,8 +127,10 @@
       },
       "external_refs": {
         "pesdb_id": null,
-        "efhub_id": null,
-        "pesmaster_id": null
+        "efhub_id": "88047634878520",
+        "efootbase_id": "88047634878520",
+        "pesmaster_id": null,
+        "art_source": "boooost"
       },
       "sources": [
         {
@@ -129,14 +142,33 @@
           "name": "eFootball LABO",
           "url": "https://ef-labo.com/efootball/wayne-rooney-epic-manchester-united-17-dec-26/",
           "checked_at": "2026-12-22"
+        },
+        {
+          "type": "fonte_publica",
+          "name": "ID da carta e arte automática conferidos",
+          "url": "https://efootballbuild-4a791.web.app/build/wayne-rooney-88047634878520/",
+          "checked_at": "2026-12-22",
+          "note": "Arte resolve em boooost.jp/img/p/{id}.webp (HTTP 200 image/webp conferido); nenhuma imagem commitada."
         }
       ],
-      "revision": 2,
-      "unverified_fields": [
-        "external_refs"
-      ],
+      "revision": 3,
+      "unverified_fields": [],
       "height_cm": 176,
-      "strong_foot": "Direito"
+      "strong_foot": "Direito",
+      "overall_base": 88,
+      "booster_effects": [
+        {
+          "name": "Shooting",
+          "value": 4,
+          "attributes": [
+            "ball_control",
+            "finishing",
+            "kicking_power",
+            "physical_contact"
+          ],
+          "slot": 1
+        }
+      ]
     },
     {
       "card_id": "tevez_epic_manutd_2026_01",
@@ -149,7 +181,7 @@
       "overall_max_confirmed": 107,
       "overall_note": "Overall máximo do print do time do Eric em 22/12/2026 (com técnico/ficha dele).",
       "max_level": 34,
-      "progression_points_total": null,
+      "progression_points_total": 66,
       "offensive_style_id": "deep_lying_forward",
       "defensive_style_id": "front_line_pressure",
       "fixed_booster": "Strength +4",
@@ -193,8 +225,10 @@
       },
       "external_refs": {
         "pesdb_id": null,
-        "efhub_id": null,
-        "pesmaster_id": null
+        "efhub_id": "88047634878080",
+        "efootbase_id": "88047634878080",
+        "pesmaster_id": null,
+        "art_source": "boooost"
       },
       "sources": [
         {
@@ -206,22 +240,39 @@
           "name": "eFootball LABO",
           "url": "https://ef-labo.com/efootball/carlos-tevez-epic-manchester-united-17-dec-26/",
           "checked_at": "2026-12-22"
+        },
+        {
+          "type": "fonte_publica",
+          "name": "ID da carta e arte automática conferidos",
+          "url": "https://efootballbuild-4a791.web.app/build/carlos-tevez-88047634878080/",
+          "checked_at": "2026-12-22",
+          "note": "Arte resolve em boooost.jp/img/p/{id}.webp (HTTP 200 image/webp conferido); nenhuma imagem commitada."
         }
       ],
-      "revision": 2,
-      "unverified_fields": [
-        "progression_points_total",
-        "external_refs",
-        "height_cm"
-      ],
+      "revision": 3,
+      "unverified_fields": [],
       "strong_foot": "Direito",
-      "height_cm": null
+      "height_cm": 171,
+      "overall_base": 88,
+      "booster_effects": [
+        {
+          "name": "Strength",
+          "value": 4,
+          "attributes": [
+            "kicking_power",
+            "speed",
+            "physical_contact",
+            "jumping"
+          ],
+          "slot": 1
+        }
+      ]
     },
     {
       "card_id": "mbappe_ballon_dor_2026_01",
       "player_name": "Mbappé",
       "card_type": "ballon_dor",
-      "club_or_nation": null,
+      "club_or_nation": "França",
       "box_origin": "World Player of the Year 2026",
       "release_date": "2026",
       "position_main": "CF",
@@ -272,8 +323,10 @@
       },
       "external_refs": {
         "pesdb_id": null,
-        "efhub_id": null,
-        "pesmaster_id": null
+        "efhub_id": "88047366549630",
+        "efootbase_id": "88047366549630",
+        "pesmaster_id": null,
+        "art_source": "boooost"
       },
       "sources": [
         {
@@ -285,16 +338,42 @@
           "name": "eFootball LABO",
           "url": "https://ef-labo.com/efootball/kylian-mbappe-world-player-of-the-year-2026/",
           "checked_at": "2026-12-22"
+        },
+        {
+          "type": "fonte_publica",
+          "name": "ID da carta e arte automática conferidos",
+          "url": "https://efootbase.com/en-US/players/110718/88047366549630",
+          "checked_at": "2026-12-22",
+          "note": "Arte resolve em boooost.jp/img/p/{id}.webp (HTTP 200 image/webp conferido); nenhuma imagem commitada."
         }
       ],
-      "revision": 2,
-      "unverified_fields": [
-        "club_or_nation",
-        "external_refs",
-        "height_cm"
-      ],
+      "revision": 3,
+      "unverified_fields": [],
       "strong_foot": "Direito",
-      "height_cm": null
+      "height_cm": 178,
+      "overall_base": 87,
+      "booster_effects": [
+        {
+          "name": "Agility",
+          "value": 4,
+          "attributes": [
+            "speed",
+            "acceleration",
+            "balance",
+            "stamina"
+          ],
+          "slot": 1
+        },
+        {
+          "name": "Finishing",
+          "value": 6,
+          "attributes": [
+            "finishing"
+          ],
+          "slot": 2,
+          "fixed": true
+        }
+      ]
     },
     {
       "card_id": "vieira_epic_iron_wall_arsenal_01",
@@ -307,8 +386,8 @@
       "overall_max_confirmed": 105,
       "overall_note": "Overall máximo do print do time do Eric em 22/12/2026 (com técnico/ficha dele).",
       "max_level": 33,
-      "progression_points_total": null,
-      "offensive_style_id": null,
+      "progression_points_total": 64,
+      "offensive_style_id": "basic",
       "defensive_style_id": "all_action_defender",
       "fixed_booster": "Hard Worker +4",
       "second_booster_slot": true,
@@ -351,8 +430,10 @@
       },
       "external_refs": {
         "pesdb_id": null,
-        "efhub_id": null,
-        "pesmaster_id": null
+        "efhub_id": "88046292831677",
+        "efootbase_id": "88046292831677",
+        "pesmaster_id": null,
+        "art_source": "boooost"
       },
       "sources": [
         {
@@ -364,16 +445,33 @@
           "name": "eFootball LABO",
           "url": "https://ef-labo.com/efootball/patrick-vieira-epic-iron-wall-3-dec-26/",
           "checked_at": "2026-12-22"
+        },
+        {
+          "type": "fonte_publica",
+          "name": "ID da carta e arte automática conferidos",
+          "url": "https://efootballbuild-4a791.web.app/build/patrick-vieira-88046292831677/",
+          "checked_at": "2026-12-22",
+          "note": "Arte resolve em boooost.jp/img/p/{id}.webp (HTTP 200 image/webp conferido); nenhuma imagem commitada."
         }
       ],
-      "revision": 2,
-      "unverified_fields": [
-        "progression_points_total",
-        "offensive_style_id",
-        "external_refs"
-      ],
+      "revision": 3,
+      "unverified_fields": [],
       "strong_foot": "Direito",
-      "height_cm": 192
+      "height_cm": 192,
+      "overall_base": 87,
+      "booster_effects": [
+        {
+          "name": "Hard Worker",
+          "value": 4,
+          "attributes": [
+            "aggression",
+            "acceleration",
+            "physical_contact",
+            "stamina"
+          ],
+          "slot": 1
+        }
+      ]
     },
     {
       "card_id": "ferdinand_epic_2026_01",
@@ -430,8 +528,10 @@
       },
       "external_refs": {
         "pesdb_id": null,
-        "efhub_id": null,
-        "pesmaster_id": null
+        "efhub_id": "88047634875188",
+        "efootbase_id": "88047634875188",
+        "pesmaster_id": null,
+        "art_source": "boooost"
       },
       "sources": [
         {
@@ -443,15 +543,42 @@
           "name": "eFootball LABO",
           "url": "https://ef-labo.com/efootball/rio-ferdinand-epic-manchester-united-17-dec-26/",
           "checked_at": "2026-12-22"
+        },
+        {
+          "type": "fonte_publica",
+          "name": "ID da carta e arte automática conferidos",
+          "url": "https://efootballbuild-4a791.web.app/build/rio-ferdinand-88047634875188/",
+          "checked_at": "2026-12-22",
+          "note": "Arte resolve em boooost.jp/img/p/{id}.webp (HTTP 200 image/webp conferido); nenhuma imagem commitada."
         }
       ],
-      "revision": 2,
-      "unverified_fields": [
-        "external_refs",
-        "height_cm"
-      ],
+      "revision": 3,
+      "unverified_fields": [],
       "strong_foot": "Direito",
-      "height_cm": null
+      "height_cm": 192,
+      "overall_base": 86,
+      "booster_effects": [
+        {
+          "name": "Defending",
+          "value": 4,
+          "attributes": [
+            "defensive_awareness",
+            "tackling",
+            "acceleration",
+            "jumping"
+          ],
+          "slot": 1
+        },
+        {
+          "name": "Physical Contact",
+          "value": 6,
+          "attributes": [
+            "physical_contact"
+          ],
+          "slot": 2,
+          "fixed": true
+        }
+      ]
     },
     {
       "card_id": "schmeichel_a_confirmar_01",

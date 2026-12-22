@@ -26,7 +26,7 @@ export function validateAll(base = root) {
   for (const p of index.boxes) {
     const box = read('data/' + p);
     if (!box.schema_version) errors.push(`${p} sem schema_version`);
-    for (const card of box.cards) errors.push(...validateCard(card), ...validateAttributes(card));
+    for (const card of box.cards) errors.push(...validateCard(card), ...validateAttributes(card), ...validateArtRef(card));
   }
   return errors;
 }
@@ -46,5 +46,14 @@ export function validateAttributes(card) {
   }
   for (const s of card.sources || [])
     if (s.type === 'fonte_publica' && !s.url) errors.push(`fonte_publica sem URL em ${card.card_id}`);
+  return errors;
+}
+// Arte automática: ID externo só entra verificado; formato numérico longo.
+export function validateArtRef(card) {
+  const errors = [];
+  const id = card.external_refs?.efhub_id;
+  if (id != null && !/^[0-9]{10,}$/.test(String(id))) errors.push(`efhub_id inválido em ${card.card_id}: ${id}`);
+  if (id != null && (card.unverified_fields || []).includes('external_refs'))
+    errors.push(`external_refs verificado mas ainda marcado a confirmar em ${card.card_id}`);
   return errors;
 }

@@ -1,1 +1,148 @@
-{"defensive_styles":[{"id":"front_line_pressure","name_pt":"Pressão na Linha de Frente","unverified":false},{"id":"front_line_poacher","name_pt":"Front Line Poacher","unverified":true},{"id":"attack_outlet","name_pt":"Saída Ofensiva","unverified":false},{"id":"all_action_defender","name_pt":"Defensor Participativo","unverified":false},{"id":"pass_disruptor","name_pt":"Interceptador de Passe","unverified":false},{"id":"box_to_box","name_pt":"Meia Versátil","unverified":true},{"id":"anchor_man","name_pt":"Primeiro Volante","unverified":true},{"id":"destroyer","name_pt":"Destruidor","unverified":true},{"id":"covering_role","name_pt":"Covering Role","unverified":true},{"id":"high_line_master","name_pt":"High Line Master","unverified":true},{"id":"deep_defender","name_pt":"Deep Defender","unverified":true},{"id":"tough_marker","name_pt":"Tough Marker","unverified":true},{"id":"attacking_gk","name_pt":"Goleiro Ofensivo","unverified":true},{"id":"defensive_gk","name_pt":"Goleiro Defensivo","unverified":true},{"id":"sweeper_gk","name_pt":"Goleiro Líbero","unverified":true}],"note":"IDs técnicos em inglês; nomes PT-BR conforme contexto confirmado. unverified=true onde o nome PT-BR exato da tela ainda não foi confirmado por print.","offensive_styles":[{"id":"goal_poacher","name_pt":"Artilheiro","unverified":false},{"id":"hole_player","name_pt":"Jogador de Infiltração","unverified":false},{"id":"creative_playmaker","name_pt":"Armador Criativo","unverified":false},{"id":"deep_lying_forward","name_pt":"Atacante Recuado","unverified":false},{"id":"target_man","name_pt":"Pivô","unverified":true},{"id":"fox_in_the_box","name_pt":"Homem de Área","unverified":true},{"id":"prolific_winger","name_pt":"Ponta Prolífico","unverified":true},{"id":"cross_specialist","name_pt":"Especialista em Cruzamento","unverified":true},{"id":"orchestrator","name_pt":"Orquestrador","unverified":false},{"id":"build_up","name_pt":"Defensor Criativo","unverified":true},{"id":"attacking_fullback","name_pt":"Lateral Ofensivo","unverified":true},{"id":"adv_striker","name_pt":"Artilheiro de Linha de Frente","unverified":false}],"schema_version":"1.0.0"}
+{
+  "defensive_styles": [
+    {
+      "id": "front_line_pressure",
+      "name_pt": "Pressão na Linha de Frente",
+      "unverified": false
+    },
+    {
+      "id": "front_line_poacher",
+      "name_pt": "Front Line Poacher",
+      "unverified": true
+    },
+    {
+      "id": "attack_outlet",
+      "name_pt": "Saída Ofensiva",
+      "unverified": false
+    },
+    {
+      "id": "all_action_defender",
+      "name_pt": "Defensor Participativo",
+      "unverified": false
+    },
+    {
+      "id": "pass_disruptor",
+      "name_pt": "Interceptador de Passe",
+      "unverified": false
+    },
+    {
+      "id": "box_to_box",
+      "name_pt": "Meia Versátil",
+      "unverified": true
+    },
+    {
+      "id": "anchor_man",
+      "name_pt": "Primeiro Volante",
+      "unverified": true
+    },
+    {
+      "id": "destroyer",
+      "name_pt": "Destruidor",
+      "unverified": true
+    },
+    {
+      "id": "covering_role",
+      "name_pt": "Covering Role",
+      "unverified": true
+    },
+    {
+      "id": "high_line_master",
+      "name_pt": "High Line Master",
+      "unverified": true
+    },
+    {
+      "id": "deep_defender",
+      "name_pt": "Deep Defender",
+      "unverified": true
+    },
+    {
+      "id": "tough_marker",
+      "name_pt": "Tough Marker",
+      "unverified": true
+    },
+    {
+      "id": "attacking_gk",
+      "name_pt": "Goleiro Ofensivo",
+      "unverified": true
+    },
+    {
+      "id": "defensive_gk",
+      "name_pt": "Goleiro Defensivo",
+      "unverified": true
+    },
+    {
+      "id": "sweeper_gk",
+      "name_pt": "Goleiro Líbero",
+      "unverified": true
+    }
+  ],
+  "note": "IDs técnicos em inglês; nomes PT-BR conforme contexto confirmado. unverified=true onde o nome PT-BR exato da tela ainda não foi confirmado por print.",
+  "offensive_styles": [
+    {
+      "id": "goal_poacher",
+      "name_pt": "Artilheiro",
+      "unverified": false
+    },
+    {
+      "id": "hole_player",
+      "name_pt": "Jogador de Infiltração",
+      "unverified": false
+    },
+    {
+      "id": "creative_playmaker",
+      "name_pt": "Armador Criativo",
+      "unverified": false
+    },
+    {
+      "id": "deep_lying_forward",
+      "name_pt": "Atacante Recuado",
+      "unverified": false
+    },
+    {
+      "id": "target_man",
+      "name_pt": "Pivô",
+      "unverified": true
+    },
+    {
+      "id": "fox_in_the_box",
+      "name_pt": "Homem de Área",
+      "unverified": true
+    },
+    {
+      "id": "prolific_winger",
+      "name_pt": "Ponta Prolífico",
+      "unverified": true
+    },
+    {
+      "id": "cross_specialist",
+      "name_pt": "Especialista em Cruzamento",
+      "unverified": true
+    },
+    {
+      "id": "orchestrator",
+      "name_pt": "Orquestrador",
+      "unverified": false
+    },
+    {
+      "id": "build_up",
+      "name_pt": "Defensor Criativo",
+      "unverified": true
+    },
+    {
+      "id": "attacking_fullback",
+      "name_pt": "Lateral Ofensivo",
+      "unverified": true
+    },
+    {
+      "id": "adv_striker",
+      "name_pt": "Artilheiro de Linha de Frente",
+      "unverified": false
+    },
+    {
+      "id": "basic",
+      "name_pt": "Básico (sem função especial)",
+      "unverified": true
+    }
+  ],
+  "schema_version": "1.0.0"
+}

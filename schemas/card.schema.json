@@ -98,6 +98,58 @@
           }
         }
       }
+    },
+    "overall_base": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "booster_effects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "value",
+          "attributes"
+        ]
+      }
+    },
+    "external_refs": {
+      "type": "object",
+      "properties": {
+        "pesdb_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "efhub_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "efootbase_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pesmaster_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "art_source": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
     }
   },
   "required": [

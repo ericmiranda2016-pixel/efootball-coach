@@ -1,9 +1,10 @@
-import { frameClass } from '../engine/media.js';
+import { frameClass, artUrl } from '../engine/media.js';
+import { CATEGORIES, CATEGORY_MAX, allocationCost, categoryCost, levelCost, effectiveAttributes, estimateOverall, estimateLevel } from '../engine/progression.js';
 import { storage } from '../engine/storage.js';
 const $ = s => document.querySelector(s);
 const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-let cards = [], filter = 'all', styleNames = {}, photos = {};
+let cards = [], filter = 'all', styleNames = {}, photos = {}, thresholds = [], builds = {};
 const TYPE_PT = { epic:'Epic', big_time:'Big Time', show_time:'Show Time', highlight:'Highlight', trending:'Trending', standard:'Standard', ballon_dor:'Bola de Ouro' };
 const POS_PT = { GK:'GOL', RB:'LD', LB:'LE', CB:'ZAG', DMF:'VOL', CMF:'MLG', AMF:'MAT', SS:'SA', CF:'CA' };
 const ATTR_PT = { attacking_awareness:'Consciência Ofensiva', ball_control:'Controle de Bola', dribbling:'Drible', tight_possession:'Condução Firme', low_pass:'Passe Rasteiro', lofted_pass:'Passe Alto', finishing:'Finalização', heading:'Cabeçada', set_piece_taking:'Bola Parada', curl:'Efeito', speed:'Velocidade', acceleration:'Aceleração', kicking_power:'Força do Chute', jumping:'Impulsão', physical_contact:'Contato Físico', balance:'Equilíbrio', stamina:'Resistência', defensive_awareness:'Consciência Defensiva', tackling:'Desarme', aggression:'Agressividade', defensive_engagement:'Engajamento Defensivo' };
@@ -27,18 +28,21 @@ function miniHTML(c) {
   if (!items.length) return '';
   return `<div class="mini">${items.map(([k,label]) => `<span>${label} <b class="t${tier(a[k])}">${a[k]}</b></span>`).join('')}</div>`;
 }
+function cardArt(c) {
+  if (photos[c.card_id]) return `<img class="card-art" src="${photos[c.card_id]}" alt="" loading="lazy">`;
+  const url = artUrl(c);
+  return url ? `<img class="card-art" src="${url}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : '';
+}
 function cardHTML(c, i) {
   const un = c.unverified_fields?.length;
-  const photo = photos[c.card_id] ? `<img class="photo" src="${photos[c.card_id]}" alt="">` : '';
-  return `<button type="button" class="card ${frameClass(c.card_type)}" style="--i:${i}" data-card="${esc(c.card_id)}" data-initials="${esc(initials(c.player_name))}" aria-label="Abrir detalhe de ${esc(c.player_name)}">
-    ${photo}
-    <div class="card-top"><div><div class="overall">${c.overall_max_confirmed ?? '—'}</div><div class="pos">${esc(POS_PT[c.position_main] || c.position_main || '')}</div></div>
-    <span class="badge">${versionUnknown(c) ? 'Versão a confirmar' : esc(TYPE_PT[c.card_type] || c.card_type)}</span></div>
+  return `<button type="button" class="card compact ${frameClass(c.card_type)}" style="--i:${i}" data-card="${esc(c.card_id)}" data-initials="${esc(initials(c.player_name))}" aria-label="Abrir detalhe de ${esc(c.player_name)}">
+    <div class="art-wrap">${cardArt(c)}
+      <div class="card-ovr"><span class="overall">${c.overall_max_confirmed ?? '—'}</span><span class="pos">${esc(POS_PT[c.position_main] || c.position_main || '')}</span></div>
+      <span class="badge">${versionUnknown(c) ? 'a confirmar' : esc(TYPE_PT[c.card_type] || c.card_type)}</span>
+    </div>
     <h3>${esc(c.player_name)}</h3>
-    <p class="sub">${esc(c.club_or_nation || 'clube a confirmar')}</p>
-    <div class="styles">⚔ ${esc(styleName(c.offensive_style_id))}<br>🛡 ${esc(styleName(c.defensive_style_id))}</div>
     ${miniHTML(c)}
-    ${un ? `<p class="unverified"><span class="dot"></span>${un} campo(s) a confirmar</p>` : ''}
+    ${un ? `<p class="unverified"><span class="dot"></span>${un} a confirmar</p>` : ''}
   </button>`;
 }
 function render() {
@@ -76,7 +80,7 @@ function detailHTML(c) {
     <div class="sheet-head"><span class="badge">${versionUnknown(c) ? 'Versão a confirmar' : esc(TYPE_PT[c.card_type] || c.card_type)}</span>
     <button class="icon-btn" id="close-sheet" aria-label="Fechar">✕</button></div>
     <div class="hero ${frameClass(c.card_type)}">
-      ${photo ? `<img class="hero-photo" src="${photo}" alt="Foto local de ${esc(c.player_name)}">` : ''}
+      ${photo ? `<img class="hero-photo" src="${photo}" alt="Foto local de ${esc(c.player_name)}">` : (artUrl(c) ? `<img class="hero-photo art-auto" src="${artUrl(c)}" alt="Concept art de ${esc(c.player_name)}" referrerpolicy="no-referrer" onerror="this.remove()">` : '')}
       <div class="overall">${c.overall_max_confirmed ?? '—'}</div>
       <div class="pos">${esc(POS_PT[c.position_main] || c.position_main || '')} · ${esc(c.club_or_nation || 'clube a confirmar')}</div>
       <h2>${esc(c.player_name)}</h2>
@@ -90,6 +94,7 @@ function detailHTML(c) {
     <h4>Habilidades de fábrica</h4>${factory}
     <h4>Slots ensinados (5)</h4>
     <div class="slots">${[1,2,3,4,5].map(n => `<div>slot ${n}<br>livre</div>`).join('')}</div>
+    <div id="simulator"></div>
     <div class="actions">
       <label class="btn primary" for="photo-input">${photo ? 'Trocar foto/print' : 'Adicionar foto/print'}</label>
       <input id="photo-input" type="file" accept="image/*" hidden>
@@ -120,12 +125,99 @@ function openDetail(cardId) {
     await storage.put('photo:' + c.card_id, dataUrl);
     photos[c.card_id] = dataUrl; render(); openDetail(c.card_id);
   });
+  renderSimulator(c);
   const rm = $('#remove-photo');
   if (rm) rm.addEventListener('click', async () => {
     await storage.remove('photo:' + c.card_id);
     delete photos[c.card_id]; render(); openDetail(c.card_id);
   });
 }
+
+// ---- Simulador de ficha ajustável ----
+function renderSimulator(c) {
+  const host = $('#simulator'); if (!host) return;
+  if (c.progression_points_total == null || !c.base_attributes) {
+    host.innerHTML = `<h4>Ficha ajustável</h4><p class="hint">Simulador bloqueado: ${c.progression_points_total == null ? 'orçamento de pontos' : 'atributos base'} a confirmar nesta carta. Sem fonte, sem número inventado.</p>`;
+    return;
+  }
+  const saved = builds[c.card_id] || {};
+  const state = { alloc: { ...(saved.alloc || {}) }, proficiency: saved.proficiency ?? 90, secondBoosterAttr: saved.secondBoosterAttr || '' };
+  const fixedSecond = (c.booster_effects || []).some(b => b.slot === 2 && b.fixed);
+  const draw = () => {
+    const spent = allocationCost(state.alloc);
+    const remaining = c.progression_points_total - spent;
+    const eff = effectiveAttributes(c, state.alloc, { proficiency: state.proficiency, thresholds, secondBoosterAttr: state.secondBoosterAttr || null });
+    const ovr = estimateOverall(c, spent), lvl = estimateLevel(c, spent);
+    host.innerHTML = `<h4>Ficha ajustável</h4>
+      <div class="sim-head">
+        <div><small>Overall estimado*</small><strong class="sim-ovr">${ovr ?? '—'}</strong></div>
+        <div><small>Nível estimado</small><strong>Lv ${lvl ?? '—'}${c.max_level ? ' / ' + c.max_level : ''}</strong></div>
+        <div><small>Pontos</small><strong class="${remaining < 0 ? 't60' : ''}">${spent} / ${c.progression_points_total}</strong></div>
+      </div>
+      <div class="bar sim-bar"><i class="${remaining < 0 ? 'bg60' : 'bg90'}" style="width:${Math.min(100, spent / c.progression_points_total * 100)}%"></i></div>
+      <p class="hint" style="font-size:12px">*Estimativa proporcional aos pontos gastos entre o overall base Lv1 (${c.overall_base ?? 'a confirmar'}) e o máximo confirmado (${c.overall_max_confirmed ?? '—'}). Atributos efetivos = base + progressão + ímpeto + técnico (teto +3).</p>
+      ${c.unverified_fields?.includes('booster_effects') ? '<p class="unverified"><span class="dot"></span>efeito do ímpeto fixo a confirmar — não somado</p>' : ''}
+      <label class="sim-row"><span>Proficiência do técnico</span>
+        <select id="sim-prof">${[0,85,88,89,90].map(p => `<option value="${p}" ${state.proficiency === p ? 'selected' : ''}>${p === 0 ? 'sem técnico' : p}</option>`).join('')}</select></label>
+      ${c.second_booster_slot && !fixedSecond ? `<label class="sim-row"><span>Segundo ímpeto (+1)</span>
+        <select id="sim-booster2"><option value="">nenhum</option>${Object.keys(c.base_attributes).map(a => `<option value="${a}" ${state.secondBoosterAttr === a ? 'selected' : ''}>${ATTR_PT[a] || a}</option>`).join('')}</select></label>` : ''}
+      ${CATEGORIES.map(cat => {
+        const lv = state.alloc[cat.id] || 0;
+        const next = lv < CATEGORY_MAX ? levelCost(lv + 1) : null;
+        return `<div class="sim-cat"><div class="sim-cat-info"><strong>${cat.name_pt}</strong><small>${cat.attrs.map(a => ATTR_PT[a] || a).join(' · ')}</small></div>
+          <div class="stepper"><button data-dec="${cat.id}" ${lv === 0 ? 'disabled' : ''} aria-label="Diminuir ${cat.name_pt}">−</button>
+          <b>${lv}</b>
+          <button data-inc="${cat.id}" ${next == null || next > remaining ? 'disabled' : ''} aria-label="Aumentar ${cat.name_pt}">+</button></div>
+          <small class="sim-cost">${categoryCost(lv)} pts${next != null ? ' · próx. ' + next : ''}</small></div>`;
+      }).join('')}
+      <div class="actions">
+        <button class="btn primary" id="sim-save">Salvar ficha</button>
+        <button class="btn" id="sim-reset">Zerar</button>
+        <button class="btn" id="sim-export">Exportar backup</button>
+        <label class="btn" for="sim-import">Importar backup</label>
+        <input id="sim-import" type="file" accept="application/json" hidden>
+      </div>
+      <p class="hint" id="sim-msg" style="font-size:12.5px"></p>
+      <h4>Atributos efetivos</h4>
+      ${GROUPS.map(([g, keys]) => `<h5>${g}</h5>` + keys.filter(k => eff[k]).map(k => {
+        const e = eff[k];
+        return `<div class="attr"><label>${ATTR_PT[k] || k}${e.sweetSpot ? ' <span class="sweet" title="Ponto doce do técnico: bônus +3">●+3</span>' : ''}${e.oneAway ? ' <span class="oneaway" title="A 1 ponto do bônus +3 do técnico">○ a 1 do +3</span>' : ''}</label>
+        <b class="t${tier(e.effective)}">${e.effective}</b>
+        <div class="bar"><i class="bg${tier(e.effective)}" style="width:${Math.min(100, e.effective)}%"></i></div>
+        <small class="attr-break">${e.base}${e.progression ? ' +' + e.progression + ' prog.' : ''}${e.booster ? ' +' + e.booster + ' ímpeto' : ''}${e.manager ? ' +' + e.manager + ' técnico' : ''}</small></div>`;
+      }).join('')).join('')}`;
+    host.querySelectorAll('[data-inc]').forEach(b => b.addEventListener('click', () => { state.alloc[b.dataset.inc] = (state.alloc[b.dataset.inc] || 0) + 1; draw(); }));
+    host.querySelectorAll('[data-dec]').forEach(b => b.addEventListener('click', () => { state.alloc[b.dataset.dec] = Math.max(0, (state.alloc[b.dataset.dec] || 0) - 1); draw(); }));
+    $('#sim-prof').addEventListener('change', e => { state.proficiency = Number(e.target.value); draw(); });
+    const b2 = $('#sim-booster2'); if (b2) b2.addEventListener('change', e => { state.secondBoosterAttr = e.target.value; draw(); });
+    $('#sim-save').addEventListener('click', async () => {
+      builds[c.card_id] = { ...state, saved_at: new Date().toISOString() };
+      await storage.put('build:' + c.card_id, builds[c.card_id]);
+      $('#sim-msg').textContent = 'Ficha salva neste aparelho ✓';
+    });
+    $('#sim-reset').addEventListener('click', () => { state.alloc = {}; draw(); });
+    $('#sim-export').addEventListener('click', async () => {
+      const all = await storage.exportAll();
+      const blob = new Blob([JSON.stringify(all, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = 'efootball-coach-backup.json'; a.click(); URL.revokeObjectURL(a.href);
+    });
+    $('#sim-import').addEventListener('change', async e => {
+      const f = e.target.files[0]; if (!f) return;
+      try {
+        const obj = JSON.parse(await f.text());
+        await storage.importAll(obj);
+        for (const [k, v] of Object.entries(obj)) {
+          if (k.startsWith('photo:')) photos[k.slice(6)] = v;
+          if (k.startsWith('build:')) builds[k.slice(6)] = v;
+        }
+        render(); openDetail(c.card_id);
+      } catch { $('#sim-msg').textContent = 'Arquivo inválido — nada foi importado.'; }
+    });
+  };
+  draw();
+}
+
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-card]'); if (b) openDetail(b.dataset.card);
 });
@@ -134,10 +226,11 @@ async function boot() {
   $('#data-version').textContent = 'base ' + index.data_version;
   const styles = await (await fetch('data/meta/individual_styles.json')).json();
   for (const s of [...(styles.offensive_styles || []), ...(styles.defensive_styles || [])]) styleNames[s.id] = s.name_pt;
+  try { thresholds = (await (await fetch('data/meta/manager_thresholds.json')).json()).thresholds || []; } catch {}
   for (const p of index.boxes) { const box = await (await fetch('data/' + p)).json(); cards.push(...box.cards); }
   try {
     const all = await storage.exportAll();
-    for (const [k, v] of Object.entries(all || {})) if (k.startsWith('photo:')) photos[k.slice(6)] = v;
+    for (const [k, v] of Object.entries(all || {})) if (k.startsWith('photo:')) photos[k.slice(6)] = v; if (k.startsWith('build:')) builds[k.slice(6)] = v;
   } catch { /* sem IndexedDB: app segue sem foto local */ }
   const types = ['all', ...new Set(cards.map(c => c.card_type))];
   $('#chips').innerHTML = types.map(t => `<button data-t="${t}" class="${t === 'all' ? 'active' : ''}">${t === 'all' ? 'Todas' : TYPE_PT[t] || t}</button>`).join('');

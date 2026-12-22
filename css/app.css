@@ -62,3 +62,36 @@ h4{margin:20px 0 8px;font-size:15px}
 .btn:active{transform:scale(.97)}.btn.primary{background:var(--accent-cyan);color:#04121f;border-color:transparent}
 .sources{font-size:12.5px;color:var(--text-secondary);line-height:1.6;word-break:break-word}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Pacote arte+ficha: cards menores, arte automática, simulador */
+.grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.card.compact{min-height:0;padding:8px;border-radius:14px}
+.art-wrap{position:relative;aspect-ratio:240/339;border-radius:10px;overflow:hidden;background:rgba(0,0,0,.35);display:grid;place-items:center}
+.card-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.card-ovr{position:absolute;left:6px;top:4px;z-index:2;display:flex;flex-direction:column;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+.card.compact .overall{font-size:24px}
+.card.compact .pos{font-size:11px}
+.card.compact .badge{position:absolute;right:5px;top:5px;z-index:2;font-size:8.5px;padding:3px 6px;background:rgba(0,0,0,.55)}
+.card.compact h3{font-size:13.5px;margin:7px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card.compact .mini{gap:4px;margin-top:6px}
+.card.compact .mini span{font-size:10px;padding:3px 5px}
+.card.compact .unverified{font-size:10.5px;margin-top:6px}
+.hero-photo.art-auto{max-height:340px;object-fit:contain;background:rgba(0,0,0,.3)}
+.sim-head{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.sim-head div{background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:12px;padding:10px}
+.sim-head small{display:block;color:var(--text-secondary);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+.sim-head strong{font-size:20px}.sim-ovr{color:var(--accent-cyan)}
+.sim-bar{height:8px;margin:6px 0}
+.sim-row{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;font-size:14px}
+.sim-row select{min-height:44px;border-radius:10px;background:var(--bg-elevated);color:#fff;border:1px solid var(--border-subtle);padding:0 10px;font-size:15px;max-width:55%}
+.sim-cat{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--border-subtle)}
+.sim-cat-info small{display:block;color:var(--text-secondary);font-size:11.5px;line-height:1.35}
+.sim-cost{color:var(--text-secondary);font-size:11.5px}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper button{width:44px;height:44px;border-radius:12px;border:1px solid var(--border-subtle);background:var(--bg-elevated);color:#fff;font-size:20px;cursor:pointer;transition:transform .12s var(--spring)}
+.stepper button:active{transform:scale(.94)}.stepper button:disabled{opacity:.3}
+.stepper b{min-width:26px;text-align:center;font-size:17px}
+.sweet{color:#00E5C3;font-size:11px;font-weight:800}
+.oneaway{color:#F5C443;font-size:11px;font-weight:700}
+.attr-break{grid-column:1/-1;color:var(--text-secondary);font-size:11px}
+h5{margin:14px 0 4px;font-size:13px;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.06em}
