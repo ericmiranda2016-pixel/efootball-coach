@@ -134,7 +134,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v10"));
+  assert.ok(sw.includes("ef-coach-v11"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -195,4 +195,14 @@ test('Frente 2: fundo editorial clássico, 3D só na ação principal, simetria'
   assert.ok(frente2.includes('.btn.primary:active{transform:translateY(3px)'));
   // Liquid Glass é a Frente 3: barra inferior segue sólida aqui.
   assert.ok(frente2.includes('#tabs{background:rgba(12,18,16,.97);backdrop-filter:none'));
+});
+
+test('Frente 2 correção .11: barra sólida, grama inteira, sem neon residual', () => {
+  const css = read('css/app.css');
+  const fix = css.slice(css.indexOf('correção da verificação visual (.11)'));
+  assert.ok(fix.includes('#tabs{background:#0C1210}')); // sólida, sem fantasma atrás
+  assert.ok(fix.includes('body{min-height:100dvh}')); // faixas até o fim da tela
+  assert.ok(fix.includes('.micro-ok{color:#8FC97F}')); // status sem verde-água neon
+  assert.ok(fix.includes('.frame-epic{--rarity:#4E9A6B'));
+  assert.ok(!fix.includes('#2EE58B') && !fix.includes('#00D4FF'));
 });

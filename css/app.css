@@ -230,3 +230,20 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 .ficha-head h3{font-family:Georgia,'Times New Roman',serif}
 #update-banner{background:#1A241E;border-color:var(--brass)}
 #update-now{background:var(--brass);color:#1D1608}
+
+/* Frente 2, correção da verificação visual (.11): barra sólida de verdade,
+   grama até o fim da tela e resíduos de neon fora. */
+html{background:repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 64px,transparent 64px 128px),var(--bg-app)}
+body{min-height:100dvh}
+#tabs{background:#0C1210}
+.micro-ok{color:#8FC97F}
+.sweet{color:#8FC97F}
+.frame-epic{--rarity:#4E9A6B;--grad:linear-gradient(160deg,#18241B,#0C120E)}
+.frame-show-time{--rarity:#5B8DB8;--grad:linear-gradient(160deg,#14202A,#0A1116)}
+.frame-highlight{--rarity:#5F7FA6;--grad:linear-gradient(160deg,#151E24,#0B1014)}
+.frame-trending{--rarity:#3E8E7E;--grad:linear-gradient(160deg,#122420,#081210)}
+.frame-featured{--rarity:#8E7BA8;--grad:linear-gradient(160deg,#1C1826,#0E0C14)}
+.frame-standard{--rarity:#4A5A50;--grad:linear-gradient(160deg,#151D18,#0B100D)}
+.ficha-scroll{scrollbar-width:thin;scrollbar-color:#33413A transparent}
+.ficha-scroll::-webkit-scrollbar{width:6px}
+.ficha-scroll::-webkit-scrollbar-thumb{background:#33413A;border-radius:999px}
