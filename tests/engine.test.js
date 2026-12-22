@@ -113,3 +113,34 @@ test('elenco do usuário: adicionar, não duplicar e remover', () => {
   assert.equal(card.progression_points_total, null); // ficha bloqueada com aviso
   assert.ok(card.unverified_fields.includes('base_attributes'));
 });
+
+import { readFileSync } from 'node:fs';
+const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
+
+test('correção .6: placeholder premium sem selo cobrindo overall', () => {
+  const app = read('js/app.js'), css = read('css/app.css');
+  assert.ok(app.includes('placeholderHTML'));
+  assert.ok(app.includes('ph-head') && app.includes('ph-badge'));
+  assert.ok(css.includes('.ph-ovr .overall'));
+  assert.ok(css.includes('.placeholder-hero')); // mesmo padrão no detalhe
+  assert.ok(!css.includes('.art-wrap.no-art::before{content:"";position:absolute;inset:0')); // listra não cruza texto
+});
+
+test('correção .6: atualização sem cache preso e sem apagar IndexedDB', () => {
+  const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
+  assert.ok(sw.includes("ef-coach-v6"));
+  assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
+  assert.ok(!sw.includes("return hit || net")); // sem stale-while-revalidate nos dados
+  assert.ok(sw.includes('SKIP_WAITING') && sw.includes('clients.claim'));
+  assert.ok(!sw.includes('indexedDB.deleteDatabase'));
+  assert.ok(html.includes('Nova versão disponível') && html.includes('Toque para atualizar'));
+  assert.ok(app.includes("updateViaCache: 'none'") && app.includes('updatefound'));
+  assert.ok(app.includes("'base ' + index.data_version")); // data_version exibida
+});
+
+test('correção .6: nomes e versões longos legíveis em duas linhas', () => {
+  const css = read('css/app.css'), app = read('js/app.js');
+  assert.ok(css.includes('-webkit-line-clamp:2'));
+  assert.ok(css.includes('.card.compact h3.long-name'));
+  assert.ok(app.includes('long-name') && app.includes('long-version'));
+});

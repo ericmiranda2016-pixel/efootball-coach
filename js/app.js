@@ -35,6 +35,15 @@ function cardArt(c) {
   const url = artUrl(c);
   return url ? `<img class="card-art" src="${url}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : '';
 }
+function placeholderHTML(c, pos, hero=false) {
+  const label = versionUnknown(c) ? 'a confirmar' : (TYPE_PT[c.card_type] || c.card_type);
+  return `<div class="placeholder${hero ? ' placeholder-hero' : ''}">
+    <div class="ph-head"><div class="ph-ovr"><span class="overall">${c.overall_max_confirmed ?? '—'}</span><span class="pos">${pos}</span></div>
+    <span class="badge badge-small ph-badge">${esc(label)}</span></div>
+    <span class="watermark" aria-hidden="true">${esc(initials(c.player_name))}</span>
+    <span class="ph-name">${esc(c.player_name)}</span>
+  </div>`;
+}
 function cardHTML(c, i) {
   const un = c.unverified_fields?.length;
   const hasArt = Boolean(photos[c.card_id] || artUrl(c));
@@ -43,17 +52,13 @@ function cardHTML(c, i) {
   // Overall evoluído do Eric vai em faixa limpa abaixo da arte.
   const artArea = hasArt
     ? `<div class="art-wrap has-art">${cardArt(c)}</div>`
-    : `<div class="art-wrap no-art">
-        <span class="watermark" aria-hidden="true">${esc(initials(c.player_name))}</span>
-        <div class="card-ovr"><span class="overall">${c.overall_max_confirmed ?? '—'}</span><span class="pos">${pos}</span></div>
-        <span class="badge badge-small">${versionUnknown(c) ? 'a confirmar' : esc(TYPE_PT[c.card_type] || c.card_type)}</span>
-      </div>`;
+    : `<div class="art-wrap no-art">${placeholderHTML(c, pos)}</div>`;
   return `<button type="button" class="card compact ${frameClass(c.card_type)}" style="--i:${i}" data-card="${esc(c.card_id)}" aria-label="Abrir detalhe de ${esc(c.player_name)}">
     ${artArea}
     <div class="card-info">
-      <h3>${esc(c.player_name)}</h3>
+      <h3 class="${c.player_name.length > 18 ? 'long-name' : ''}" title="${esc(c.player_name)}">${esc(c.player_name)}</h3>
       <p class="card-max">Máx <b>${c.overall_max_confirmed ?? '—'}</b> · ${pos}${hasArt ? '' : ' · versão a confirmar'}</p>
-      ${c.box_origin && c.catalog_id ? `<p class="card-version">${esc(c.box_origin)}</p>` : ''}
+      ${c.box_origin && c.catalog_id ? `<p class="card-version${c.box_origin.length > 26 ? ' long-version' : ''}" title="${esc(c.box_origin)}">${esc(c.box_origin)}</p>` : ''}
       ${miniHTML(c)}
       ${un ? `<p class="unverified"><span class="dot"></span>${un} a confirmar</p>` : ''}
     </div>
@@ -106,7 +111,7 @@ function detailHTML(c) {
     <div class="sheet-head"><span class="badge">${versionUnknown(c) ? 'Versão a confirmar' : esc(TYPE_PT[c.card_type] || c.card_type)}</span>
     <button class="icon-btn" id="close-sheet" aria-label="Fechar">✕</button></div>
     <div class="hero ${frameClass(c.card_type)}">
-      <div class="hero-art">${photo ? `<img class="hero-photo" src="${photo}" alt="Foto local de ${esc(c.player_name)}">` : (artUrl(c) ? `<img class="hero-photo art-auto" src="${artUrl(c)}" alt="Carta completa de ${esc(c.player_name)}" referrerpolicy="no-referrer" onerror="this.remove()">` : `<span class="watermark" aria-hidden="true">${esc(initials(c.player_name))}</span>`)}</div>
+      <div class="hero-art">${photo ? `<img class="hero-photo" src="${photo}" alt="Foto local de ${esc(c.player_name)}">` : (artUrl(c) ? `<img class="hero-photo art-auto" src="${artUrl(c)}" alt="Carta completa de ${esc(c.player_name)}" referrerpolicy="no-referrer" onerror="this.remove()">` : placeholderHTML(c, esc(POS_PT[c.position_main] || c.position_main || ''), true))}</div>
       <div class="hero-info">
         <h2>${esc(c.player_name)}</h2>
         <div class="pos">${esc(POS_PT[c.position_main] || c.position_main || '')} · ${esc(c.club_or_nation || 'clube a confirmar')}</div>
@@ -311,5 +316,35 @@ document.querySelectorAll('#tabs button[data-view]').forEach(b => b.addEventList
   $('#view-catalogo').hidden = b.dataset.view !== 'catalogo';
   $('#view-elenco').hidden = b.dataset.view !== 'elenco';
 }));
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+// Atualização confiável: nunca ficar preso em versão antiga nem apagar o IndexedDB.
+function showUpdateBanner(reg) {
+  const banner = $('#update-banner'); if (!banner || !banner.hidden) return;
+  banner.hidden = false;
+  $('#update-now').onclick = () => {
+    sessionStorage.setItem('ef-update-accepted', '1');
+    if (reg?.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+    // controllerchange recarrega; se não houver troca, recarrega direto.
+    setTimeout(() => location.reload(), 600);
+  };
+}
+if ('serviceWorker' in navigator) {
+  let reloading = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    // Só recarrega após o toque no aviso (flag no sessionStorage): nunca no meio do uso.
+    if (reloading || !sessionStorage.getItem('ef-update-accepted')) return;
+    reloading = true; sessionStorage.removeItem('ef-update-accepted'); location.reload();
+  });
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+    if (reg.waiting && navigator.serviceWorker.controller) showUpdateBanner(reg);
+    reg.addEventListener('updatefound', () => {
+      const sw = reg.installing; if (!sw) return;
+      sw.addEventListener('statechange', () => {
+        if (sw.state === 'installed' && navigator.serviceWorker.controller) showUpdateBanner(reg);
+      });
+    });
+    reg.update().catch(() => {});
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+    window.addEventListener('focus', () => reg.update().catch(() => {}));
+  }).catch(() => {});
+}
 boot();
