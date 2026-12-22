@@ -170,7 +170,7 @@ test('Ficha no padrão conhecido: página cheia, abas, PTS fixo, link de build',
   assert.ok(css.includes('#ficha-fixed{position:absolute'));
   // Build compartilhável por link e Aplicar em um toque.
   assert.ok(app.includes("params.get('card')") && app.includes('pendingAlloc = alloc'));
-  assert.ok(app.includes('id="build-apply"') && app.includes('Copiar link da build'));
+  assert.ok(app.includes('data-build-apply') && app.includes('Copiar link da build'));
   // Arte que falha revela placeholder legível; Escape fecha.
   assert.ok(app.includes('placeholderHTML(c, pos, true) +'));
   assert.ok(app.includes("e.key === 'Escape'"));
