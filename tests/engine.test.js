@@ -134,7 +134,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v18"));
+  assert.ok(sw.includes("ef-coach-v19"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -271,4 +271,29 @@ test('Catálogo ordena pelo overall exibido, não só pelo índice', () => {
   const app = read('js/app.js');
   assert.ok(app.includes('Ordena pelo overall EXIBIDO'));
   assert.ok(app.includes('byShown(packView.rows)'));
+});
+
+test('Frente 4: coach explicável com atribuição ótima e alertas', async () => {
+  const { FORMATIONS, fitScore, assignBest, evaluateFormations, coachAlerts } = await import('../engine/coach.js');
+  for (const slots of Object.values(FORMATIONS)) assert.equal(slots.length, 11);
+  const mk = (name, pos, ovr, styles = true) => ({ player_name: name, position_main: pos,
+    overall_max_confirmed: ovr, offensive_style_id: styles ? 'x' : null,
+    defensive_style_id: styles ? 'y' : null, unverified_fields: [] });
+  // Encaixe transparente: natural > adaptado > improvisado; goleiro só no gol.
+  assert.ok(fitScore(mk('A','CF',107), 'CF').total > fitScore(mk('A','CF',107), 'SS').total);
+  assert.equal(fitScore(mk('G','GK',107), 'CF').position, 0);
+  assert.ok(fitScore(mk('A','CF',107), 'CF').reason.includes('natural'));
+  // Elenco piloto: 4-2-2-2 vence e ninguém joga improvisado de zagueiro.
+  const box = JSON.parse(read('data/boxes/pilot_eric_2026_12_22.json'));
+  const ranked = evaluateFormations(box.cards);
+  assert.equal(ranked[0].formation, '4-2-2-2');
+  const xi = ranked[0].assignment.slots;
+  assert.equal(xi.find(s => s.pos === 'GK').card.player_name, 'Schmeichel');
+  assert.ok(xi.filter(s => s.pos === 'CB').every(s => s.card.position_main === 'CB'));
+  const alerts = coachAlerts(ranked[0].assignment, box.cards);
+  assert.ok(alerts.some(a => a.text.includes('Rui Costa')));
+  const app = read('js/app.js'), html = read('index.html');
+  assert.ok(html.includes('data-view="time"') && html.includes('id="view-time"'));
+  assert.ok(app.includes('Formação recomendada') && app.includes('Aplicar recomendação'));
+  assert.ok(app.includes("storage.put('lineup:v1'"));
 });
