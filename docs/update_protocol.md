@@ -28,3 +28,9 @@ Rotina mínima de 15 min após a atualização do jogo:
 - Correções pré-subida: proporção da carta hero sem cortar bordas da arte no iPhone; arte que falha revela placeholder legível (grid e hero).
 - Verificação visual pós-commit no navegador (desktop): hero Rooney sem ficha embaixo, 3 micro-sinais, folha abre/expande/fecha, Elenco 5 sem arte íntegras com selo inteiro, Schmeichel hero placeholder + ficha bloqueada honesta. Prova no iPhone do Eric segue pendente.
 - Frentes 2 (fundo editorial/3D seletivo/simetria), 3 (Liquid Glass + deslize) e 4 (escalação + coach explicável) aguardam OK item a item.
+
+## Estado em 22/12/2026 14:31 (Frente 2 publicada, corrigida e verificada)
+- Frente 2 aprovada pelo Eric e publicada: fundo editorial clássico (verde-gramado, giz, latão, título serifado), 3D físico só em .btn.primary, respiros 8/16/24. Commit cf46459, base .10, 16/16 testes.
+- Verificação visual achou 3 defeitos (barra translúcida com fantasma, faixas cortando a 2/3, neon residual); correção .11 commit a98cac3, 17/17 testes, reverificada: barra sólida, faixas até o fim, status/contornos suaves, Rodri sem azul vivo.
+- Ressalva de uma reverificação (faixas preto/branco, título ilegível) não se reproduziu em conferência de cor separada: faixas verdes sutis, título e kicker legíveis. Se Eric ver faixa clara no iPhone, é defeito de aparelho a investigar com print dele.
+- Frentes 3 (Liquid Glass contido + deslize lateral protegido) e 4 (escalação + coach explicável) aguardam OK item a item.

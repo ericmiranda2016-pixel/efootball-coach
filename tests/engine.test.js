@@ -134,7 +134,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v11"));
+  assert.ok(sw.includes("ef-coach-v12"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -205,4 +205,23 @@ test('Frente 2 correção .11: barra sólida, grama inteira, sem neon residual',
   assert.ok(fix.includes('.micro-ok{color:#8FC97F}')); // status sem verde-água neon
   assert.ok(fix.includes('.frame-epic{--rarity:#4E9A6B'));
   assert.ok(!fix.includes('#2EE58B') && !fix.includes('#00D4FF'));
+});
+
+test('Frente 3: dock Liquid Glass contido e deslize lateral protegido', () => {
+  const css = read('css/app.css'), app = read('js/app.js'), html = read('index.html');
+  const frente3 = css.slice(css.indexOf('Frente 3 (22/12)'));
+  // Vidro só na barra fixa: blur leve, cápsula flutuante, indicador que desliza.
+  assert.ok(frente3.includes('backdrop-filter:blur(14px) saturate(1.4)'));
+  assert.ok(frente3.includes('border-radius:999px') && frente3.includes('#tab-indicator'));
+  assert.ok(frente3.includes('transform:translateX(calc(var(--tab-i,0)*100%))'));
+  assert.ok(html.includes('id="tab-indicator"'));
+  // Fallback opaco sem backdrop-filter e com transparência reduzida.
+  assert.ok(frente3.includes('@supports not') && frente3.includes('prefers-reduced-transparency'));
+  // Deslize: só em main, fora de campos, longe das bordas, intenção clara.
+  assert.ok(app.includes("mainEl.addEventListener('touchstart'"));
+  assert.ok(app.includes("e.target.closest('input,select,textarea')"));
+  assert.ok(app.includes('t.clientX < 24') && app.includes('Math.abs(dx) < 64'));
+  assert.ok(app.includes('Math.abs(dx) > Math.abs(dy) * 1.6'));
+  assert.ok(app.includes('suppressClickUntil')); // deslize não abre carta sem querer
+  assert.ok(app.includes("setView(next, dx < 0 ? -1 : 1)"));
 });

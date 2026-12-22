@@ -397,11 +397,63 @@ async function boot() {
   } catch { $('#catalog-status').textContent = 'Catálogo não carregou — mostrando o elenco piloto.'; }
   render();
 }
-document.querySelectorAll('#tabs button[data-view]').forEach(b => b.addEventListener('click', () => {
-  document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('active', x === b));
-  $('#view-catalogo').hidden = b.dataset.view !== 'catalogo';
-  $('#view-elenco').hidden = b.dataset.view !== 'elenco';
-}));
+// Frente 3: dock Liquid Glass com indicador deslizante + deslize lateral
+// protegido entre páginas. O gesto só vale dentro de <main> (carta hero e
+// folha da ficha vivem fora, então nunca brigam), fora de campos de texto,
+// longe das bordas (gesto do sistema) e com intenção horizontal clara.
+const VIEWS = ['catalogo', 'elenco'];
+let currentView = 'catalogo';
+function setView(view, dir = 0) {
+  if (!VIEWS.includes(view)) return;
+  currentView = view;
+  document.querySelectorAll('#tabs button[data-view]').forEach(b => {
+    const on = b.dataset.view === view;
+    b.classList.toggle('active', on);
+    if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  });
+  $('#tabs').style.setProperty('--tab-i', VIEWS.indexOf(view));
+  for (const v of VIEWS) {
+    const sec = $('#view-' + v);
+    sec.hidden = v !== view;
+    sec.classList.remove('view-enter-left', 'view-enter-right');
+    if (v === view && dir !== 0) {
+      void sec.offsetWidth; // reinicia a animação de entrada
+      sec.classList.add(dir < 0 ? 'view-enter-left' : 'view-enter-right');
+    }
+  }
+}
+document.querySelectorAll('#tabs button[data-view]').forEach(b =>
+  b.addEventListener('click', () => setView(b.dataset.view, VIEWS.indexOf(b.dataset.view) > VIEWS.indexOf(currentView) ? -1 : 1)));
+let swipe = null, suppressClickUntil = 0;
+const mainEl = document.querySelector('main');
+mainEl.addEventListener('touchstart', e => {
+  const t = e.touches[0];
+  if (e.touches.length !== 1 || t.clientX < 24 || t.clientX > innerWidth - 24 ||
+      e.target.closest('input,select,textarea')) { swipe = null; return; }
+  swipe = { x: t.clientX, y: t.clientY, horizontal: false };
+}, { passive: true });
+mainEl.addEventListener('touchmove', e => {
+  if (!swipe) return;
+  const t = e.touches[0], dx = t.clientX - swipe.x, dy = t.clientY - swipe.y;
+  if (!swipe.horizontal && Math.abs(dx) > 24 && Math.abs(dx) > Math.abs(dy) * 1.6) swipe.horizontal = true;
+  if (swipe.horizontal) e.preventDefault(); // intenção lateral: não rola a página junto
+}, { passive: false });
+mainEl.addEventListener('touchend', e => {
+  if (!swipe) return;
+  const t = e.changedTouches[0], dx = t.clientX - swipe.x, dy = t.clientY - swipe.y;
+  const wasHorizontal = swipe.horizontal;
+  swipe = null;
+  if (!wasHorizontal || Math.abs(dx) < 64 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+  const next = VIEWS[VIEWS.indexOf(currentView) + (dx < 0 ? 1 : -1)];
+  if (!next) return;
+  suppressClickUntil = Date.now() + 350; // o deslize não vira toque na carta
+  setView(next, dx < 0 ? -1 : 1);
+}, { passive: true });
+document.addEventListener('click', e => {
+  if (Date.now() < suppressClickUntil && e.target.closest('[data-card]')) {
+    e.preventDefault(); e.stopPropagation();
+  }
+}, true);
 // Atualização confiável: nunca ficar preso em versão antiga nem apagar o IndexedDB.
 function showUpdateBanner(reg) {
   const banner = $('#update-banner'); if (!banner || !banner.hidden) return;
