@@ -134,7 +134,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v20"));
+  assert.ok(sw.includes("ef-coach-v21"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -186,7 +186,7 @@ test('Frente 2: fundo editorial clássico, 3D só na ação principal, simetria'
   assert.ok(!frente2.includes('#00D4FF'));
   // Campo clássico discreto: faixas de grama + círculo central e linha de giz.
   assert.ok(frente2.includes('repeating-linear-gradient(90deg'));
-  assert.ok(frente2.includes('body::before') && frente2.includes('border-radius:50%'));
+  assert.ok(!frente2.includes('body::before')); // fantasma removido na revisão Gemini 22/12
   // Editorial: título serifado com kicker, respiros 16/24.
   assert.ok(frente2.includes("font-family:Georgia"));
   assert.ok(frente2.includes('main{padding:16px}') && frente2.includes('#load-more{margin-top:24px}'));
@@ -307,4 +307,23 @@ test('Correções da Frente 4: topo ao trocar aba, siglas PT e desempate', async
   const ranked = evaluateFormations(box.cards);
   const alerts = coachAlerts(ranked[0].assignment, box.cards).map(a => a.text).join(' ');
   assert.ok(alerts.includes('adaptado de MAT em SA') && !alerts.includes('AMF'));
+});
+
+test('Revisão Gemini: barra do coach, escalação livre e CSS sem duplicata', async () => {
+  const { deriveZonePosition, encodeLineup, decodeLineup, normalizeLineup } = await import('../engine/lineup.js');
+  const { FORMATIONS } = await import('../engine/coach.js');
+  assert.equal(deriveZonePosition(50, 92), 'GK');
+  assert.equal(deriveZonePosition(14, 76), 'LB');
+  assert.equal(deriveZonePosition(50, 10), 'CF');
+  const l = { formation: 'custom', slots: Array.from({ length: 11 },
+    (_, i) => ({ pos: 'CF', x: 10 + i * 5, y: 20, cardId: 'id' + i })) };
+  assert.equal(decodeLineup(encodeLineup(l)).slots[3].cardId, 'id3');
+  assert.equal(decodeLineup('lixo'), null);
+  const migrated = normalizeLineup({ formation: '4-2-2-2', slots: Array(11).fill('x') }, FORMATIONS);
+  assert.equal(migrated.slots[0].pos, 'CF');
+  const app = read('js/app.js'), css = read('css/app.css');
+  assert.ok(app.includes('coach-meter') && app.includes('bindPitchDrag'));
+  assert.ok(app.includes("lineup.formation = 'custom'") && app.includes('Compartilhar escalação'));
+  assert.equal((css.match(/^:root/gm) || []).length, 1);
+  assert.ok(!css.includes('body::before'));
 });

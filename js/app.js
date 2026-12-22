@@ -4,11 +4,12 @@ import { storage } from '../engine/storage.js';
 import { searchCatalog, rowToCard, addToSquad, removeFromSquad, inSquad } from '../engine/catalog.js';
 import { trending, recentPacks, formatPackDate } from '../engine/discovery.js';
 import { FORMATIONS, fitScore, assignBest, formationScore, evaluateFormations, coachAlerts } from '../engine/coach.js';
+import { deriveZonePosition, clampPct, encodeLineup, decodeLineup, normalizeLineup } from '../engine/lineup.js';
 const $ = s => document.querySelector(s);
 const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 let cards = [], filter = 'all', styleNames = {}, photos = {}, thresholds = [], builds = {};
-let catalogRows = null, catalogShown = 24, squadRows = [], packView = null, managers = [], lineup = null, selectedSlot = null; // packView: {label, rows} // catálogo pesquisável + elenco do usuário (IndexedDB)
+let catalogRows = null, catalogShown = 24, squadRows = [], packView = null, managers = [], lineup = null, selectedSlot = null, justDragged = false; // packView: {label, rows} // catálogo pesquisável + elenco do usuário (IndexedDB)
 const TYPE_PT = { epic:'Epic', big_time:'Big Time', show_time:'Show Time', highlight:'Highlight', trending:'Trending', standard:'Standard', ballon_dor:'Bola de Ouro', featured:'Featured', legendary:'Legendary' };
 const POS_PT = { GK:'GOL', RB:'LD', LB:'LE', CB:'ZAG', DMF:'VOL', CMF:'MLG', AMF:'MAT', SS:'SA', CF:'CA', RWF:'PD', LWF:'PE', RMF:'MD', LMF:'ME' };
 const ATTR_PT = { attacking_awareness:'Consciência Ofensiva', ball_control:'Controle de Bola', dribbling:'Drible', tight_possession:'Condução Firme', low_pass:'Passe Rasteiro', lofted_pass:'Passe Alto', finishing:'Finalização', heading:'Cabeçada', set_piece_taking:'Bola Parada', curl:'Efeito', speed:'Velocidade', acceleration:'Aceleração', kicking_power:'Força do Chute', jumping:'Impulsão', physical_contact:'Contato Físico', balance:'Equilíbrio', stamina:'Resistência', defensive_awareness:'Consciência Defensiva', tackling:'Desarme', aggression:'Agressividade', defensive_engagement:'Engajamento Defensivo' };
@@ -451,17 +452,19 @@ function renderSimulator(c) {
 
 // ---- Frente 4: escalação + coach explicável ----
 const squadCards = () => [...cards, ...squadRows.map(row => catalogCard(row))];
+function lineupFromAssignment(a) {
+  return { formation: a.formation,
+    slots: a.slots.map(s => ({ pos: s.pos, x: s.x, y: s.y, cardId: s.card?.card_id || null })),
+    prev: null };
+}
 function currentAssignment() {
   const pool = squadCards();
-  if (!lineup || !FORMATIONS[lineup.formation]) {
-    const best = evaluateFormations(pool)[0];
-    lineup = { formation: best.formation,
-      slots: best.assignment.slots.map(s => s.card?.card_id || null), prev: null };
-  }
+  lineup = normalizeLineup(lineup, FORMATIONS);
+  if (!lineup) lineup = lineupFromAssignment(evaluateFormations(pool)[0].assignment);
   const byId = new Map(pool.map(c => [c.card_id, c]));
-  const slots = FORMATIONS[lineup.formation].map(([pos, x, y], i) => {
-    const card = byId.get(lineup.slots[i]) || null;
-    return { i, pos, x, y, card, fit: card ? fitScore(card, pos) : null };
+  const slots = lineup.slots.map((s, i) => {
+    const card = byId.get(s.cardId) || null;
+    return { i, pos: s.pos, x: s.x, y: s.y, card, fit: card ? fitScore(card, s.pos) : null };
   });
   const used = new Set(slots.map(s => s.card?.card_id).filter(Boolean));
   return { formation: lineup.formation, slots, bench: pool.filter(c => !used.has(c.card_id)) };
@@ -469,6 +472,58 @@ function currentAssignment() {
 async function saveLineup(prev) {
   if (prev) lineup.prev = prev;
   await storage.put('lineup:v1', lineup);
+}
+
+// Arraste livre (proposta Gemini 22/12, adaptada): segurar 190ms arma o drag;
+// movimento antes disso é rolagem. Ao soltar, posição deriva da zona.
+function bindPitchDrag(pitchEl) {
+  if (!pitchEl) return;
+  let drag = null;
+  pitchEl.addEventListener('pointerdown', e => {
+    const slotEl = e.target.closest('[data-slot]');
+    if (!slotEl || e.button > 0) return;
+    const idx = Number(slotEl.dataset.slot);
+    drag = { idx, pointerId: e.pointerId, rect: pitchEl.getBoundingClientRect(),
+      startX: e.clientX, startY: e.clientY,
+      x: Number(slotEl.dataset.x), y: Number(slotEl.dataset.y), active: false,
+      timer: setTimeout(() => {
+        if (!drag || drag.idx !== idx) return;
+        drag.active = true;
+        slotEl.setPointerCapture(e.pointerId);
+        slotEl.classList.add('is-dragging');
+        slotEl.style.touchAction = 'none';
+        navigator.vibrate?.(10);
+      }, 190) };
+  });
+  pitchEl.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.pointerId) return;
+    if (!drag.active && Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 10) {
+      clearTimeout(drag.timer); drag = null; return;
+    }
+    if (!drag.active) return;
+    e.preventDefault();
+    drag.x = Number(clampPct(((e.clientX - drag.rect.left) / drag.rect.width) * 100, 8, 92).toFixed(1));
+    drag.y = Number(clampPct(((e.clientY - drag.rect.top) / drag.rect.height) * 100, 7, 93).toFixed(1));
+    const slotEl = pitchEl.querySelector(`[data-slot="${drag.idx}"]`);
+    if (slotEl) { slotEl.style.left = drag.x + '%'; slotEl.style.top = drag.y + '%'; }
+  }, { passive: false });
+  const finish = async commit => {
+    if (!drag) return;
+    clearTimeout(drag.timer);
+    const { idx, x, y, active } = drag;
+    drag = null;
+    if (active && commit) {
+      const prev = structuredClone({ formation: lineup.formation, slots: lineup.slots });
+      lineup.slots[idx] = { ...lineup.slots[idx], x, y, pos: deriveZonePosition(x, y) };
+      lineup.formation = 'custom';
+      lineup.prev = prev;
+      selectedSlot = idx;
+      justDragged = true; setTimeout(() => { justDragged = false; }, 350);
+      await saveLineup(); renderLineup();
+    }
+  };
+  pitchEl.addEventListener('pointerup', () => finish(true));
+  pitchEl.addEventListener('pointercancel', () => finish(false));
 }
 function renderLineup() {
   const host = $('#lineup'); if (!host) return;
@@ -480,7 +535,7 @@ function renderLineup() {
   const alerts = coachAlerts(assignment, pool);
   const mgr = managers[0];
   const slotBtn = s => `<button type="button" class="pitch-slot${selectedSlot === s.i ? ' selected' : ''}${s.fit && !s.fit.natural ? ' out-of-pos' : ''}"
-      style="left:${s.x}%;top:${s.y}%" data-slot="${s.i}"
+      style="left:${s.x}%;top:${s.y}%" data-slot="${s.i}" data-x="${s.x}" data-y="${s.y}"
       aria-label="${esc(POS_PT[s.pos] || s.pos)}: ${s.card ? esc(s.card.player_name) : 'vaga vazia'}">
       <span class="slot-dot">${s.card ? esc(initials(s.card.player_name)) : '＋'}</span>
       <span class="slot-name">${s.card ? esc(s.card.player_name.length <= 12 ? s.card.player_name : s.card.player_name.split(' ').slice(-1)[0]) : 'vazio'}</span>
@@ -488,8 +543,9 @@ function renderLineup() {
     </button>`;
   host.innerHTML = `
     <div class="rail-head"><h2>⚽ Meu time</h2><span class="team-score" title="Média de encaixe dos titulares">Encaixe ${score}/100</span></div>
-    <p class="rail-sub">Toque num titular e depois num reserva para trocar. O coach explica cada encaixe — sem número inventado.</p>
+    <p class="rail-sub">Segure e arraste uma peça para montar sua formação livre. Toque num titular e depois num reserva para trocar.</p>
     <div class="formation-chips" role="group" aria-label="Formação">
+      ${lineup.formation === 'custom' ? '<button type="button" class="active">Personalizada</button>' : ''}
       ${Object.keys(FORMATIONS).map(f => `<button type="button" data-formation="${f}" class="${f === lineup.formation ? 'active' : ''}">${f}</button>`).join('')}
     </div>
     <div class="pitch" role="group" aria-label="Escalação ${lineup.formation}">
@@ -498,12 +554,25 @@ function renderLineup() {
     </div>
     <section class="coach-panel">
       <h3>🧠 Coach</h3>
+      <div class="coach-meter" data-band="${score >= 85 ? 'good' : score >= 65 ? 'mid' : 'low'}" role="region" aria-label="Resumo do encaixe do coach">
+        <div class="coach-meter-top">
+          <span class="coach-meter-label">Encaixe do time</span>
+          <strong class="coach-meter-val">${score}/100</strong>
+          <span class="coach-meter-delta ${best.score > score ? 'is-up' : 'is-flat'}">${best.score > score ? 'recomendado +' + (best.score - score) : 'na recomendação ✓'}</span>
+        </div>
+        <div class="coach-meter-track" aria-hidden="true"><i class="coach-meter-fill" style="width:${score}%"></i></div>
+        <p class="coach-meter-line">${alerts.filter(a => a.level === 'alerta').length
+          ? alerts.find(a => a.level === 'alerta').text
+          : 'Time encaixado: ninguém fora de posição.'}</p>
+      </div>
       <p><b>Formação recomendada: ${best.formation}</b> (encaixe ${best.score}/100${best.formation === lineup.formation ? ' — é a atual ✓' : `, contra ${score}/100 da atual`}).</p>
       <p class="hint">Nota de encaixe = posição (60) + overall (35) + estilo confirmado (5), com atribuição ótima vaga a vaga.</p>
       ${mgr ? `<p><b>Técnico:</b> ${esc(mgr.name)} · Contra-ataque de Bola Longa${mgr.unverified_fields?.includes('proficiency') ? ' · proficiência a confirmar' : ' · prof. ' + mgr.proficiency}. ${best.formation === '4-2-2-2' ? 'O 4-2-2-2 estreito concentra SA/CA perto do gol, onde seu elenco é mais forte.' : ''}</p>` : ''}
       <div class="actions">
         ${best.formation !== lineup.formation ? '<button class="btn primary" id="apply-best">Aplicar recomendação</button>' : ''}
         ${lineup.prev ? '<button class="btn" id="lineup-undo">↺ Desfazer</button>' : ''}
+        <button class="btn" id="lineup-share">Compartilhar escalação</button>
+        ${lineup.formation === 'custom' ? '<button class="btn" id="lineup-reopt">Reotimizar encaixe</button>' : ''}
       </div>
       ${alerts.length ? `<ul class="coach-alerts">${alerts.map(a => `<li class="alert-${a.level}">${a.level === 'alerta' ? '⚠' : a.level === 'dica' ? '💡' : 'ℹ'} ${esc(a.text)}</li>`).join('')}</ul>`
         : '<p class="hint">Nenhum alerta: todos na posição natural com estilo confirmado.</p>'}
@@ -529,29 +598,43 @@ function renderLineup() {
       </button>`).join('')}
     </div>` : '<p class="hint">Banco vazio — adicione cartas do catálogo ao elenco para ter opções de troca.</p>'}`;
   host.querySelectorAll('[data-formation]').forEach(b => b.addEventListener('click', async () => {
-    const prev = { formation: lineup.formation, slots: [...lineup.slots] };
-    const a = assignBest(pool, b.dataset.formation);
-    lineup = { formation: b.dataset.formation, slots: a.slots.map(s => s.card?.card_id || null), prev };
+    const prev = structuredClone({ formation: lineup.formation, slots: lineup.slots });
+    lineup = { ...lineupFromAssignment(assignBest(pool, b.dataset.formation)), prev };
     selectedSlot = null;
     await saveLineup(); renderLineup();
   }));
   host.querySelectorAll('[data-slot]').forEach(b => b.addEventListener('click', () => {
+    if (justDragged) return;
     const i = Number(b.dataset.slot);
     selectedSlot = selectedSlot === i ? null : i;
     renderLineup();
   }));
   host.querySelectorAll('[data-bench]').forEach(b => b.addEventListener('click', async () => {
     if (selectedSlot == null) return;
-    const prev = { formation: lineup.formation, slots: [...lineup.slots] };
-    lineup.slots[selectedSlot] = b.dataset.bench;
+    const prev = structuredClone({ formation: lineup.formation, slots: lineup.slots });
+    lineup.slots[selectedSlot].cardId = b.dataset.bench;
     selectedSlot = null;
     await saveLineup(prev); renderLineup();
   }));
   const apply = $('#apply-best');
   if (apply) apply.addEventListener('click', async () => {
-    const prev = { formation: lineup.formation, slots: [...lineup.slots] };
-    lineup = { formation: best.formation,
-      slots: best.assignment.slots.map(s => s.card?.card_id || null), prev };
+    const prev = structuredClone({ formation: lineup.formation, slots: lineup.slots });
+    lineup = { ...lineupFromAssignment(best.assignment), prev };
+    selectedSlot = null;
+    await saveLineup(); renderLineup();
+  });
+  bindPitchDrag(host.querySelector('.pitch'));
+  const share = $('#lineup-share');
+  if (share) share.addEventListener('click', async () => {
+    const url = location.origin + location.pathname + '?lineup=' + encodeLineup(lineup);
+    try { await navigator.share({ title: 'Minha escalação — eFootball Coach', url }); }
+    catch { await navigator.clipboard.writeText(url); share.textContent = 'Link copiado ✓'; }
+  });
+  const reopt = $('#lineup-reopt');
+  if (reopt) reopt.addEventListener('click', async () => {
+    const prev = structuredClone({ formation: lineup.formation, slots: lineup.slots });
+    const a = assignBest(pool, best.formation);
+    lineup = { ...lineupFromAssignment(a), prev };
     selectedSlot = null;
     await saveLineup(); renderLineup();
   });
@@ -590,6 +673,8 @@ async function boot() {
     $('#data-version').textContent = 'base ' + index.data_version + ' · catálogo ' + catalogRows.length.toLocaleString('pt-BR') + ' cartas (' + (cat.generated_at || '') + ')';
   } catch { $('#catalog-status').textContent = 'Catálogo não carregou — mostrando o elenco piloto.'; }
   render(); renderLineup();
+  const sharedLineup = new URLSearchParams(location.search).get('lineup');
+  if (sharedLineup) { const decoded = decodeLineup(sharedLineup); if (decoded) { lineup = decoded; renderLineup(); } }
   // Link de build compartilhada: ?card=<id>&CHU=11&PAS=1... abre a ficha pronta.
   const params = new URLSearchParams(location.search);
   const sharedCard = params.get('card');
