@@ -9,7 +9,7 @@ const $ = s => document.querySelector(s);
 const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 let cards = [], filter = 'all', styleNames = {}, photos = {}, thresholds = [], builds = {};
-let catalogRows = null, catalogShown = 24, squadRows = [], packView = null, managers = [], lineup = null, selectedSlot = null, justDragged = false, compareIds = []; // packView: {label, rows} // catálogo pesquisável + elenco do usuário (IndexedDB)
+let catalogRows = null, catalogShown = 24, squadRows = [], packView = null, managers = [], lineup = null, selectedSlot = null, justDragged = false, compareIds = [], settings = { theme: 'gramado', managerStyle: 'Contra-ataque de Bola Longa', managerProf: 90 }; // packView: {label, rows} // catálogo pesquisável + elenco do usuário (IndexedDB)
 const TYPE_PT = { epic:'Epic', big_time:'Big Time', show_time:'Show Time', highlight:'Highlight', trending:'Trending', standard:'Standard', ballon_dor:'Bola de Ouro', featured:'Featured', legendary:'Legendary' };
 const POS_PT = { GK:'GOL', RB:'LD', LB:'LE', CB:'ZAG', DMF:'VOL', CMF:'MLG', AMF:'MAT', SS:'SA', CF:'CA', RWF:'PD', LWF:'PE', RMF:'MD', LMF:'ME' };
 const ATTR_PT = { attacking_awareness:'Consciência Ofensiva', ball_control:'Controle de Bola', dribbling:'Drible', tight_possession:'Condução Firme', low_pass:'Passe Rasteiro', lofted_pass:'Passe Alto', finishing:'Finalização', heading:'Cabeçada', set_piece_taking:'Bola Parada', curl:'Efeito', speed:'Velocidade', acceleration:'Aceleração', kicking_power:'Força do Chute', jumping:'Impulsão', physical_contact:'Contato Físico', balance:'Equilíbrio', stamina:'Resistência', defensive_awareness:'Consciência Defensiva', tackling:'Desarme', aggression:'Agressividade', defensive_engagement:'Engajamento Defensivo' };
@@ -336,7 +336,7 @@ function renderSimulator(c) {
   if (builds[c.card_id] && !builds[c.card_id].list)
     builds[c.card_id] = { list: [{ name: 'Minha build', ...builds[c.card_id] }] };
   const saved = builds[c.card_id]?.list?.[0] || {};
-  const state = { alloc: { ...(pendingAlloc || saved.alloc || {}) }, proficiency: saved.proficiency ?? 90, secondBoosterAttr: saved.secondBoosterAttr || '' };
+  const state = { alloc: { ...(pendingAlloc || saved.alloc || {}) }, proficiency: saved.proficiency ?? settings.managerProf ?? 90, secondBoosterAttr: saved.secondBoosterAttr || '' };
   pendingAlloc = null;
   let openCat = null, msg = '';
   const fixedSecond = (c.booster_effects || []).some(b => b.slot === 2 && b.fixed);
@@ -501,7 +501,7 @@ function renderCompareTray() {
     <button class="btn primary" id="compare-open" ${compareIds.length < 2 ? 'disabled' : ''}>Comparar</button>
     <button class="btn" id="compare-clear">Limpar</button>
   </div>`;
-  $('#compare-clear').addEventListener('click', () => { compareIds = []; renderCompareTray(); });
+  $('#compare-clear').addEventListener('click', () => { compareIds = [], settings = { theme: 'gramado', managerStyle: 'Contra-ataque de Bola Longa', managerProf: 90 }; renderCompareTray(); });
   const open = $('#compare-open');
   if (open) open.addEventListener('click', openCompare);
 }
@@ -610,6 +610,7 @@ function bindPitchDrag(pitchEl) {
   pitchEl.addEventListener('pointerup', () => finish(true));
   pitchEl.addEventListener('pointercancel', () => finish(false));
 }
+function applyTheme(theme) { document.body.dataset.theme = theme || 'gramado'; }
 function renderLineup() {
   const host = $('#lineup'); if (!host) return;
   const pool = squadCards();
@@ -652,7 +653,13 @@ function renderLineup() {
       </div>
       <p><b>Formação recomendada: ${best.formation}</b> (encaixe ${best.score}/100${best.formation === lineup.formation ? ' — é a atual ✓' : `, contra ${score}/100 da atual`}).</p>
       <p class="hint">Nota de encaixe = posição (60) + overall (35) + estilo confirmado (5), com atribuição ótima vaga a vaga.</p>
-      ${mgr ? `<p><b>Técnico:</b> ${esc(mgr.name)} · Contra-ataque de Bola Longa${mgr.unverified_fields?.includes('proficiency') ? ' · proficiência a confirmar' : ' · prof. ' + mgr.proficiency}. ${best.formation === '4-2-2-2' ? 'O 4-2-2-2 estreito concentra SA/CA perto do gol, onde seu elenco é mais forte.' : ''}</p>` : ''}
+      <div class="manager-picker">
+        <label>Estilo do time
+          <select id="mgr-style">${['Posse de Bola','Contra-ataque','Contra-ataque de Bola Longa','Pelas Pontas','Bola Longa'].map(s => `<option ${settings.managerStyle === s ? 'selected' : ''}>${s}</option>`).join('')}</select></label>
+        <label>Proficiência
+          <select id="mgr-prof">${[85,88,89,90].map(p => `<option value="${p}" ${settings.managerProf === p ? 'selected' : ''}>${p}</option>`).join('')}</select></label>
+      </div>
+      ${mgr ? `<p><b>Técnico:</b> ${esc(mgr.name)} · ${esc(settings.managerStyle)} · prof. ${settings.managerProf} (ajustável acima; ficha usa essa proficiência). ${best.formation === '4-2-2-2' ? 'O 4-2-2-2 estreito concentra SA/CA perto do gol, onde seu elenco é mais forte.' : ''}</p>` : ''}
       <div class="actions">
         ${best.formation !== lineup.formation ? '<button class="btn primary" id="apply-best">Aplicar recomendação</button>' : ''}
         ${lineup.prev ? '<button class="btn" id="lineup-undo">↺ Desfazer</button>' : ''}
@@ -682,6 +689,9 @@ function renderLineup() {
         <b class="fit-badge fit-mid">${c.overall_max_confirmed ?? '—'}</b>
       </button>`).join('')}
     </div>` : '<p class="hint">Banco vazio — adicione cartas do catálogo ao elenco para ter opções de troca.</p>'}`;
+  const ms = $('#mgr-style'), mp = $('#mgr-prof');
+  if (ms) ms.addEventListener('change', async () => { settings.managerStyle = ms.value; await storage.put('settings:v1', settings); renderLineup(); });
+  if (mp) mp.addEventListener('change', async () => { settings.managerProf = Number(mp.value); await storage.put('settings:v1', settings); renderLineup(); });
   host.querySelectorAll('[data-formation]').forEach(b => b.addEventListener('click', async () => {
     const prev = structuredClone({ formation: lineup.formation, slots: lineup.slots });
     lineup = { ...lineupFromAssignment(assignBest(pool, b.dataset.formation)), prev };
@@ -744,13 +754,17 @@ async function boot() {
   for (const p of index.boxes) { const box = await (await fetch('data/' + p)).json(); cards.push(...box.cards); managers.push(...(box.managers || [])); }
   try {
     const all = await storage.exportAll();
-    for (const [k, v] of Object.entries(all || {})) { if (k.startsWith('photo:')) photos[k.slice(6)] = v; if (k.startsWith('build:')) builds[k.slice(6)] = v; if (k === 'squad:added' && Array.isArray(v)) squadRows = v; if (k === 'lineup:v1') lineup = v; }
+    for (const [k, v] of Object.entries(all || {})) { if (k.startsWith('photo:')) photos[k.slice(6)] = v; if (k.startsWith('build:')) builds[k.slice(6)] = v; if (k === 'squad:added' && Array.isArray(v)) squadRows = v; if (k === 'lineup:v1') lineup = v; if (k === 'settings:v1' && v) settings = { ...settings, ...v }; }
   } catch { /* sem IndexedDB: app segue sem foto local */ }
   const types = ['all', 'epic', 'big_time', 'show_time', 'highlight', 'trending', 'featured', 'legendary', 'standard'];
   $('#chips').innerHTML = types.map(t => `<button data-t="${t}" class="${t === 'all' ? 'active' : ''}">${t === 'all' ? 'Todas' : TYPE_PT[t] || t}</button>`).join('');
   $('#chips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; filter = b.dataset.t; catalogShown = 24; packView = null; document.querySelectorAll('#chips button').forEach(x => x.classList.toggle('active', x === b)); render(); });
   let timer; $('#search').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => { catalogShown = 24; packView = null; render(); }, 150); });
   $('#load-more').addEventListener('click', () => { catalogShown += 24; render(); });
+  applyTheme(settings.theme);
+  const themeSel = $('#theme-picker');
+  if (themeSel) { themeSel.value = settings.theme;
+    themeSel.addEventListener('change', async () => { settings.theme = themeSel.value; applyTheme(settings.theme); await storage.put('settings:v1', settings); }); }
   render(); renderLineup();
   try {
     const cat = await (await fetch('data/catalog_index.json')).json();

@@ -134,7 +134,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v25"));
+  assert.ok(sw.includes("ef-coach-v26"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -347,4 +347,11 @@ test('Bandeja de comparação acima da ficha e botão desabilitado legível', ()
   const css = read('css/app.css');
   assert.ok(css.includes('.compare-tray{position:fixed') && css.includes('z-index:60'));
   assert.ok(css.includes('.compare-tray .btn:disabled{opacity:.45'));
+});
+
+test('Seletor de técnico/estilo e temas em tokens', () => {
+  const app = read('js/app.js'), html = read('index.html'), css = read('css/app.css');
+  assert.ok(app.includes('mgr-style') && app.includes('settings:v1') && app.includes('applyTheme'));
+  assert.ok(html.includes('theme-picker'));
+  assert.ok(css.includes('body[data-theme="noturno"]'));
 });

@@ -397,3 +397,11 @@ main{padding-top:env(safe-area-inset-top)}
 #build-name{flex:1;min-width:0;min-height:48px;border-radius:14px;border:1px solid var(--border-subtle);background:rgba(232,226,211,.06);color:var(--text-primary);padding:0 14px;font-size:16px}
 .compare-tray .btn:disabled{opacity:.45;filter:grayscale(.4)}
 .pts-msg{margin:0;padding:6px 10px;text-align:center;background:rgba(19,27,23,.92);border-radius:12px}
+
+/* Temas em tokens + seletor de técnico (fila Gemini 22/12). */
+body[data-theme="noturno"]{--bg-app:#0B1020;--bg-surface:#141B33;--text-primary:#E8EAF6;--text-secondary:#A7B0D0;--border-subtle:rgba(167,176,208,.22);--accent:#8FA8FF}
+body[data-theme="giz"]{--bg-app:#07182B;--bg-surface:#0E2742;--text-primary:#EAF4FF;--text-secondary:#A9C3DE;--border-subtle:rgba(169,195,222,.22);--accent:#57C4E5}
+.theme-label{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-secondary)}
+.theme-label select,.manager-picker select{min-height:44px;border-radius:12px;border:1px solid var(--border-subtle);background:var(--bg-surface);color:var(--text-primary);padding:0 10px;font-size:15px}
+.manager-picker{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.manager-picker label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--text-secondary);flex:1;min-width:140px}
