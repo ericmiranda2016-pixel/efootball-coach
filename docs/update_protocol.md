@@ -111,3 +111,5 @@ Rotina mínima de 15 min após a atualização do jogo:
 - .85 Coufal Physicality+3 (toolkit+eFootBase ID exato) 2746/2752.
 - .86 auditoria a confirmar: slot1=0 sem impeto (12906), slot2=0 sem 2o fixo (15560), 98 com codigo 26 nomeados.
 - .87 impetos 100%: slot1 2752/2752 e slot2 98/98 (52 codigos carta exata LABO/toolkit 23/12, incl BLUE LOCK condicional +3 rotulo). Rotulos honestos: skills=[] sem habilidades de fabrica (242), Standard sem box carta base (1209), slug LABO vira Versao nao Box, [[NOT USE]] registro sem uso. Clube/nacao/lancamento seguem a confirmar (sem fonte em massa legitima; time temporal). 75/75 testes.
+
+- .88 clube/nacao primeira metade (lote honesto): deriveClubNation do pack LABO da carta exata, regras conservadoras allowlist, 2953/15658 (18,9%) preenchidos, resto a confirmar. Metade (7829) sem fonte legitima em massa: eFootBase/PESDB proibem automacao, PesMaster/eFHUB sem licenca; PlayersDB dataset oficial da nacao por jogador (1 download) e proximo lote. 76/76 testes.

@@ -132,7 +132,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v87"));
+  assert.ok(sw.includes("ef-coach-v88"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -753,4 +753,22 @@ test('a confirmar honesto: skills vazias, standard sem box, slug versão', () =>
   assert.ok(app.includes('sem box — carta base'));
   assert.ok(cat.includes('version_label'));
   assert.ok(app.includes('[[NOT USE]]'));
+});
+
+import { deriveClubNation } from '../engine/club.js';
+test('clube/nacao do pack da carta exata, sem chute', () => {
+  assert.equal(deriveClubNation("Club Pack AC Milan Aug '22"), 'AC Milan');
+  assert.equal(deriveClubNation("National Team Selection Italy 11 Jul '24"), 'Italy');
+  assert.equal(deriveClubNation('FC Barcelona 05-06'), 'FC Barcelona');
+  assert.equal(deriveClubNation('Brazil 1970'), 'Brazil');
+  assert.equal(deriveClubNation("POTW 9 Nov '23"), null);
+  assert.equal(deriveClubNation("Manager Pack 8 Jan '26"), null);
+  assert.equal(deriveClubNation("English League Selection 14 Dec '23"), null);
+  assert.equal(deriveClubNation(''), null);
+  let n = 0;
+  for (let i = 0; i < 64; i++) {
+    const d = JSON.parse(read(`data/cards/${i}.json`));
+    for (const v of Object.values(d.cards)) if (deriveClubNation(v[6])) n++;
+  }
+  assert.equal(n, 2953);
 });

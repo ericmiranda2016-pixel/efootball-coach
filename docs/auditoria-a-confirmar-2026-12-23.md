@@ -21,3 +21,7 @@ Regra mantida: só carta exata com fonte pública, sem login/paywall, sem chute 
 - Skills vazias 242: rótulo “sem habilidades de fábrica (fonte LABO)”.
 - Standard 1.209: “sem box — carta base”; slug LABO exibido como Versão, não Box; 8 `[[NOT USE]]` rotulados registro sem uso.
 - Clube/nação/lançamento: seguem a confirmar — eFootBase/PesMaster só conferência pontual, sem extração em massa sem permissão; clube é temporal.
+
+## Atualização .88 — clube/nação primeira metade
+- Derivado do pack LABO da carta exata (engine/club.js, allowlist fechada): **2.953/15.658 (18,9%)** com clube/nação literal do pack; 12.705 seguem a confirmar.
+- Metade (7.829) não alcançável sem extração em massa indevida: eFootBase/PESDB vedam automação nos Termos; PesMaster/eFHUB sem API/licença. Plano: PlayersDB dataset oficial (CSV, 1 download) para nação por jogador + clube Standard; permissão escrita LABO/PesMaster para clube exato por carta em lotes.
