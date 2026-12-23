@@ -645,3 +645,20 @@ main{position:relative;z-index:1}
 .aparencia-sheet{position:absolute;z-index:36;background:#152A21;box-shadow:0 16px 40px rgba(0,0,0,.55)}
 body[data-theme="noturno"] .aparencia-sheet{background:#121A16}
 body[data-theme="ardosia"] .aparencia-sheet{background:#262D31}
+
+/* .99 compilado Gemini: AA escuro, alvos 44, inputs 16, foco visivel */
+html{--sem-ok:#58C890;--sem-warn:#E0A44A;--sem-err:#F07E6F;--sem-info:#74B1DA;--line-control:#7E8B80}
+input,select{font-size:16px}
+button,summary,.btn,.chip{min-height:44px}
+.impeto-chip select,.theme-label select,.manager-select-label select{min-height:44px;font-size:16px}
+.attr-line{min-height:44px}
+.skill-chip,.skill-row{min-height:44px}
+:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.alert-alerta{border-left:3px solid var(--sem-err)}
+.alert-dica{border-left:3px solid var(--sem-warn)}
+.alert-aviso{border-left:3px solid var(--sem-info)}
+.diag-card{border:1px solid var(--chalk-line);border-left:3px solid var(--sem-warn);padding:10px 12px;margin:8px 0}
+.diag-card.red{border-left-color:var(--sem-err)}
+.diag-card p{margin:2px 0;font-size:14px}
+.diag-card .diag-adj{color:var(--brass);font-weight:700}
+.booster-gain{color:var(--sem-ok);font-weight:800}

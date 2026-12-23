@@ -8,6 +8,7 @@ import { FORMATIONS, fitScore, assignBest, formationScore, evaluateFormations, c
 import { deriveZonePosition, clampPct, encodeLineup, decodeLineup, normalizeLineup, displayPositions } from '../engine/lineup.js';
 import { decodeBooster } from '../engine/boosters.js';
 import { deriveClubNationPack, deriveClubNationSlug, nationFor, nationForCard } from '../engine/club.js';
+import { squadDiagnosis, boosterGain } from '../engine/diagnosis.js';
 import { TEAM_STYLES, styleNamePt, styleIdFromPt, findManager, managerProficiency, bestManagerStyle } from '../engine/managers.js';
 const $ = s => document.querySelector(s);
 const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -439,7 +440,7 @@ function renderSimulator(c) {
     const ovr = estimateOverall(c, spent), lvl = estimateLevel(c, spent);
     host.innerHTML = `
       <div class="booster-grid">
-        <span class="impeto-chip">⬡ Ímpeto fixo: <b>${esc(c.fixed_booster ? c.fixed_booster + ((c.booster_effects||[]).length ? '' : ' · efeito não somado') : (c.booster_code ? 'a confirmar — efeito não somado' : 'sem ímpeto fixo'))}</b></span>
+        <span class="impeto-chip">⬡ Ímpeto fixo: <b>${esc(c.fixed_booster ? c.fixed_booster + (boosterGain(c) ? ' · <span class=\"booster-gain\">' + boosterGain(c).label + '</span>' : ' · efeito não somado') : (c.booster_code ? 'a confirmar — efeito não somado' : 'sem ímpeto fixo'))}</b></span>
         ${c.second_booster_slot && !fixedSecond ? `<label class="impeto-chip">⬡ 2º ímpeto +1
           <select id="sim-booster2"><option value="">nenhum</option>${Object.keys(c.base_attributes).map(a => `<option value="${a}" ${state.secondBoosterAttr === a ? 'selected' : ''}>${ATTR_PT[a] || a}</option>`).join('')}</select></label>` : ''}
       </div>
@@ -842,6 +843,11 @@ function renderLineup() {
       <div class="actions">
         ${lineup.formation === 'custom' ? '<button class="btn" id="lineup-reopt">Reotimizar encaixe</button>' : ''}
       </div>
+      ${(() => { const diag = squadDiagnosis(assignment, { styleId: settings.managerStyleId, managerId: settings.managerId, proficiency: settings.managerProf, thresholds });
+        const cards = diag.alerts.map(a => `<article class="diag-card ${a.severity}"><p><b>${a.severity === 'red' ? '⛔ ERRO' : '⚠ ATENÇÃO'}</b> ${esc(a.trigger)}</p><p>${esc(a.consequence)}</p><p class="diag-adj">Ajuste: ${esc(a.adjustment)}${a.source_status === 'app_criterion' ? ' <small>(critério do app)</small>' : ''}</p></article>`).join('');
+        const opp = diag.build_opportunities.slice(0, 4).map(o => `<p class="hint">○ ${esc(o.player_id)}: ${esc(ATTR_PT[o.stat_id] || o.stat_id)} ${o.current_base} → ${o.needed_for_plus3} destrava bônus +3 do técnico (estimativa comunitária).</p>`).join('');
+        const tok = diag.token_recommendations.slice(0, 2).map(t => `<p class="hint">Token de Habilidade Selecionado (100): ${esc(t.reason)}</p>`).join('');
+        return (cards || opp || tok) ? `<h4>Diagnóstico do time</h4>${cards}${opp}${tok}` : ''; })()}
       ${alerts.length ? `<ul class="coach-alerts">${alerts.map(a => `<li class="alert-${a.level}">${a.level === 'alerta' ? '⛔ ERRO' : a.level === 'dica' ? '⚠ ATENÇÃO' : 'ℹ INCOMPLETO'} ${esc(a.text)}</li>`).join('')}</ul>`
         : '<p class="hint">Nenhum alerta: todos na posição natural com estilo confirmado.</p>'}
       <details class="formation-ranking"><summary>Ranking das formações para seu elenco</summary>

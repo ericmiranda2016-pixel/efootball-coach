@@ -132,7 +132,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v98"));
+  assert.ok(sw.includes("ef-coach-v99"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -842,4 +842,33 @@ test('.98 aparencia acima da busca e pinos sem sobreposicao com/sem bola', () =>
     assert.equal(d[2].y, 87);
   }
   assert.deepEqual(slots[0], {pos:'DMF',x:46,y:56});
+});
+
+import { squadDiagnosis, boosterGain } from '../engine/diagnosis.js';
+test('.99 P7 squad_diagnosis deterministico + ganho impeto + AA/alvos/PNG', () => {
+  const slot = (pos, card, fit) => ({ pos, card, fit: fit || { natural: true, total: 90, reason: 'posição natural' } });
+  const base = { overall_max_confirmed: 100, base_attributes: { speed: 80, stamina: 80, finishing: 82 }, factory_skills: ['One-touch Pass'] };
+  const assignment = { formation: '4-3-3', bench: [], slots: [
+    slot('CB', { ...base, card_id: 'a', player_name: 'A', position_main: 'CB', defensive_style_id: 'destroyer' }),
+    slot('CB', { ...base, card_id: 'b', player_name: 'B', position_main: 'CB', defensive_style_id: 'Destruidor' }),
+    slot('CMF', { ...base, card_id: 'c', player_name: 'C', position_main: 'DMF', defensive_style_id: 'anchor_man' }),
+    slot('CF', { ...base, card_id: 'd', player_name: 'D', position_main: 'CB' }, { natural: false, total: 40, reason: 'improvisado de ZAG' }),
+    slot('LB', { ...base, card_id: 'e', player_name: 'E', position_main: 'LB', offensive_style_id: 'attacking_fullback' }),
+    slot('RB', { ...base, card_id: 'f', player_name: 'F', position_main: 'RB', offensive_style_id: 'Lateral Ofensivo' }),
+  ]};
+  const d = squadDiagnosis(assignment, { styleId: 'overload', managerId: 'm1', proficiency: 90, thresholds: thresholds.thresholds });
+  const ids = d.alerts.map(a => a.id);
+  for (const id of ['double_destroyer','inactive_playstyle_in_slot','out_of_position_drop','overload_weak_side_exposed']) assert.ok(ids.includes(id), id);
+  assert.ok(d.build_opportunities.some(o => o.stat_id === 'finishing' && o.current_base === 82 && o.needed_for_plus3 === 83 && o.source_status === 'community_estimate'));
+  assert.ok(!JSON.stringify(d).includes('Ofensiva') && !JSON.stringify(d).includes('Defesa recuada'));
+  assert.equal(d.schema_version, '1.0.0'); assert.equal(d.active_style_id, 'overload');
+  // ganho do impeto: so com efeito confirmado; sem efeito = null (sem chute)
+  assert.deepEqual(boosterGain({ booster_effects: [{ name: 'Shooting', value: 4, attributes: ['finishing','kicking_power'] }] }),
+    { attributes: 2, value: 4, label: '+4 em 2 atributos' });
+  assert.equal(boosterGain({ booster_effects: [] }), null);
+  const css = read('css/app.css'), man = JSON.parse(read('manifest.json')), html = read('index.html');
+  assert.ok(css.includes('--sem-err:#F07E6F') && css.includes(':focus-visible'));
+  assert.ok(css.includes('input,select{font-size:16px}'));
+  assert.ok(man.icons.some(i => i.sizes === '192x192') && man.icons.some(i => i.sizes === '512x512' && i.purpose === 'maskable'));
+  assert.ok(html.includes('apple-touch-icon'));
 });
