@@ -299,7 +299,7 @@ test('Frente 4: coach explicável com atribuição ótima e alertas', async () =
 test('Correções da Frente 4: topo ao trocar aba, siglas PT e desempate', async () => {
   const app = read('js/app.js');
   assert.ok(app.includes("currentView = view;\n  window.scrollTo({ top: 0 });"));
-  assert.ok(app.includes('posição ${s.fit.position} + overall ${s.fit.quality} + estilo ${s.fit.style}'));
+  assert.ok(app.includes('posição ${s.fit.position} + função ${s.fit.quality} + estilo ${s.fit.style}'));
   const { evaluateFormations, coachAlerts } = await import('../engine/coach.js');
   const box = JSON.parse(read('data/boxes/pilot_eric_2026_12_22.json'));
   const ranked = evaluateFormations(box.cards);
