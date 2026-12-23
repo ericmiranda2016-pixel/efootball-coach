@@ -549,6 +549,12 @@ function renderSimulator(c) {
     $('#sim-reset').addEventListener('click', () => { state.alloc = {}; msg = ''; draw(); });
     const sug = $('#sim-suggest');
     if (sug) sug.addEventListener('click', () => { state.alloc = suggestBuild(c); msg = 'Sugestão por regra aplicada — não é a melhor build do jogo. Salve com nome se quiser guardar.'; draw(); });
+    storage.get('check:' + c.card_id).then(savedCheck => { if (!savedCheck) return;
+      const set=(id,v)=>{const el=$(id); if(el&&v!=null) el.value=v;};
+      set('#check-base',savedCheck.overallBase); set('#check-foot',savedCheck.strongFoot);
+      set('#check-wfa',savedCheck.weakFootAccuracy); set('#check-wfu',savedCheck.weakFootUsage);
+      set('#check-form',savedCheck.form); set('#check-injury',savedCheck.injuryResistance);
+      set('#check-weight',savedCheck.weightKg); set('#check-age',savedCheck.age); }).catch(()=>{});
     const checkBtn = $('#check-run');
     if (checkBtn) checkBtn.addEventListener('click', async () => {
       const eff2 = effectiveAttributes(c, state.alloc, { proficiency: state.proficiency, thresholds, secondBoosterAttr: state.secondBoosterAttr || null });
