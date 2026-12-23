@@ -132,7 +132,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v64"));
+  assert.ok(sw.includes("ef-coach-v65"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -563,4 +563,10 @@ test('V6: formulario conferir no jogo', () => {
 test('V5: dock icone texto', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.ok(html.includes('dock-ico'));
+});
+
+test('P1 Gemini: tokens prancheta', () => {
+  const css = readFileSync(new URL('../css/app.css', import.meta.url), 'utf8');
+  assert.ok(css.includes('--board-deep:#0E1B16'));
+  assert.ok(css.includes('tabular-nums'));
 });

@@ -531,3 +531,11 @@ header p{flex-basis:auto;order:0;margin:0;font-size:11px;white-space:nowrap;over
 .ficha-body{padding-bottom:170px}
 
 .dock-ico{margin-right:6px;font-size:15px}
+
+/* P1 Gemini prancheta */
+:root{--board-deep:#0E1B16;--board-surface:#152A21;--board-raised:#1C3529;--chalk:#F1EFE6;--chalk-muted:#B5BCAE;--chalk-line:rgba(241,239,230,.18);--brass:#C6A15B;--bg-app:#0E1B16;--bg-surface:#152A21;--bg-elevated:#1C3529;--text-primary:#F1EFE6;--text-secondary:#B5BCAE;--border-subtle:rgba(241,239,230,.18);--accent-cyan:#C6A15B}
+body{background:var(--board-deep);font-variant-numeric:tabular-nums}
+.card,.sheet,.hero,#search{border-radius:4px;box-shadow:none}
+#tabs{backdrop-filter:none;background:#0E1B16}
+.btn,.info-chip,.impeto-chip{border-radius:4px}
+h1,h2,h3,.overall{letter-spacing:.01em;text-transform:uppercase}
