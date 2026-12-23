@@ -15,3 +15,9 @@ Catálogo: 15.658 cartas.
 | Overall máximo ≤50 | 8 cartas (40) | igual | Big Time sem overall confiável no índice; a confirmar. |
 
 Regra mantida: só carta exata com fonte pública, sem login/paywall, sem chute por vizinhança.
+
+## Atualização .87 (23/12/2026)
+- Ímpeto fixo: **2.752/2.752 (100%)**; 2º ímpeto fixo: **98/98 (100%)** — 52 códigos ancorados em carta exata LABO/toolkit.
+- Skills vazias 242: rótulo “sem habilidades de fábrica (fonte LABO)”.
+- Standard 1.209: “sem box — carta base”; slug LABO exibido como Versão, não Box; 8 `[[NOT USE]]` rotulados registro sem uso.
+- Clube/nação/lançamento: seguem a confirmar — eFootBase/PesMaster só conferência pontual, sem extração em massa sem permissão; clube é temporal.

@@ -132,7 +132,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v86"));
+  assert.ok(sw.includes("ef-coach-v87"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -707,12 +707,12 @@ test('ímpeto fixo: rodada 7 âncoras ID exato 23/12', () => {
   assert.equal(decodeBooster(1152), "Regista +3");
   assert.equal(decodeBooster(1158), "Counter +3");
   assert.equal(decodeBooster(1165), "Total Package +3");
-  assert.equal(decodeBooster(1127), null);
+  assert.equal(decodeBooster(1127), 'BLUE LOCK Agility +3');
   assert.equal(decodeBooster(1225), 'Physicality +3');
-  assert.equal(decodeBooster(1251), null);
-  assert.equal(decodeBooster(1274), null);
-  assert.equal(decodeBooster(1288), null);
-  assert.equal(decodeBooster(1124), null);
+  assert.equal(decodeBooster(1251), 'BLUE LOCK Hard Worker +3');
+  assert.equal(decodeBooster(1274), 'Crossing +3');
+  assert.equal(decodeBooster(1288), 'BLUE LOCK Hard Worker +3');
+  assert.equal(decodeBooster(1124), 'BLUE LOCK Passing +3');
 });
 
 import managersData from '../data/meta/managers.json' with { type: 'json' };
@@ -737,4 +737,20 @@ test('ficha completa sem ímpeto e 2º fixo da LABO', () => {
   assert.ok(app.includes("'sem ímpeto fixo'"));
   assert.ok(app.includes('second_fixed_booster'));
   assert.ok(app.includes("'sem 2º fixo'"));
+});
+
+test('ímpetos 100%: slot1 e slot2 âncoras carta exata 23/12', () => {
+  const expected = {1124:'BLUE LOCK Passing +3',1127:'BLUE LOCK Agility +3',1251:'BLUE LOCK Hard Worker +3',1274:'Crossing +3',1288:'BLUE LOCK Hard Worker +3',
+  1204:'Offensive Awareness +6',1205:'Ball Control +6',1206:'Tight Possession +6',1207:'Low Pass +6',1208:'Lofted Pass +6',1211:'Heading +6',1212:'Tackling +6',1213:'Aggression +6',1214:'Kicking Power +6',1215:'Speed +6',1216:'Physical Contact +6',1217:'Balance +6',1218:'Jump +6',1220:'GK Catching +6',1221:'Defensive Engagement +6',1223:'Curl +8',
+  1315:'Ball-carrying +3',1316:'Strength +3',1317:'Physicality +3',1319:'Accuracy +3',1362:'Aerial Block +3',1363:'Passing +3',1365:'Offence Creator +3',
+  1404:'Stealing +3',1406:'Passing +3',1407:'Off the Ball +3',1408:'Breakthrough +3',1409:'Strength +3',1410:'Ball-carrying +3',1411:'Hard Worker +3',1413:'Passing +3',1415:'Shooting +3',1416:'Offence Creator +3',1417:'Agility +3',1418:'Ball Protection +3',1419:'Ball Protection +3',1420:'Defending +3',1424:'Physicality +3',1425:"Striker's Instinct +3",
+  990001:'Offensive Awareness +6',990002:'Curl +6',990003:'Finishing +6',990005:'Tight Possession +6',990007:'Tackling +6',990010:'Finishing +8',990011:'Ball Control +6',990012:'Physical Contact +6',990014:'Kicking Power +6',990015:'Stamina +6',990016:'Balance +6',990017:'Defensive Engagement +6',990018:'Aggression +6'};
+  for (const [code,name] of Object.entries(expected)) assert.equal(decodeBooster(Number(code)), name, code);
+});
+test('a confirmar honesto: skills vazias, standard sem box, slug versão', () => {
+  const app = read('js/app.js'), cat = read('engine/catalog.js');
+  assert.ok(app.includes('sem habilidades de fábrica'));
+  assert.ok(app.includes('sem box — carta base'));
+  assert.ok(cat.includes('version_label'));
+  assert.ok(app.includes('[[NOT USE]]'));
 });

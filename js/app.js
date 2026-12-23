@@ -78,14 +78,14 @@ function cardHTML(c, i) {
     <div class="card-info">
       <h3 class="${c.player_name.length > 18 ? 'long-name' : ''}" title="${esc(c.player_name)}">${esc(c.player_name)}</h3>
       <p class="card-max">Máx <b>${c.overall_max_confirmed ?? '—'}</b> · ${pos}${hasArt ? '' : ' · versão a confirmar'}</p>
-      ${c.box_origin && c.catalog_id ? `<p class="card-version${prettyVersion(c).length > 26 ? ' long-version' : ''}" title="${esc(prettyVersion(c))}">${esc(prettyVersion(c))}</p>` : ''}
+      ${(c.version_label || c.box_origin) && c.catalog_id ? `<p class="card-version${prettyVersion(c).length > 26 ? ' long-version' : ''}" title="${esc(prettyVersion(c))}">${esc(prettyVersion(c))}</p>` : ''}
       ${miniHTML(c)}
       ${un && !c.catalog_id ? `<p class="unverified"><span class="dot"></span>${un} a confirmar</p>` : ''}
     </div>
   </button>`;
 }
 function prettyVersion(c) {
-  let v = ' ' + (c.box_origin || '') + ' ';
+  let v = ' ' + (c.version_label || c.box_origin || '') + ' ';
   for (const w of norm(c.player_name).split(/\s+/)) v = v.replace(new RegExp('\\b' + w + '\\b', 'g'), ' ');
   v = v.replace(/\b\d{1,2} (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec) \d{2}\b/g, ' ')
        .replace(/\s+/g, ' ').trim();
@@ -251,7 +251,7 @@ function detailHTML(c) {
 function habilidadesHTML(c) {
   const factory = c.factory_skills?.length
     ? `<div class="skill-list">${c.factory_skills.map(s => `<span>${esc(s)}</span>`).join('')}</div>`
-    : '<p class="hint">Habilidades de fábrica a confirmar.</p>';
+    : Array.isArray(c.factory_skills) ? '<p class="hint">sem habilidades de fábrica (fonte LABO)</p>' : '<p class="hint">Habilidades de fábrica a confirmar.</p>';
   const special = c.special_skills?.length
     ? `<div class="skill-list">${c.special_skills.map(s => `<span class="special">★ ${esc(s)}</span>`).join('')}</div>` : '';
   const SRC_PT = { print_usuario:'Print do Eric', pesquisa_comunitaria:'Pesquisa comunitária', fonte_comunitaria:'Fonte comunitária', fonte_publica:'Fonte pública', fonte_anterior_registrada:'Fonte registrada anteriormente', 'ID da carta e arte automática conferidos':'Arte da carta conferida' };
@@ -261,7 +261,8 @@ function habilidadesHTML(c) {
     ['Ímpeto fixo', c.fixed_booster || (c.booster_code ? 'a confirmar' : c.booster_code === 0 ? 'sem ímpeto fixo' : 'a confirmar')],
     ['2º ímpeto fixo', c.second_fixed_booster || (c.booster2_code ? 'a confirmar' : c.booster2_code === 0 ? 'sem 2º fixo' : c.second_booster_slot == null ? 'a confirmar' : c.second_booster_slot ? 'tem slot' : 'sem slot')],
     ['Orçamento', c.progression_points_total != null ? c.progression_points_total + ' pontos' : 'a confirmar'],
-    ['Box', c.box_origin || 'a confirmar'],
+    ['Box', c.box_origin || (c.card_type === 'standard' ? 'sem box — carta base' : 'a confirmar')],
+    ...(c.version_label ? [['Versão', c.version_label]] : []),
     ['Lançamento', c.release_date || 'a confirmar']
   ];
   return `
@@ -305,7 +306,8 @@ function applyDetail(c, d) {
   c.height_cm = height;
   c.offensive_style_id = styleOff; c.defensive_style_id = styleDef;
   c.factory_skills = skills;
-  if (pack) c.box_origin = pack;
+  if (pack && pack !== '[[NOT USE]]') c.box_origin = pack;
+  if (pack === '[[NOT USE]]') c.box_origin = 'registro sem uso na base — não é carta lançada';
   c.second_booster_slot = slot2 ? true : c.second_booster_slot;
   c.booster2_code = slot2 || 0;
   c.second_fixed_booster = slot2 ? decodeBooster(slot2) : null;

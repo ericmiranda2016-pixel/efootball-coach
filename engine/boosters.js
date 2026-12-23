@@ -281,6 +281,26 @@ const CONFIRMED = {
   1423: "Stealing +3",
   990009: "Ball Protection +6",
   990013: "Breakthrough +4",
+  // Rodada 8 (23/12/2026): slot1 restantes + slot2, carta exata LABO/toolkit.
+  1124: 'BLUE LOCK Passing +3', 1127: 'BLUE LOCK Agility +3',
+  1251: 'BLUE LOCK Hard Worker +3', 1274: 'Crossing +3', 1288: 'BLUE LOCK Hard Worker +3',
+  1204: 'Offensive Awareness +6', 1205: 'Ball Control +6', 1206: 'Tight Possession +6',
+  1207: 'Low Pass +6', 1208: 'Lofted Pass +6', 1211: 'Heading +6', 1212: 'Tackling +6',
+  1213: 'Aggression +6', 1214: 'Kicking Power +6', 1215: 'Speed +6',
+  1216: 'Physical Contact +6', 1217: 'Balance +6', 1218: 'Jump +6', 1220: 'GK Catching +6',
+  1221: 'Defensive Engagement +6', 1223: 'Curl +8',
+  1315: 'Ball-carrying +3', 1316: 'Strength +3', 1317: 'Physicality +3', 1319: 'Accuracy +3',
+  1362: 'Aerial Block +3', 1363: 'Passing +3', 1365: 'Offence Creator +3',
+  1404: 'Stealing +3', 1406: 'Passing +3', 1407: 'Off the Ball +3', 1408: 'Breakthrough +3',
+  1409: 'Strength +3', 1410: 'Ball-carrying +3', 1411: 'Hard Worker +3', 1413: 'Passing +3',
+  1415: 'Shooting +3', 1416: 'Offence Creator +3', 1417: 'Agility +3',
+  1418: 'Ball Protection +3', 1419: 'Ball Protection +3', 1420: 'Defending +3',
+  1424: 'Physicality +3', 1425: "Striker's Instinct +3",
+  990001: 'Offensive Awareness +6', 990002: 'Curl +6', 990003: 'Finishing +6',
+  990005: 'Tight Possession +6', 990007: 'Tackling +6', 990010: 'Finishing +8',
+  990011: 'Ball Control +6', 990012: 'Physical Contact +6', 990014: 'Kicking Power +6',
+  990015: 'Stamina +6', 990016: 'Balance +6', 990017: 'Defensive Engagement +6',
+  990018: 'Aggression +6',
 };
 
 export function decodeBooster(code) {

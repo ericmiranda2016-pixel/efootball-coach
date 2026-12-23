@@ -108,3 +108,6 @@ Rotina mínima de 15 min após a atualização do jogo:
 - .83 impetos rodada 7 (meta 100%): 181 codigos ancorados por ID exato (PesLig BOOSTER2/eFHUB +N/toolkit Slot1/LABO carta), +237 cartas. Cobertura medida local 2508->2745/2752 (99.75%). Restam 7 cartas/6 codigos sem ancora: 1127, 1225, 1251, 1274, 1288, 1124 - sem chute; comparador LABO sozinho nao confirma (errou em casos conferidos). Contagem .82 relatada 2510 divergia 2 da medida local 2508.
 
 - .84 tecnicos: catalogo 28 tecnicos recentes (fonte publica efootball.cz conferida 23/12) foto automatica por URL da fonte sem imagem no repo, proficiencia por 6 estilos (null=a confirmar), seletor na ficha e Time, estilo/proficiencia preenchem sozinhos, settings.managerId persiste. Familiar tipo padrao conhecido, identidade prancheta propria.
+- .85 Coufal Physicality+3 (toolkit+eFootBase ID exato) 2746/2752.
+- .86 auditoria a confirmar: slot1=0 sem impeto (12906), slot2=0 sem 2o fixo (15560), 98 com codigo 26 nomeados.
+- .87 impetos 100%: slot1 2752/2752 e slot2 98/98 (52 codigos carta exata LABO/toolkit 23/12, incl BLUE LOCK condicional +3 rotulo). Rotulos honestos: skills=[] sem habilidades de fabrica (242), Standard sem box carta base (1209), slug LABO vira Versao nao Box, [[NOT USE]] registro sem uso. Clube/nacao/lancamento seguem a confirmar (sem fonte em massa legitima; time temporal). 75/75 testes.
