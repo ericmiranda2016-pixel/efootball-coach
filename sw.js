@@ -5,7 +5,7 @@ const CACHE = 'ef-coach-v38';
 const ART_CACHE = 'ef-coach-art-v1';
 const SHELL = ['./', 'index.html', 'css/app.css', 'js/app.js', 'manifest.json',
   'engine/media.js', 'engine/storage.js', 'engine/budget.js', 'engine/progression.js', 'engine/migrations.js', 'engine/catalog.js',
-  'engine/coach.js', 'engine/lineup.js', 'engine/discovery.js', 'engine/boosters.js', 'icons/icon-192.png', 'icons/icon-512.png'];
+  'engine/coach.js', 'engine/lineup.js', 'engine/discovery.js', 'engine/boosters.js', 'icons/icon.svg'];
 self.addEventListener('install', e => e.waitUntil(
   caches.open(CACHE).then(c => c.addAll(SHELL))
   // Sem skipWaiting aqui: o SW novo espera e a página mostra
