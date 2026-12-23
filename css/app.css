@@ -834,3 +834,10 @@ html{scroll-padding-bottom:124px}
 .slot-name{max-width:60px;font-size:11px;background:rgba(0,0,0,.38);border-radius:999px!important;padding:1px 7px}
 .pitch-slot{min-width:60px}
 @media(max-width:380px){.team-bar-ovr b{font-size:25px}.phase-toggle button{padding:0 9px;font-size:13px}.team-bar-mgr{width:44px;height:44px}}
+
+/* .105 Coach linguagem clara: alertas agrupados + oportunidades por jogador */
+.diag-triggers{margin:4px 0;padding-left:18px;display:grid;gap:2px;font-size:14px}
+.diag-card .diag-why span,.diag-card .diag-adj span{font-weight:800;text-transform:uppercase;font-size:11px;letter-spacing:.04em;opacity:.85}
+.diag-opp{border:1px solid var(--chalk-line);border-left:3px solid var(--sem-ok);padding:10px 12px;margin:8px 0}
+.diag-opp h5{margin:0 0 4px;font-size:15px}
+.diag-opp-row{margin:6px 0;font-size:14px}

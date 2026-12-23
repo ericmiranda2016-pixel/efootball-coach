@@ -800,6 +800,28 @@ function bindPitchDrag(pitchEl) {
 }
 function applyTheme(theme) { document.body.dataset.theme = ({gramado:'prancheta',giz:'ardosia'})[theme] || theme || 'prancheta'; document.body.dataset.density = settings.density || 'confortavel'; document.body.dataset.text = settings.textSize || 'normal'; document.body.dataset.motion = settings.motion || 'normal'; document.body.dataset.logo = settings.logo || 'completa'; document.body.dataset.pitch = settings.pitchPattern || 'vertical'; document.body.dataset.pin = settings.pinStyle || 'overall'; }
 let squadDetailsLoaded = false;
+
+// .105 Coach em linguagem clara: agrupa alertas iguais (ex.: 2 jogadores
+// cansando na pressao) num card so e oportunidades por jogador, pelo nome.
+// ID tecnico nunca vai pra tela.
+function groupDiagAlerts(alerts) {
+  const groups = new Map();
+  for (const a of alerts) {
+    const key = a.id + '|' + a.severity;
+    if (!groups.has(key)) groups.set(key, { ...a, triggers: [] });
+    groups.get(key).triggers.push(a.trigger);
+  }
+  return [...groups.values()];
+}
+function groupOpportunities(opps) {
+  const groups = new Map();
+  for (const o of opps) {
+    const name = o.player_name || 'Jogador';
+    if (!groups.has(name)) groups.set(name, []);
+    groups.get(name).push(o);
+  }
+  return [...groups.entries()].map(([name, items]) => ({ name, items }));
+}
 function renderLineup() {
   if (!squadDetailsLoaded && squadRows.length) {
     squadDetailsLoaded = true;
@@ -906,10 +928,22 @@ function renderLineup() {
         ${lineup.formation === 'custom' ? '<button class="btn" id="lineup-reopt">Reotimizar encaixe</button>' : ''}
       </div>
       ${(() => {
-        const cards = diag.alerts.map(a => `<article class="diag-card ${a.severity}"><p><b>${a.severity === 'red' ? '⛔ ERRO' : '⚠ ATENÇÃO'}</b> ${esc(a.trigger)}</p><p>${esc(a.consequence)}</p><p class="diag-adj">Ajuste: ${esc(a.adjustment)}${a.source_status === 'app_criterion' ? ' <small>(critério do app)</small>' : ''}</p></article>`).join('');
-        const opp = diag.build_opportunities.slice(0, 4).map(o => `<p class="hint">○ ${esc(o.player_id)}: ${esc(ATTR_PT[o.stat_id] || o.stat_id)} ${o.current_base} → ${o.needed_for_plus3} destrava bônus +3 do técnico (estimativa comunitária).</p>`).join('');
-        const tok = diag.token_recommendations.slice(0, 2).map(t => `<p class="hint">Token de Habilidade Selecionado (100): ${esc(t.reason)}</p>`).join('');
-        return (cards || opp || tok) ? `<h4>Diagnóstico do time</h4>${cards}${opp}${tok}` : ''; })()}
+        const cards = groupDiagAlerts(diag.alerts).map(a => `<article class="diag-card ${a.severity}">
+          <p><b>${a.severity === 'red' ? '⛔ ERRO' : a.severity === 'info' ? 'ℹ DICA' : '⚠ ATENÇÃO'}</b></p>
+          ${a.triggers.length > 1
+            ? `<ul class="diag-triggers">${a.triggers.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`
+            : `<p>${esc(a.triggers[0])}</p>`}
+          <p class="diag-why"><span>Por quê:</span> ${esc(a.consequence)}</p>
+          <p class="diag-adj"><span>O que fazer:</span> ${esc(a.adjustment)}${a.source_status === 'app_criterion' ? ' <small>(critério do app, não é regra oficial)</small>' : ''}</p></article>`).join('');
+        const oppGroups = groupOpportunities(diag.build_opportunities).slice(0, 6);
+        const first = diag.build_opportunities[0];
+        const opp = oppGroups.length ? `<div class="diag-opp">
+          <h5>💡 A 1 ponto do bônus máximo do técnico</h5>
+          <p class="hint">Com o técnico em proficiência ${first.manager_proficiency}, atributo em ${first.needed_for_plus3} ou mais recebe <b>+3</b> do técnico (estimativa da comunidade, não é número oficial). Estes estão a 1 ponto: subir 1 na ficha do jogador pode destravar o bônus.</p>
+          ${oppGroups.map(g => `<p class="diag-opp-row"><b>${esc(g.name)}</b> — ${g.items.map(o => `${esc(ATTR_PT[o.stat_id] || o.stat_id)} <b>${o.current_base} → ${o.needed_for_plus3}</b>`).join(' · ')}</p>`).join('')}
+        </div>` : '';
+        const tok = diag.token_recommendations.slice(0, 2).map(t => `<p class="hint">🎓 <b>Habilidade para ensinar:</b> ${esc(t.reason)} Custa 100 Tokens de Habilidade Selecionado.</p>`).join('');
+        return (cards || opp || tok) ? `<h4>Diagnóstico do time</h4><p class="hint">O que o Coach viu no seu time — e o que fazer em cada caso.</p>${cards}${opp}${tok}` : ''; })()}
       ${extraAlerts.length ? `<ul class="coach-alerts">${extraAlerts.map(a => `<li class="alert-${a.level}">${a.level === 'alerta' ? '⛔ ERRO' : a.level === 'dica' ? '⚠ ATENÇÃO' : 'ℹ INCOMPLETO'} ${esc(a.text)}</li>`).join('')}</ul>`
         : (diag.alerts.length ? '' : '<p class="hint">Nenhum alerta: todos na posição natural com estilo confirmado.</p>')}
       <details class="formation-ranking"><summary>Ranking das formações para seu elenco</summary>

@@ -135,6 +135,6 @@ export function coachAlerts(assignment, cards) {
   }
   const unknownStyle = assignment.slots.filter(s => s.card && !s.fit.styleKnown).length;
   if (unknownStyle) alerts.push({ kind:'unknown_style', level:'aviso',
-    text:`${unknownStyle} titular(es) sem estilo confirmado — recomendação de estilo/técnico fica limitada até confirmar as versões.` });
+    text:`${unknownStyle} titular(es) com estilo individual ainda não confirmado na nossa base — o Coach não conta esse estilo no encaixe deles. Ao confirmar a versão da carta, a leitura fica completa.` });
   return alerts;
 }

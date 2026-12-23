@@ -84,7 +84,7 @@ export function squadDiagnosis(assignment, opts = {}) {
         .filter(([a, v]) => v + (booster[a] || 0) === floor - 1)
         .slice(0, 2)
         .forEach(([a, v]) => buildOpportunities.push({
-          player_id: c.card_id, stat_id: a, current_base: v + (booster[a] || 0),
+          player_id: c.card_id, player_name: c.player_name, stat_id: a, current_base: v + (booster[a] || 0),
           needed_for_plus3: floor, manager_proficiency: opts.proficiency,
           source_status: 'community_estimate' }));
     }
@@ -92,7 +92,7 @@ export function squadDiagnosis(assignment, opts = {}) {
         && Array.isArray(c.factory_skills) && c.factory_skills.length
         && !c.factory_skills.some(k => /one-touch|passe de primeira/i.test(k)))
       tokenRecommendations.push({ token_type: 'select_skill_token', tokens_needed: 100,
-        player_id: c.card_id, skill_id: 'first_time_pass',
+        player_id: c.card_id, player_name: c.player_name, skill_id: 'first_time_pass',
         reason: `${c.player_name} titular no meio sem Passe de Primeira no estilo atual.` });
   }
 

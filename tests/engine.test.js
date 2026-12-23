@@ -132,7 +132,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v104"));
+  assert.ok(sw.includes("ef-coach-v105"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -969,4 +969,25 @@ test('.104 nomes do jogo (prints Eric) + barra/dock/nomes sem salto', () => {
   assert.ok(css.includes('body{padding-bottom:calc(124px'));
   assert.ok(css.includes('#tabs{background:#1C1C1E'));
   assert.ok(css.includes('.slot-name{max-width:60px'));
+});
+
+test('.105 coach linguagem clara: nome do jogador, agrupado, sem ID tecnico na tela', () => {
+  const slot = (pos, card) => ({ pos, card, fit: { natural: true, total: 90, reason: 'posição natural' } });
+  const assignment = { formation: '4-2-2-2', bench: [], slots: [
+    slot('CF', { card_id: 'tevez_epic_manutd_2026_01', player_name: 'Tevez', position_main: 'CF',
+      defensive_style_id: 'front_line_pressure', base_attributes: { stamina: 76, ball_control: 82, dribbling: 82 } }),
+    slot('SS', { card_id: 'rooney_epic_manutd_2026_01', player_name: 'Rooney', position_main: 'SS',
+      defensive_style_id: 'front_line_pressure', base_attributes: { stamina: 75, attacking_awareness: 82 } }),
+  ]};
+  const d = squadDiagnosis(assignment, { proficiency: 90, thresholds: thresholds.thresholds });
+  // oportunidade carrega nome legivel (ID fica so interno)
+  assert.ok(d.build_opportunities.length >= 3);
+  assert.ok(d.build_opportunities.every(o => o.player_name && !o.player_name.includes('_epic_')));
+  assert.ok(d.build_opportunities.some(o => o.player_name === 'Tevez'));
+  const app = read('js/app.js');
+  assert.ok(!app.includes('esc(o.player_id)'), 'ID tecnico nao aparece na tela');
+  assert.ok(app.includes('A 1 ponto do bônus máximo do técnico'));
+  assert.ok(app.includes('groupDiagAlerts') && app.includes('groupOpportunities'));
+  const coach = read('engine/coach.js');
+  assert.ok(coach.includes('estilo individual ainda não confirmado'));
 });
