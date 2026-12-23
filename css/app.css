@@ -568,3 +568,7 @@ header{padding:10px 16px 6px;border-bottom:1px solid var(--chalk-line)}
 /* P4 treino */
 .prog-capsules button{min-height:44px;border:1px solid var(--chalk-line)}
 .skill-chip,.skill-row{border-bottom:1px solid var(--chalk-line);min-height:36px}
+
+/* P5 campinho */
+.pitch{background:repeating-linear-gradient(180deg,#152A21 0 44px,#183025 44px 88px);border:1px solid rgba(241,239,230,.34)}
+.pitch-pin{border:2px solid var(--chalk)}
