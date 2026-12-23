@@ -285,6 +285,7 @@ function applyDetail(c, d) {
   c.factory_skills = skills;
   if (pack) c.box_origin = pack;
   c.second_booster_slot = slot2 ? true : c.second_booster_slot;
+  c.booster_code = slot1 || 0;
   if (!c.fixed_booster) c.fixed_booster = decodeBooster(slot1);
   c.unverified_fields = (c.unverified_fields || []).filter(f =>
     !['base_attributes','progression_points_total','max_level'].includes(f) && !(f === 'fixed_booster' && c.fixed_booster));
@@ -405,13 +406,13 @@ function renderSimulator(c) {
     const ovr = estimateOverall(c, spent), lvl = estimateLevel(c, spent);
     host.innerHTML = `
       <div class="impeto-row">
-        <span class="impeto-chip">⬡ Ímpeto fixo: <b>${esc(c.fixed_booster || 'a confirmar')}</b></span>
+        <span class="impeto-chip">⬡ Ímpeto fixo: <b>${esc(c.fixed_booster || (c.booster_code ? 'a confirmar — efeito não somado' : 'sem ímpeto fixo'))}</b></span>
         ${c.second_booster_slot && !fixedSecond ? `<label class="impeto-chip">⬡ 2º ímpeto +1
           <select id="sim-booster2"><option value="">nenhum</option>${Object.keys(c.base_attributes).map(a => `<option value="${a}" ${state.secondBoosterAttr === a ? 'selected' : ''}>${ATTR_PT[a] || a}</option>`).join('')}</select></label>` : ''}
         <label class="impeto-chip">Técnico
           <select id="sim-prof">${[0,85,88,89,90].map(p => `<option value="${p}" ${state.proficiency === p ? 'selected' : ''}>${p === 0 ? 'sem técnico' : 'prof. ' + p}</option>`).join('')}</select></label>
       </div>
-      ${c.unverified_fields?.includes('booster_effects') ? '<p class="unverified"><span class="dot"></span>efeito do ímpeto fixo a confirmar — não somado</p>' : ''}
+      ${c.booster_code && !c.fixed_booster ? '<p class="unverified"><span class="dot"></span>Esta carta tem ímpeto fixo, mas o efeito ainda está em decodificação — não somado aos atributos. Sem número inventado.</p>' : ''}
       <p class="hint" style="font-size:12px">Toque num atributo ou numa cápsula para ajustar a categoria. Overall estimado* ${ovr ?? '—'} · Lv ${lvl ?? '—'}${c.max_level ? '/' + c.max_level : ''} — *proporcional aos pontos, não oficial.</p>
       <div class="attr-grid">
       ${GROUPS.filter(([g]) => g !== 'Goleiro' || c.position_main === 'GK').map(([g, keys]) => `<div class="attr-group"><h4>${g}</h4>${keys.filter(k => eff[k]).map(k => {

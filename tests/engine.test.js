@@ -132,7 +132,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v32"));
+  assert.ok(sw.includes("ef-coach-v33"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -210,7 +210,7 @@ test('Frente 3: dock Liquid Glass contido e deslize lateral protegido', () => {
   const css = read('css/app.css'), app = read('js/app.js'), html = read('index.html');
   const frente3 = css.slice(css.indexOf('Frente 3 (22/12)'));
   // Vidro só na barra fixa: blur leve, cápsula flutuante, indicador que desliza.
-  assert.ok(frente3.includes('backdrop-filter:blur(14px) saturate(1.4)'));
+  assert.ok(frente3.includes('backdrop-filter:blur(10px) saturate(1.15)'));
   assert.ok(frente3.includes('border-radius:999px') && frente3.includes('#tab-indicator'));
   assert.ok(frente3.includes('transform:translateX(calc(var(--tab-i,0)*100%))'));
   assert.ok(html.includes('id="tab-indicator"'));
@@ -395,4 +395,11 @@ test('ímpeto fixo: blocos regulares decodificados pelas âncoras conferidas', (
   assert.equal(decodeBooster(1084), 'Hard Worker +4'); // Vieira
   assert.equal(decodeBooster(1151), null); // fora dos blocos: a confirmar, sem chute
   assert.equal(decodeBooster(0), null);
+});
+
+test('P1 integridade: ímpeto parcial avisado, sem número inventado', () => {
+  const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
+  assert.ok(app.includes('efeito não somado'));
+  assert.ok(app.includes('sem ímpeto fixo'));
+  assert.ok(app.includes('c.booster_code = slot1'));
 });
