@@ -266,7 +266,7 @@ function findCard(cardId) {
     const id = cardId.slice(4);
     const full = pilotByArtId().get(id); if (full) return full;
     const row = (catalogRows || []).find(r => r[0] === id) || squadRows.find(r => r[0] === id);
-    if (row) return rowToCard(row);
+    if (row) { const c = rowToCard(row); if (detailCache[id]) applyDetail(c, detailCache[id]); return c; }
   }
   return null;
 }
@@ -406,7 +406,7 @@ function renderSimulator(c) {
     const ovr = estimateOverall(c, spent), lvl = estimateLevel(c, spent);
     host.innerHTML = `
       <div class="impeto-row">
-        <span class="impeto-chip">⬡ Ímpeto fixo: <b>${esc(c.fixed_booster || (c.booster_code ? 'a confirmar — efeito não somado' : 'sem ímpeto fixo'))}</b></span>
+        <span class="impeto-chip">⬡ Ímpeto fixo: <b>${esc(c.fixed_booster ? c.fixed_booster + ((c.booster_effects||[]).length ? '' : ' · efeito não somado') : (c.booster_code ? 'a confirmar — efeito não somado' : 'sem ímpeto fixo'))}</b></span>
         ${c.second_booster_slot && !fixedSecond ? `<label class="impeto-chip">⬡ 2º ímpeto +1
           <select id="sim-booster2"><option value="">nenhum</option>${Object.keys(c.base_attributes).map(a => `<option value="${a}" ${state.secondBoosterAttr === a ? 'selected' : ''}>${ATTR_PT[a] || a}</option>`).join('')}</select></label>` : ''}
         <label class="impeto-chip">Técnico
@@ -565,8 +565,9 @@ function renderCompareTray() {
   if (open) open.addEventListener('click', openCompare);
 }
 let compareDiff = true;
-function openCompare() {
+async function openCompare() {
   const list = compareIds.map(findCard).filter(Boolean);
+  await Promise.all(list.map(c => loadCardDetail(c)));
   if (list.length < 2) return;
   const host = $('#compare-host');
   const allKeys = [...new Set(list.flatMap(c => Object.keys(c.base_attributes || {})))];
@@ -603,7 +604,7 @@ function openCompare() {
 }
 
 // ---- Frente 4: escalação + coach explicável ----
-const squadCards = () => [...cards, ...squadRows.map(row => catalogCard(row))];
+const squadCards = () => [...cards, ...squadRows.map(row => { const c = catalogCard(row); const id = c.catalog_id; if (id && detailCache[id] && !c.base_attributes) applyDetail(c, detailCache[id]); return c; })];
 function lineupFromAssignment(a) {
   return { formation: a.formation,
     slots: a.slots.map(s => ({ pos: s.pos, x: s.x, y: s.y, cardId: s.card?.card_id || null })),
@@ -915,7 +916,7 @@ const mainEl = document.querySelector('main');
 mainEl.addEventListener('touchstart', e => {
   const t = e.touches[0];
   if (e.touches.length !== 1 || t.clientX < 24 || t.clientX > innerWidth - 24 ||
-      e.target.closest('input,select,textarea,.rail')) { swipe = null; return; }
+      e.target.closest('input,select,textarea,.rail,#chips,.formation-chips,.prog-capsules,.pitch,.compare-scroll')) { swipe = null; return; }
   swipe = { x: t.clientX, y: t.clientY, horizontal: false };
 }, { passive: true });
 mainEl.addEventListener('touchmove', e => {

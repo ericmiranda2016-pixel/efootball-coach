@@ -132,7 +132,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v37"));
+  assert.ok(sw.includes("ef-coach-v38"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -218,7 +218,7 @@ test('Frente 3: dock Liquid Glass contido e deslize lateral protegido', () => {
   assert.ok(frente3.includes('@supports not') && frente3.includes('prefers-reduced-transparency'));
   // Deslize: só em main, fora de campos, longe das bordas, intenção clara.
   assert.ok(app.includes("mainEl.addEventListener('touchstart'"));
-  assert.ok(app.includes("e.target.closest('input,select,textarea,.rail')"));
+  assert.ok(app.includes("e.target.closest('input,select,textarea,.rail,#chips"));
   assert.ok(app.includes('t.clientX < 24') && app.includes('Math.abs(dx) < 64'));
   assert.ok(app.includes('Math.abs(dx) > Math.abs(dy) * 1.6'));
   assert.ok(app.includes('suppressClickUntil')); // deslize não abre carta sem querer
@@ -248,7 +248,7 @@ test('Home por descoberta: Em alta, Pacotes recentes e Meu elenco honestos', asy
   assert.ok(html.includes('id="discovery"') && html.includes('>Início</button>'));
   assert.ok(css.includes('.rail{display:flex') && css.includes('scroll-snap-type:x proximity'));
   // Deslize de página não briga com a rolagem horizontal das fileiras.
-  assert.ok(app.includes("closest('input,select,textarea,.rail')"));
+  assert.ok(app.includes("closest('input,select,textarea,.rail,#chips"));
 });
 
 test('Correções da home: ordem, lote completo e versão legível', async () => {
@@ -409,4 +409,12 @@ test('P2 comparador diff: modo só diferenças com delta vs 1ª carta', () => {
   assert.ok(app.includes('Só diferenças'));
   assert.ok(app.includes('cmp-delta'));
   assert.ok(app.includes("compareIds = []; renderCompareTray();"));
+});
+
+test('Claude A/B/C: comparar catalogo, impeto honesto, offline completo', () => {
+  const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
+  const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
+  assert.ok(app.includes('await Promise.all(list.map(c => loadCardDetail(c)))'));
+  assert.ok(app.includes('efeito não somado'));
+  for (const m of ['coach','lineup','discovery','boosters']) assert.ok(sw.includes(`engine/${m}.js`));
 });
