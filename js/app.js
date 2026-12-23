@@ -425,7 +425,15 @@ function renderSimulator(c) {
           <span class="attr-name t${t}">${ATTR_PT[k] || k}${e.sweetSpot ? ' <span class="sweet" title="Bônus +3 do técnico ativo">●</span>' : ''}${e.oneAway ? ' <span class="oneaway" title="A 1 ponto do bônus +3">○</span>' : ''}</span>
           <b class="attr-val bg${t}">${e.effective}</b></button>`;
       }).join('')}</div>`).join('')}
-      </div>`;
+      </div>
+      <section class="check-panel"><h4>Bateu com o jogo?</h4>
+        <p class="hint">Digite 3 valores que aparecem no seu eFootball com esta build e confira.</p>
+        <div class="check-row">
+          <label>Overall<input id="check-ovr" type="number" inputmode="numeric" min="40" max="120"></label>
+          <label>Finalização<input id="check-fin" type="number" inputmode="numeric" min="40" max="110"></label>
+          <label>Velocidade<input id="check-spd" type="number" inputmode="numeric" min="40" max="110"></label>
+          <button class="btn primary" id="check-run" type="button">Conferir</button>
+        </div><p class="check-result" id="check-result" role="status"></p></section>`;
     const cat = CATEGORIES.find(x => x.id === openCat);
     const fb = $('#ficha-body'); if (fb) fb.style.paddingBottom = cat ? '330px' : '220px';
     fixed.innerHTML = `
@@ -515,6 +523,20 @@ function renderSimulator(c) {
       await persistBuilds(); draw();
     }));
     $('#sim-reset').addEventListener('click', () => { state.alloc = {}; msg = ''; draw(); });
+    const checkBtn = $('#check-run');
+    if (checkBtn) checkBtn.addEventListener('click', async () => {
+      const eff2 = effectiveAttributes(c, state.alloc, { proficiency: state.proficiency, thresholds, secondBoosterAttr: state.secondBoosterAttr || null });
+      const pairs = [['Overall', Number($('#check-ovr').value), estimateOverall(c, allocationCost(state.alloc))],
+        ['Finalização', Number($('#check-fin').value), eff2.finishing?.effective],
+        ['Velocidade', Number($('#check-spd').value), eff2.speed?.effective]].filter(([, v]) => v > 0);
+      const out = $('#check-result');
+      if (!pairs.length) { out.textContent = 'Digite pelo menos um valor do jogo.'; return; }
+      const diffs = pairs.filter(([, v, mine]) => mine == null || v !== mine);
+      out.textContent = diffs.length
+        ? 'Divergência: ' + diffs.map(([n, v, mine]) => `${n} jogo ${v} × app ${mine ?? '—'}`).join(' · ') + '. Ímpeto/técnico podem explicar — sem número inventado.'
+        : 'Bateu ✓ Carta conferida neste aparelho.';
+      try { await storage.put('check:' + c.card_id, { at: new Date().toISOString(), pairs, ok: !diffs.length }); } catch {}
+    });
     $('#build-share').addEventListener('click', async () => {
       const params = new URLSearchParams({ card: c.card_id });
       for (const x of CATEGORIES) if (state.alloc[x.id]) params.set(CAT_SHORT[x.id], state.alloc[x.id]);
