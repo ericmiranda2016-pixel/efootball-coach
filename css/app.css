@@ -625,3 +625,16 @@ body[data-logo=nome] .brand-crest{display:none}body[data-logo=compacta] header h
 body[data-pitch=liso] .pitch{background:#1d4a32}body[data-pitch=horizontal] .pitch{background:repeating-linear-gradient(0deg,#1d4a32 0 44px,#24573b 44px 88px)}
 .mgr-grade{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.mgr-grade button{min-height:52px;background:none;border:1px solid var(--chalk-line,#444);color:inherit;padding:6px;font-size:12px;display:grid;gap:2px;cursor:pointer}.mgr-grade button.active{border-color:var(--brass);color:var(--brass)}.mgr-grade b{font-size:16px}
 .pitch-slot{min-width:56px}.slot-name{max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* .97 overflow-x 390 */
+html,body{overflow-x:hidden;max-width:100%}
+*{box-sizing:border-box}
+header,main{max-width:100%;overflow-x:clip}
+header{flex-wrap:nowrap;gap:8px}
+header h1{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+header p{min-width:0;flex:1 1 auto}
+.aparencia{flex:none}
+.aparencia-sheet{max-width:calc(100vw - 24px);width:min(280px,calc(100vw - 24px));min-width:0}
+.aparencia-sheet select{max-width:150px;min-width:0}
+img,select,input{max-width:100%}
+.grid,.pitch,.coach-panel,.weak-link{max-width:100%;overflow-x:clip}
