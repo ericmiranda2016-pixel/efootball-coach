@@ -132,7 +132,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v48"));
+  assert.ok(sw.includes("ef-coach-v49"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -466,4 +466,9 @@ test('Tarefa1: indicador dock 3 abas e topo uma linha', () => {
 test('Tarefa2: carta da ficha compacta p/ atributos sem rolar', () => {
   const css = readFileSync(new URL('../css/app.css', import.meta.url), 'utf8');
   assert.ok(css.includes('.ficha-card{width:118px'));
+});
+
+test('Tarefa3: nome da ficha em ate 2 linhas sem cortar', () => {
+  const css = readFileSync(new URL('../css/app.css', import.meta.url), 'utf8');
+  assert.ok(css.includes('-webkit-line-clamp:2'));
 });

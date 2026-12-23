@@ -466,3 +466,7 @@ header p{flex-basis:auto;order:0;margin:0;font-size:11px;white-space:nowrap;over
 [data-fpanel="geral"]>p.hint{display:none}
 .chip-row{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
 .info-chip{white-space:nowrap}
+
+/* Tarefa3: nome inteiro em ate 2 linhas */
+.ficha-title h2{white-space:normal;overflow:visible;text-overflow:clip;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.15}
+.ficha-head h3{white-space:normal;overflow:visible;text-overflow:clip;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
