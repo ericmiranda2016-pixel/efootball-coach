@@ -258,8 +258,8 @@ function habilidadesHTML(c) {
   const sources = (c.sources || []).map(s =>
     `${esc(SRC_PT[s.name] || SRC_PT[s.type] || s.name || s.type)}${s.checked_at ? ' · conferido em ' + esc(s.checked_at) : ''}`).join('<br>');
   const meta = [
-    ['Ímpeto fixo', c.fixed_booster || 'a confirmar'],
-    ['Segundo ímpeto', c.second_booster_slot == null ? 'a confirmar' : c.second_booster_slot ? 'tem slot' : 'sem slot'],
+    ['Ímpeto fixo', c.fixed_booster || (c.booster_code ? 'a confirmar' : c.booster_code === 0 ? 'sem ímpeto fixo' : 'a confirmar')],
+    ['2º ímpeto fixo', c.second_fixed_booster || (c.booster2_code ? 'a confirmar' : c.booster2_code === 0 ? 'sem 2º fixo' : c.second_booster_slot == null ? 'a confirmar' : c.second_booster_slot ? 'tem slot' : 'sem slot')],
     ['Orçamento', c.progression_points_total != null ? c.progression_points_total + ' pontos' : 'a confirmar'],
     ['Box', c.box_origin || 'a confirmar'],
     ['Lançamento', c.release_date || 'a confirmar']
@@ -307,6 +307,8 @@ function applyDetail(c, d) {
   c.factory_skills = skills;
   if (pack) c.box_origin = pack;
   c.second_booster_slot = slot2 ? true : c.second_booster_slot;
+  c.booster2_code = slot2 || 0;
+  c.second_fixed_booster = slot2 ? decodeBooster(slot2) : null;
   c.booster_code = slot1 || 0;
   if (!c.fixed_booster) c.fixed_booster = decodeBooster(slot1);
   c.unverified_fields = (c.unverified_fields || []).filter(f =>

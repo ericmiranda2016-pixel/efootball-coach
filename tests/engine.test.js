@@ -132,7 +132,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v85"));
+  assert.ok(sw.includes("ef-coach-v86"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -730,4 +730,11 @@ test('técnicos: catálogo com foto automática e proficiência por estilo', () 
   const app = read('js/app.js');
   assert.ok(app.includes('id="mgr-select"') && app.includes('id="ficha-mgr-select"'));
   assert.ok(app.includes('settings.managerId'));
+});
+
+test('ficha completa sem ímpeto e 2º fixo da LABO', () => {
+  const app = read('js/app.js');
+  assert.ok(app.includes("'sem ímpeto fixo'"));
+  assert.ok(app.includes('second_fixed_booster'));
+  assert.ok(app.includes("'sem 2º fixo'"));
 });
