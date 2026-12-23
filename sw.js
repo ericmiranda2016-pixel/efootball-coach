@@ -1,0 +1,45 @@
+// eFootball Coach — atualização confiável (22/12/2026)
+// Regras: shell e dados SEMPRE network-first (revalidando HTTP cache);
+// cache é só fallback offline. Nunca apaga IndexedDB (elenco/fichas/fotos).
+const CACHE = 'ef-coach-v34';
+const ART_CACHE = 'ef-coach-art-v1';
+const SHELL = ['./', 'index.html', 'css/app.css', 'js/app.js', 'manifest.json',
+  'engine/media.js', 'engine/storage.js', 'engine/budget.js', 'engine/progression.js', 'engine/migrations.js', 'engine/catalog.js'];
+self.addEventListener('install', e => e.waitUntil(
+  caches.open(CACHE).then(c => c.addAll(SHELL))
+  // Sem skipWaiting aqui: o SW novo espera e a página mostra
+  // "Nova versão disponível — toque para atualizar".
+));
+self.addEventListener('message', e => {
+  if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting();
+});
+self.addEventListener('activate', e => e.waitUntil(
+  caches.keys()
+    .then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== ART_CACHE).map(k => caches.delete(k))))
+    .then(() => self.clients.claim())
+));
+self.addEventListener('fetch', e => {
+  if (e.request.method !== 'GET') return;
+  const url = new URL(e.request.url);
+  if (url.hostname === 'boooost.jp') {
+    // Arte automática: cache-first no aparelho após o 1º carregamento (resposta opaca).
+    e.respondWith(caches.open(ART_CACHE).then(async c => {
+      const hit = await c.match(e.request);
+      if (hit) return hit;
+      const net = await fetch(e.request, { mode: 'no-cors' });
+      c.put(e.request, net.clone());
+      return net;
+    }).catch(() => fetch(e.request)));
+    return;
+  }
+  if (url.origin === self.location.origin) {
+    // Network-first com revalidação: publicação nova aparece na abertura,
+    // sem ficar preso em shell/dados antigos; offline cai para o cache.
+    e.respondWith(
+      fetch(e.request, { cache: 'no-cache' }).then(r => {
+        if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
+        return r;
+      }).catch(async () => (await caches.match(e.request)) || caches.match('index.html'))
+    );
+  }
+});
