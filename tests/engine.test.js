@@ -132,7 +132,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v93"));
+  assert.ok(sw.includes("ef-coach-v94"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -811,4 +811,11 @@ test('nacao PlayersDB fallback, uniao clube/nacao 15658 (100%)', () => {
     if (d && (deriveClubNationPack(d[6]) || deriveClubNationSlug(r[5], d[6], r[1]) || nationFor(nat.players, r[1], d[2]) || nationForCard(nat.cards, r[0]))) filled++;
   }
   assert.equal(filled, 15658);
+});
+
+test('gemini .94 campinho semaforo backup inicio', () => {
+  const coach = read('engine/coach.js'), app = read('js/app.js'), idx = read('index.html');
+  assert.ok(!coach.includes("'GK',50,92"));
+  assert.ok(app.includes("alerts.some(a => a.level === 'alerta')"));
+  assert.ok(idx.includes('elenco-export') && idx.includes('Carregando maiores overalls'));
 });

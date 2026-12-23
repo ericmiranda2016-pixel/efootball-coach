@@ -22,8 +22,8 @@ export function sanitizeSlots(slots) {
   const out = slots.map(s => {
     if (!s || !POSITIONS.has(s.pos)) return null;
     const cardId = s.cardId && CARD_ID.test(s.cardId) ? s.cardId : null;
-    return { pos: s.pos, x: clampPct(Number(s.x) || 50, 6, 94),
-      y: clampPct(Number(s.y) || 50, 6, 94), cardId };
+    return { pos: s.pos, x: clampPct(Number(s.x) || 50, 10, 90),
+      y: clampPct(Number(s.y) || 50, 10, 88), cardId };
   });
   return out.every(Boolean) ? out : null;
 }

@@ -739,7 +739,7 @@ function bindPitchDrag(pitchEl) {
     if (!drag.active) return;
     e.preventDefault();
     drag.x = Number(clampPct(((e.clientX - drag.rect.left) / drag.rect.width) * 100, 8, 92).toFixed(1));
-    drag.y = Number(clampPct(((e.clientY - drag.rect.top) / drag.rect.height) * 100, 7, 93).toFixed(1));
+    drag.y = Number(clampPct(((e.clientY - drag.rect.top) / drag.rect.height) * 100, 10, 88).toFixed(1));
     const slotEl = pitchEl.querySelector(`[data-slot="${drag.idx}"]`);
     if (slotEl) { slotEl.style.left = drag.x + '%'; slotEl.style.top = drag.y + '%'; }
   }, { passive: false });
@@ -802,7 +802,7 @@ function renderLineup() {
       ${opts.length?`<p>Opções do banco: ${opts.map(o=>`${esc(o.c.player_name)} ${o.f.total}`).join(' · ')}</p>`:'<p>Sem opção no banco — adicione cartas do catálogo ao elenco para comparar.</p>'}</section>`; })()}
     <section class="coach-panel">
       <h3>Coach</h3>
-      <div class="coach-meter" data-band="${score >= 85 ? 'good' : score >= 65 ? 'mid' : 'low'}" role="region" aria-label="Resumo do encaixe do coach">
+      <div class="coach-meter" data-band="${score >= 85 && !alerts.some(a => a.level === 'alerta') ? 'good' : score >= 65 ? 'mid' : 'low'}" role="region" aria-label="Resumo do encaixe do coach">
         <div class="coach-meter-top">
           <span class="coach-meter-label">Encaixe do time</span>
           <strong class="coach-meter-val">${score}/100</strong>
@@ -961,6 +961,9 @@ async function boot() {
   const themeSel = $('#theme-picker');
   if (themeSel) { themeSel.value = settings.theme;
     themeSel.addEventListener('change', async () => { settings.theme = themeSel.value; applyTheme(settings.theme); await storage.put('settings:v1', settings); }); }
+  const doExport = async () => { const all = await storage.exportAll(); const blob = new Blob([JSON.stringify(all, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'efootball-coach-backup.json'; a.click(); URL.revokeObjectURL(a.href); };
+  $('#elenco-export')?.addEventListener('click', doExport);
+  $('#elenco-import')?.addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; try { await storage.importAll(JSON.parse(await f.text())); location.reload(); } catch { $('#elenco-msg').textContent = 'Arquivo inválido — nada foi importado.'; } });
   render(); renderLineup();
   try {
     const cat = await (await fetch('data/catalog_index.json')).json();

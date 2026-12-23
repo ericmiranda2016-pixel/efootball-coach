@@ -15,7 +15,7 @@
 <main>
   <section id="view-catalogo">
     <input id="search" type="search" placeholder="Pesquisar jogador — ex.: Messi, Neymar, Schmeichel…" aria-label="Pesquisar jogador no catálogo">
-    <div id="discovery"></div>
+    <div id="discovery"><p class="hint">Carregando maiores overalls…</p></div>
     <div id="chips" role="group" aria-label="Filtrar por tipo"></div>
     <p id="catalog-status" role="status"></p>
     <div id="cards" class="grid"></div>
@@ -24,7 +24,7 @@
   <section id="view-time" hidden><div id="lineup"></div></section>
   <section id="view-elenco" hidden>
     <p class="hint">Elenco piloto do Eric + cartas que você adicionou do catálogo. Tudo fica só neste aparelho.</p>
-    <div id="favorites"></div>
+    <div class="actions"><button class="btn" id="elenco-export">Exportar backup</button><label class="btn" for="elenco-import">Importar backup</label><input id="elenco-import" type="file" accept="application/json" hidden></div><p class="hint" id="elenco-msg"></p><div id="favorites"></div>
     <div id="squad" class="grid"></div>
   </section>
 </main>
