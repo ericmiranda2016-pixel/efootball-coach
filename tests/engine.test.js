@@ -132,7 +132,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v56"));
+  assert.ok(sw.includes("ef-coach-v57"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -522,4 +522,10 @@ test('C4: sugestao por regra nunca estoura orcamento', async () => {
   const { allocationCost } = await import('../engine/progression.js');
   assert.ok(allocationCost(alloc) <= 62);
   assert.ok((alloc.shooting||0) > 0);
+});
+
+test('V0: topo ficha sem sobreposicao nome longo', () => {
+  const css = readFileSync(new URL('../css/app.css', import.meta.url), 'utf8');
+  assert.ok(css.includes('.ficha-title{flex:1;min-width:0}'));
+  assert.ok(css.includes('.ovr-legend{flex:none'));
 });
