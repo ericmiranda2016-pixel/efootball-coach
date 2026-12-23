@@ -155,7 +155,7 @@ test('Ficha no padrão conhecido: página cheia, abas, PTS fixo, link de build',
   const app = read('js/app.js'), css = read('css/app.css');
   // Página cheia com cabeçalho nome/estilos e overall com legenda única.
   assert.ok(app.includes('ficha-page') && app.includes('ovr-legend'));
-  assert.ok(app.includes('<small>Base</small>') && app.includes('<small>Máx</small>'));
+  assert.ok(app.includes('<small>Base</small>') && app.includes('Máx · referência LABO'));
   assert.ok(app.includes('style-off') && app.includes('style-def'));
   // Abas Visão geral / Habilidades / Builds.
   assert.ok(app.includes('data-ftab="geral"') && app.includes('data-ftab="habilidades"') && app.includes('data-ftab="builds"'));
