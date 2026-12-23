@@ -19,23 +19,90 @@ const POS_ALIAS = {
 // (mesma posicao/setor e overall perto) para o usuario escolher pelo rosto
 // na conferencia. Nada e chutado: sem nome, quem decide e o usuario.
 const POS_OCR = {
-  CA: 'CF', C4: 'CF', SA: 'SS', '5A': 'SS', MAT: 'AMF', VOL: 'DMF',
-  MLG: 'CMF', ZC: 'CB', '2C': 'CB', LD: 'RB', LE: 'LB', '1E': 'LB',
-  GO: 'GK', GOL: 'GK', PTD: 'RWF', PTE: 'LWF', MLD: 'RMF', MLE: 'LMF',
+  CA: 'CF', C4: 'CF', SA: 'SS', '5A': 'SS', MAT: 'AMF', M4T: 'AMF',
+  VOL: 'DMF', V0L: 'DMF', MLG: 'CMF', ML6: 'CMF', ZC: 'CB', '2C': 'CB',
+  Z6: 'CB', LD: 'RB', LE: 'LB', LF: 'LB', '1E': 'LB', GO: 'GK', G0: 'GK',
+  '6O': 'GK', GOL: 'GK', '60L': 'GK', PTD: 'RWF', PTE: 'LWF',
+  MLD: 'RMF', MLE: 'LMF',
 };
-export function parsePosOverallPairs(text) {
-  // OCR troca 0 por O e 1 por l/I dentro do overall (1O7, l07).
-  const clean = String(text || '').toUpperCase()
-    .replace(/(\d)[OQ](\d)/g, '$10$2').replace(/(\d)[OQ](?!\d)/g, '$10')
-    .replace(/(?<![A-Z])[IL](\d\d)/g, '1$1');
-  const re = /\b(CA|C4|SA|5A|MAT|VOL|MLG|ZC|2C|LD|LE|1E|GOL|GO|PTD|PTE|MLD|MLE)\b\D{0,4}?(\d{2,3})\b/g;
-  const pairs = [];
+// Tokeniza posicoes e overalls mesmo colados ("CA107", "107SA"): a .110
+// exigia fronteira de palavra e o OCR do selo pequeno cola tudo -> zero.
+function ocrTokens(text) {
+  let clean = String(text || '').toUpperCase()
+    .replace(/(?<!\d)1[OQ](\d)/g, '10$1').replace(/(?<!\d)(\d)[OQ](?![A-Z0-9])/g, '$10')
+    .replace(/(?<![A-Z0-9])[IL](\d\d)/g, '1$1');
+  // Letras espacadas pelo OCR: "C A", "M L G", "V O L".
+  clean = clean.replace(/\b([A-Z0-9])\s+([A-Z0-9])\s+([A-Z0-9])\b/g, (m, a, b, c) =>
+    POS_OCR[a + b + c] ? a + b + c : m);
+  clean = clean.replace(/\b([A-Z0-9])\s+([A-Z0-9])\b/g, (m, a, b) =>
+    POS_OCR[a + b] ? a + b : m);
+  const re = /(MAT|M4T|VOL|V0L|MLG|ML6|PTD|PTE|MLD|MLE|GOL|60L|CA|C4|SA|5A|ZC|2C|Z6|LD|LE|LF|1E|GO|G0|6O)|(?<!\d)(\d{2,3})(?!\d)/g;
+  const tokens = [];
   for (const m of clean.matchAll(re)) {
-    const overall = Number(m[2]);
-    if (overall < 70 || overall > 120) continue;
-    pairs.push({ pos: POS_OCR[m[1]], overall });
+    if (m[1]) tokens.push({ pos: POS_OCR[m[1]] });
+    else {
+      const overall = Number(m[2]);
+      if (overall >= 70 && overall <= 120) tokens.push({ overall });
+    }
   }
-  return pairs;
+  return tokens;
+}
+export function parsePosOverallPairs(text) {
+  const tokens = ocrTokens(text);
+  const usedPos = new Set(), pairs = [];
+  tokens.forEach((t, i) => {
+    if (!t.overall) return;
+    let best = -1, bestDist = 3;
+    tokens.forEach((p, j) => {
+      if (!p.pos || usedPos.has(j)) return;
+      const d = Math.abs(j - i);
+      if (d < bestDist || (d === bestDist && j < i)) { best = j; bestDist = d; }
+    });
+    if (best >= 0) { usedPos.add(best); pairs.push({ pos: tokens[best].pos, overall: t.overall, at: Math.min(best, i) }); }
+  });
+  // OCR esparso as vezes le todas as posicoes e depois todos os numeros:
+  // se quase nada pareou por vizinhanca, pareia pela ordem de leitura.
+  const poss = tokens.filter(t => t.pos), nums = tokens.filter(t => t.overall);
+  if (poss.length >= 5 && nums.length >= 5 && pairs.length < Math.min(poss.length, nums.length) / 2) {
+    return poss.slice(0, nums.length).map((p, i) => ({ pos: p.pos, overall: nums[i].overall }));
+  }
+  return pairs.sort((a, b) => a.at - b.at).map(({ pos, overall }) => ({ pos, overall }));
+}
+// Pareia pelas caixas das palavras: no selo a posicao fica acima do
+// overall; a ordem do texto (psm 11) nao e confiavel, a geometria e.
+export function pairOcrWords(words) {
+  const poss = [], nums = [];
+  for (const w of words || []) {
+    if (!w?.bbox || (w.confidence != null && w.confidence < 15)) continue;
+    const cx = (w.bbox.x0 + w.bbox.x1) / 2, cy = (w.bbox.y0 + w.bbox.y1) / 2;
+    const h = Math.max(10, w.bbox.y1 - w.bbox.y0);
+    for (const t of ocrTokens(w.text)) {
+      if (t.pos) poss.push({ ...t, cx, cy, h });
+      else nums.push({ ...t, cx, cy, h });
+    }
+  }
+  const cand = [];
+  nums.forEach((n, ni) => poss.forEach((p, pi) => {
+    const dx = Math.abs(p.cx - n.cx), dy = n.cy - p.cy;
+    if (dy < -n.h || dy > n.h * 4 || dx > Math.max(90, n.h * 3)) return;
+    cand.push({ ni, pi, d: Math.hypot(dx, Math.max(0, dy) * 0.7) });
+  }));
+  cand.sort((a, b) => a.d - b.d);
+  const usedN = new Set(), usedP = new Set(), out = [];
+  for (const c of cand) {
+    if (usedN.has(c.ni) || usedP.has(c.pi)) continue;
+    usedN.add(c.ni); usedP.add(c.pi);
+    out.push({ pos: poss[c.pi].pos, overall: nums[c.ni].overall, x: nums[c.ni].cx, y: nums[c.ni].cy });
+  }
+  return out.sort((a, b) => a.y - b.y || a.x - b.x).map(({ pos, overall }) => ({ pos, overall }));
+}
+// Diagnostico visivel na tela: sem isso, zero no aparelho vira chute.
+export function formatOcrDiagnostic(d) {
+  const lines = [`base ${d.version || '?'} · imagem ${d.width || '?'}×${d.height || '?'} · vagas lidas ${d.pairs ?? 0}`];
+  for (const p of d.passes || [])
+    lines.push(`${p.label}: ${p.pairs} vaga(s)${p.raw ? ' · leu: ' + String(p.raw).replace(/\s+/g, ' ').trim().slice(0, 180) : ' · leu: (nada)'}`);
+  if (d.error) lines.push('erro: ' + d.error);
+  return lines.join('\n');
 }
 
 const SECTOR = {

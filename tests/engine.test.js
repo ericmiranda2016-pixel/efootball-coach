@@ -132,7 +132,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v110"));
+  assert.ok(sw.includes("ef-coach-v111"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -1096,7 +1096,7 @@ test('.109 remover do elenco + importar print do time (titulares e reservas)', (
   assert.ok(app.includes('squad:removed') && app.includes('data-remove-squad'));
   assert.ok(app.includes('matchPrintText') && app.includes('planPrintImport'));
   assert.ok(storage.includes('squad:removed'), 'backup aceita removidos');
-  assert.ok(sw.includes('ef-coach-v110') && sw.includes('engine/squad-import.js'));
+  assert.ok(sw.includes('ef-coach-v111') && sw.includes('engine/squad-import.js'));
 });
 
 import { parsePosOverallPairs, matchPosOverallSlots } from '../engine/squad-import.js';
@@ -1130,5 +1130,33 @@ test('.110 print real sem nomes: recorte posicao+overall vira vagas com candidat
   assert.ok(app.includes('parsePosOverallPairs') && app.includes('matchPosOverallSlots'));
   assert.ok(app.includes('tessedit_pageseg_mode'), 'OCR esparso nos recortes');
   assert.ok(!app.includes('1600 / bmp.width'), 'nao reduz mais o print');
-  assert.ok(sw.includes('ef-coach-v110'));
+  assert.ok(sw.includes('ef-coach-v111'));
+});
+
+import { pairOcrWords, formatOcrDiagnostic } from '../engine/squad-import.js';
+test('.111 OCR aparelho zero: parser tolera colado/invertido e diagnostico visivel', () => {
+  // Formas reais que o OCR devolve em selo pequeno: colado, overall antes,
+  // letras espacadas e trocas 0/O, 6/G. A .110 exigia "CA 107" separado.
+  assert.deepEqual(parsePosOverallPairs('CA107 107SA C A 108 6O105 ML6 102 V0L105'),
+    [{pos:'CF',overall:107},{pos:'SS',overall:107},{pos:'CF',overall:108},
+     {pos:'GK',overall:105},{pos:'CMF',overall:102},{pos:'DMF',overall:105}]);
+  // Palavras com caixa: pareia pelo selo (posicao acima do overall), nao
+  // pela ordem do texto, que no psm 11 vem embaralhada.
+  const words = [
+    {text:'107',bbox:{x0:410,y0:90,x1:470,y1:125},confidence:80},
+    {text:'CA',bbox:{x0:415,y0:45,x1:460,y1:80},confidence:85},
+    {text:'SA',bbox:{x0:615,y0:45,x1:660,y1:80},confidence:85},
+    {text:'108',bbox:{x0:610,y0:90,x1:670,y1:125},confidence:80},
+    {text:'3253',bbox:{x0:100,y0:500,x1:220,y1:560},confidence:90},
+  ];
+  assert.deepEqual(pairOcrWords(words), [{pos:'CF',overall:107},{pos:'SS',overall:108}]);
+  const diag = formatOcrDiagnostic({version:'2026-12-23.111',width:2532,height:1170,
+    passes:[{label:'campo mascara',pairs:11,raw:'CA107 SA108'}],pairs:23,error:''});
+  assert.ok(diag.includes('.111') && diag.includes('2532×1170') && diag.includes('CA107'));
+  const app = read('js/app.js'), sw = read('sw.js');
+  assert.ok(app.includes('pairOcrWords') && app.includes('formatOcrDiagnostic'));
+  assert.ok(app.includes('badgeMaskCanvas'), 'mascara branco/amarelo do selo');
+  assert.ok(app.includes('benchCellCrops'), 'recorte por carta das reservas');
+  assert.ok(app.includes('print-diagnostic'), 'diagnostico visivel na tela');
+  assert.ok(sw.includes('ef-coach-v111'));
 });

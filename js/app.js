@@ -10,7 +10,7 @@ import { decodeBooster } from '../engine/boosters.js';
 import { deriveClubNationPack, deriveClubNationSlug, nationFor, nationForCard } from '../engine/club.js';
 import { squadDiagnosis, boosterGain } from '../engine/diagnosis.js';
 import { prioritize, recordOutcome } from '../engine/coach-ai.js';
-import { matchPrintText, planPrintImport, pruneLineup, visiblePilotCards, parsePosOverallPairs, matchPosOverallSlots } from '../engine/squad-import.js';
+import { matchPrintText, planPrintImport, pruneLineup, visiblePilotCards, parsePosOverallPairs, matchPosOverallSlots, pairOcrWords, formatOcrDiagnostic } from '../engine/squad-import.js';
 import { TEAM_STYLES, styleNamePt, styleIdFromPt, findManager, managerProficiency, bestManagerStyle } from '../engine/managers.js';
 const $ = s => document.querySelector(s);
 // Trava o fundo com a ficha aberta: iOS ignora overflow:hidden no body,
@@ -1156,71 +1156,158 @@ function loadTesseract() {
 // Recorta campo e reservas, AMPLIA (antes reduzia p/ 1600 e sumia tudo) e
 // le com OCR esparso (psm 11) + whitelist; o texto inteiro vai pro
 // casamento por nome quando o print tem nome (tela de elenco).
-function cropCanvas(bmp, fx, fy, fw, fh, targetW) {
-  const sx = Math.round(bmp.width * fx), sy = Math.round(bmp.height * fy);
-  const sw = Math.round(bmp.width * fw), sh = Math.round(bmp.height * fh);
-  const scale = Math.min(4, Math.max(1, targetW / sw));
+// Carrega respeitando a orientacao EXIF (createImageBitmap no iOS pode
+// entregar o print deitado de lado: OCR le texto girado e da zero).
+async function loadPrintImage(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
+    if (img.decode) await img.decode().catch(() => {});
+    const canvas = document.createElement('canvas');
+    canvas.width = img.naturalWidth; canvas.height = img.naturalHeight;
+    canvas.getContext('2d').drawImage(img, 0, 0);
+    return canvas;
+  } finally { URL.revokeObjectURL(url); }
+}
+function cropCanvas(src, fx, fy, fw, fh, targetW, mode = 'mask') {
+  const sx = Math.round(src.width * fx), sy = Math.round(src.height * fy);
+  const sw = Math.max(1, Math.round(src.width * fw)), sh = Math.max(1, Math.round(src.height * fh));
+  const scale = Math.min(5, Math.max(1, targetW / sw));
+  const pad = mode === 'mask' ? 28 : 0;
   const canvas = document.createElement('canvas');
-  canvas.width = Math.round(sw * scale); canvas.height = Math.round(sh * scale);
+  canvas.width = Math.round(sw * scale) + pad * 2;
+  canvas.height = Math.round(sh * scale) + pad * 2;
   const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-  ctx.filter = 'grayscale(1) contrast(1.6) brightness(1.15)';
-  ctx.drawImage(bmp, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+  if (mode === 'gray') ctx.filter = 'grayscale(1) contrast(1.5) brightness(1.1)';
+  ctx.drawImage(src, sx, sy, sw, sh, pad, pad, canvas.width - pad * 2, canvas.height - pad * 2);
+  if (mode === 'mask') badgeMaskCanvas(canvas);
+  return canvas;
+}
+// Selo da carta: posicao branca + overall amarelo sobre fundo colorido.
+// Mascara isola branco/amarelo e entrega texto preto em fundo branco,
+// que e o que o Tesseract le bem; foto/rosto/gramado somem.
+function badgeMaskCanvas(canvas) {
+  const ctx = canvas.getContext('2d');
+  const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const r = d[i], g = d[i + 1], b = d[i + 2];
+    const white = Math.min(r, g, b) > 190 && Math.max(r, g, b) - Math.min(r, g, b) < 55;
+    const yellow = r > 175 && g > 150 && b < 120 && r - b > 70 && g - b > 45;
+    const v = white || yellow ? 0 : 255;
+    d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  return canvas;
+}
+// Reservas: grade fixa 2x6 na direita da tela do time. Recorte por carta
+// (so o selo, canto superior esquerdo) ampliado le muito melhor que a
+// coluna inteira de uma vez.
+function benchCellCrops(src) {
+  const cells = [];
+  for (let row = 0; row < 6; row++) for (let col = 0; col < 2; col++) {
+    cells.push(cropCanvas(src, 0.786 + col * 0.064, 0.025 + row * 0.1615,
+      0.046, 0.105, 560, 'mask'));
+  }
+  return cells;
+}
+function rotateCanvas(src, deg) {
+  const canvas = document.createElement('canvas');
+  canvas.width = src.height; canvas.height = src.width;
+  const ctx = canvas.getContext('2d');
+  ctx.translate(canvas.width / 2, canvas.height / 2);
+  ctx.rotate(deg * Math.PI / 180);
+  ctx.drawImage(src, -src.width / 2, -src.height / 2);
   return canvas;
 }
 async function ocrPrint(file, onProgress) {
-  const bmp = await createImageBitmap(file);
+  const src = await loadPrintImage(file);
   const Tesseract = await loadTesseract();
-  const landscape = bmp.width > bmp.height * 1.3;
-  const regions = landscape
-    ? [{ c: [0.20, 0, 0.60, 1], role: 'titular', w: 2400 },
-       { c: [0.79, 0, 0.21, 1], role: 'reserva', w: 1400 }]
-    : [{ c: [0, 0, 1, 1], role: 'titular', w: 2000 }];
-  let worker = null;
+  let worker = null, workerError = '';
   try {
     worker = await Tesseract.createWorker('eng');
-    await worker.setParameters({ tessedit_pageseg_mode: '11' });
-  } catch { worker = null; }
-  const read = async (canvas, whitelist) => {
+  } catch (e) { worker = null; workerError = String(e?.message || e || 'worker'); }
+  const passes = [];
+  const read = async (label, canvas, psm = '11', whitelist = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789') => {
+    let data;
     if (worker) {
-      await worker.setParameters({ tessedit_char_whitelist: whitelist || '' });
-      const { data } = await worker.recognize(canvas);
-      return data.text || '';
+      await worker.setParameters({ tessedit_pageseg_mode: psm, tessedit_char_whitelist: whitelist });
+      ({ data } = await worker.recognize(canvas));
+    } else {
+      ({ data } = await Tesseract.recognize(canvas, 'eng'));
     }
-    const { data } = await Tesseract.recognize(canvas, 'eng');
-    return data.text || '';
+    const byWords = pairOcrWords(data.words || []);
+    const byText = parsePosOverallPairs(data.text || '');
+    const pairs = byWords.length >= byText.length ? byWords : byText;
+    passes.push({ label, pairs: pairs.length, raw: data.text || '' });
+    return { text: data.text || '', pairs };
   };
-  const pairs = [];
-  let text = '';
-  try {
-    for (let i = 0; i < regions.length; i++) {
-      const r = regions[i];
-      onProgress(Math.round((i / (regions.length + 1)) * 100));
-      const t = await read(cropCanvas(bmp, ...r.c, r.w),
-        'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789');
-      text += '\n' + t;
-      let found = parsePosOverallPairs(t);
-      const min = r.role === 'titular' && landscape ? 8 : 5;
-      if (landscape && found.length < min) {
-        const halves = [];
-        for (const fy of [0, 0.48]) {
-          const ht = await read(cropCanvas(bmp, r.c[0], fy, r.c[2], 0.52, r.w),
-            'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789');
-          text += '\n' + ht;
-          halves.push(...parsePosOverallPairs(ht));
-        }
-        if (halves.length > found.length) found = halves;
+  const scanLandscape = async (img, tag) => {
+    const pitchMask = await read(`campo ${tag} mascara`, cropCanvas(img, 0.20, 0, 0.60, 1, 2400, 'mask'));
+    let pitch = pitchMask;
+    if (pitch.pairs.length < 8) {
+      const pitchColor = await read(`campo ${tag} cor`, cropCanvas(img, 0.20, 0, 0.60, 1, 2400, 'color'));
+      if (pitchColor.pairs.length > pitch.pairs.length) pitch = pitchColor;
+    }
+    if (pitch.pairs.length < 8) {
+      const halves = [];
+      for (const fy of [0, 0.48]) {
+        const h = await read(`campo ${tag} metade ${fy ? 'baixo' : 'cima'}`,
+          cropCanvas(img, 0.20, fy, 0.60, 0.52, 2400, 'mask'));
+        halves.push(...h.pairs);
       }
-      pairs.push(...found.slice(0, r.role === 'titular' ? 11 : 12)
-        .map(p2 => ({ ...p2, role: r.role })));
+      if (halves.length > pitch.pairs.length) pitch = { text: pitch.text, pairs: halves };
+    }
+    const benchMask = await read(`reservas ${tag} mascara`, cropCanvas(img, 0.785, 0, 0.215, 1, 1500, 'mask'));
+    let bench = benchMask;
+    if (bench.pairs.length < 10) {
+      const cells = [];
+      const crops = benchCellCrops(img);
+      for (let i = 0; i < crops.length; i++) {
+        const c = await read(`reserva ${tag} carta ${i + 1}`, crops[i], '6');
+        if (c.pairs.length) cells.push(c.pairs[0]);
+      }
+      if (cells.length > bench.pairs.length) bench = { text: bench.text, pairs: cells };
+    }
+    return {
+      text: pitch.text + '\n' + bench.text,
+      pairs: [...pitch.pairs.slice(0, 11).map(p2 => ({ ...p2, role: 'titular' })),
+              ...bench.pairs.slice(0, 12).map(p2 => ({ ...p2, role: 'reserva' }))],
+    };
+  };
+  let result = { text: '', pairs: [] };
+  try {
+    onProgress(10);
+    if (src.width > src.height * 1.3) {
+      result = await scanLandscape(src, 'deitado');
+    } else {
+      const whole = await read('imagem inteira mascara', cropCanvas(src, 0, 0, 1, 1, 2200, 'mask'));
+      result = { text: whole.text, pairs: whole.pairs.map(p2 => ({ ...p2, role: 'titular' })) };
+      if (result.pairs.length < 5) {
+        // Print deitado salvo em pe (EXIF): tenta os dois giros.
+        for (const deg of [90, -90]) {
+          const turned = await scanLandscape(rotateCanvas(src, deg), `girado ${deg}`);
+          if (turned.pairs.length > result.pairs.length) result = turned;
+          if (result.pairs.length >= 11) break;
+        }
+      }
     }
     onProgress(90);
-    text += '\n' + await read(cropCanvas(bmp, 0, 0, 1, 1, 2400), '');
+    const names = await read('nomes imagem inteira', cropCanvas(src, 0, 0, 1, 1, 2400, 'color'), '11', '');
+    result.text += '\n' + names.text;
   } finally {
     if (worker) await worker.terminate().catch(() => {});
   }
   onProgress(100);
-  return { text, pairs };
+  const diagnostic = formatOcrDiagnostic({
+    version: window.__efBaseVersion || '', width: src.width, height: src.height,
+    passes, pairs: result.pairs.length,
+    error: workerError ? 'leitor avancado falhou (' + workerError + '), usei o simples' : '',
+  });
+  return { ...result, diagnostic };
 }
 function renderPrintDraft() {
   const host = $('#print-host'); if (!host) return;
@@ -1234,6 +1321,7 @@ function renderPrintDraft() {
     <h3>📷 Time do print — confira antes de salvar</h3>
     ${d.previewUrl ? `<img class="print-preview" src="${d.previewUrl}" alt="Print do time enviado">` : ''}
     <p class="hint" role="status">${esc(d.status)}</p>
+    ${d.diagnostic ? `<details class="print-diagnostic" ${d.items.length ? '' : 'open'}><summary>Diagnóstico da leitura</summary><pre>${esc(d.diagnostic)}</pre></details>` : ''}
     <div class="print-list">
       ${d.items.map((x, i) => x.row ? `<div class="print-row">
         <img src="https://boooost.jp/img/p/${esc(x.row[0])}.webp" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
@@ -1353,14 +1441,15 @@ async function confirmPrintImport() {
 async function startPrintImport(file) {
   if (!file) return;
   printDraft = { items: [], previewUrl: URL.createObjectURL(file), query: '', swapIndex: null,
-    formation: null, status: 'Lendo o print no aparelho… (primeira vez baixa o leitor)' };
+    formation: null, diagnostic: '', status: 'Lendo o print no aparelho… (primeira vez baixa o leitor)' };
   renderPrintDraft();
   $('#print-host')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   try {
     if (!catalogRows) throw new Error('catalogo');
-    const { text, pairs } = await ocrPrint(file, pct => {
+    const { text, pairs, diagnostic } = await ocrPrint(file, pct => {
       if (printDraft) { printDraft.status = `Lendo o print… ${pct}%`; renderPrintDraft(); }
     });
+    printDraft.diagnostic = diagnostic;
     const hits = matchPrintText(catalogRows, text);
     const formationMatch = text.match(/\b[3-5]-\d-\d(?:-\d)?\b/);
     printDraft.formation = formationMatch && FORMATIONS[formationMatch[0]] ? formationMatch[0] : null;
@@ -1376,10 +1465,12 @@ async function startPrintImport(file) {
       printDraft.status = `Li ${pairs.length} vaga(s) do print (${tit} titulares + ${pairs.length - tit} reservas) pela posição e overall — nesse print a carta não tem nome, então toque na carta com o mesmo rosto em cada vaga.`;
     } else {
       printDraft.items = [];
-      printDraft.status = 'Não reconheci cartas neste print. Tente o print da tela do time (titulares + reservas) ou busque manualmente abaixo.';
+      printDraft.status = 'Não reconheci cartas neste print. Veja o diagnóstico da leitura abaixo e me mande print dele — ou busque manualmente.';
     }
-  } catch {
-    printDraft.status = 'Não consegui ler o print (sem internet para baixar o leitor, ou imagem inválida). Busque as cartas manualmente abaixo — o resto funciona igual.';
+  } catch (e) {
+    printDraft.diagnostic = formatOcrDiagnostic({ version: window.__efBaseVersion || '', pairs: 0,
+      passes: [], error: String(e?.message || e || 'desconhecido') });
+    printDraft.status = 'Não consegui ler o print (sem internet para baixar o leitor, ou imagem inválida). Veja o diagnóstico abaixo — busca manual funciona igual.';
   }
   renderPrintDraft();
 }
@@ -1458,7 +1549,7 @@ document.addEventListener('click', e => {
 });
 async function boot() {
   const index = await (await fetch('data/index.json')).json();
-  $('#data-version').textContent = 'base ' + index.data_version;
+  window.__efBaseVersion = index.data_version; $('#data-version').textContent = 'base ' + index.data_version;
   const styles = await (await fetch('data/meta/individual_styles.json')).json();
   for (const s of [...(styles.offensive_styles || []), ...(styles.defensive_styles || [])]) styleNames[s.id] = s.name_pt;
   try { thresholds = (await (await fetch('data/meta/manager_thresholds.json')).json()).thresholds || []; } catch {}
@@ -1493,7 +1584,7 @@ async function boot() {
   try {
     const cat = await (await fetch('data/catalog_index.json')).json();
     catalogRows = cat.cards || [];
-    $('#data-version').textContent = 'base ' + index.data_version + ' · catálogo ' + catalogRows.length.toLocaleString('pt-BR') + ' cartas (' + (cat.generated_at || '') + ')';
+    window.__efBaseVersion = index.data_version; $('#data-version').textContent = 'base ' + index.data_version + ' · catálogo ' + catalogRows.length.toLocaleString('pt-BR') + ' cartas (' + (cat.generated_at || '') + ')';
   } catch { $('#catalog-status').textContent = 'Catálogo não carregou — mostrando o elenco piloto.'; }
   render(); renderLineup(); renderTools();
   const sharedLineup = new URLSearchParams(location.search).get('lineup');
