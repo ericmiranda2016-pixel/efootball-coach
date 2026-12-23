@@ -132,7 +132,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v52"));
+  assert.ok(sw.includes("ef-coach-v53"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -492,4 +492,13 @@ test('T2: faixa do tecnico com foto local na ficha', () => {
   assert.ok(app.includes('manager-strip'));
   assert.ok(app.includes('photo:manager:'));
   assert.ok(app.includes('Foto do técnico'));
+});
+
+test('C1: mesmo overall, atributos da funcao decidem', async () => {
+  const { fitScore } = await import('../engine/coach.js');
+  const base = { position_main:'CB', overall_max_confirmed:100, offensive_style_id:'x', defensive_style_id:'y' };
+  const forte = fitScore({ ...base, base_attributes:{ defensive_awareness:95, tackling:94, physical_contact:93, speed:90 } }, 'CB');
+  const fraco = fitScore({ ...base, base_attributes:{ defensive_awareness:70, tackling:68, physical_contact:65, speed:60 } }, 'CB');
+  assert.ok(forte.total > fraco.total);
+  assert.ok(forte.roleAvg > fraco.roleAvg);
 });

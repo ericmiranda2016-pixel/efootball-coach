@@ -1,6 +1,7 @@
 // Coach explicável (Frente 4): motor de regras transparente, sem atributo
 // inventado. Nota de encaixe 0-100 = posição (60) + qualidade/overall (35)
 // + estilo confirmado (5). Cada recomendação carrega o motivo em uma linha.
+import { roleAverage } from './roles.js';
 export const FORMATIONS = {
   '4-1-2-1-2': [ // losango
     ['CF',38,10],['CF',62,10],['AMF',50,30],['CMF',28,48],['CMF',72,48],['DMF',50,62],
@@ -46,10 +47,13 @@ export function fitScore(card, slotPos) {
   else if ((ADJACENT[pos] || []).includes(slotPos)) { position = 38; reason = `adaptado de ${POS_PT[pos] || pos}`; }
   else if (SECTOR[pos] === SECTOR[slotPos]) { position = 20; reason = `fora de posição (${POS_PT[pos] || pos})`; }
   else { position = 8; reason = `improvisado de ${POS_PT[pos] || pos}`; }
-  const quality = Math.max(0, Math.min(35, (card.overall_max_confirmed || 75) - 75));
+  const roleAvg = roleAverage(card, slotPos);
+  const quality = roleAvg != null
+    ? Math.round(Math.max(0, Math.min(1, (roleAvg - 60) / 35)) * 35)
+    : Math.max(0, Math.min(35, (card.overall_max_confirmed || 75) - 75));
   const styleKnown = Boolean(card.offensive_style_id && card.defensive_style_id);
   const style = styleKnown ? 5 : 0;
-  return { total: position + quality + style, position, quality, style, reason,
+  return { total: position + quality + style, position, quality, style, reason, roleAvg, partial: roleAvg == null,
     natural: pos === slotPos, styleKnown };
 }
 
