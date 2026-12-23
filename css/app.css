@@ -617,3 +617,11 @@ body[data-density="compacta"] .grid{gap:6px} body[data-density="compacta"] .card
 body[data-text="grande"]{font-size:17px}
 body[data-motion="reduzido"] *,body[data-motion="reduzido"] *::before,body[data-motion="reduzido"] *::after{transition-duration:.01ms!important;animation-duration:.01ms!important}
 .pitch .slot,.slot{border-radius:50%}
+
+/* .96 prancheta restante */
+header h1{text-transform:none}
+.aparencia{margin-left:auto;position:relative}.aparencia summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--brass);font-weight:700;list-style:none}.aparencia-sheet{position:absolute;right:0;top:48px;z-index:30;background:var(--bg-surface,#152A21);border:1px solid var(--chalk-line,#333);padding:12px;display:grid;gap:10px;min-width:230px}.aparencia .theme-label{font-size:13px;justify-content:space-between}
+body[data-logo=nome] .brand-crest{display:none}body[data-logo=compacta] header h1{display:none}
+body[data-pitch=liso] .pitch{background:#1d4a32}body[data-pitch=horizontal] .pitch{background:repeating-linear-gradient(0deg,#1d4a32 0 44px,#24573b 44px 88px)}
+.mgr-grade{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.mgr-grade button{min-height:52px;background:none;border:1px solid var(--chalk-line,#444);color:inherit;padding:6px;font-size:12px;display:grid;gap:2px;cursor:pointer}.mgr-grade button.active{border-color:var(--brass);color:var(--brass)}.mgr-grade b{font-size:16px}
+.pitch-slot{min-width:56px}.slot-name{max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

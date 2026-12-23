@@ -13,7 +13,7 @@ const $ = s => document.querySelector(s);
 const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 let cards = [], filter = 'all', styleNames = {}, photos = {}, thresholds = [], builds = {};
-let catalogRows = null, catalogShown = 24, squadRows = [], packView = null, managers = [], lineup = null, selectedSlot = null, justDragged = false, compareIds = [], settings = { theme: 'prancheta', density: 'confortavel', textSize: 'normal', motion: 'normal', managerId: 'mikel-arteta-2026-11-12', managerStyleId: 'long_ball_counter', managerStyle: 'Contra-ataque com Bola Longa', managerProf: 90 }, favorites = [], savedFormations = []; // packView: {label, rows} // catálogo pesquisável + elenco do usuário (IndexedDB)
+let catalogRows = null, catalogShown = 24, squadRows = [], packView = null, managers = [], lineup = null, selectedSlot = null, justDragged = false, compareIds = [], settings = { theme: 'prancheta', density: 'confortavel', textSize: 'normal', motion: 'normal', logo: 'completa', pitchPattern: 'vertical', pinStyle: 'overall', ballPhase: 'com', managerId: 'mikel-arteta-2026-11-12', managerStyleId: 'long_ball_counter', managerStyle: 'Contra-ataque com Bola Longa', managerProf: 90 }, favorites = [], savedFormations = []; // packView: {label, rows} // catálogo pesquisável + elenco do usuário (IndexedDB)
 const TYPE_PT = { epic:'Epic', big_time:'Big Time', show_time:'Show Time', highlight:'Highlight', trending:'Trending', standard:'Standard', ballon_dor:'Bola de Ouro', featured:'Featured', legendary:'Legendary' };
 const POS_PT = { GK:'GOL', RB:'LD', LB:'LE', CB:'ZAG', DMF:'VOL', CMF:'MLG', AMF:'MAT', SS:'SA', CF:'CA', RWF:'PD', LWF:'PE', RMF:'MD', LMF:'ME' };
 const ATTR_PT = { attacking_awareness:'Consciência Ofensiva', ball_control:'Controle de Bola', dribbling:'Drible', tight_possession:'Condução Firme', low_pass:'Passe Rasteiro', lofted_pass:'Passe Alto', finishing:'Finalização', heading:'Cabeçada', set_piece_taking:'Bola Parada', curl:'Efeito', speed:'Velocidade', acceleration:'Aceleração', kicking_power:'Força do Chute', jumping:'Impulsão', physical_contact:'Contato Físico', balance:'Equilíbrio', stamina:'Resistência', defensive_awareness:'Consciência Defensiva', tackling:'Desarme', aggression:'Agressividade', defensive_engagement:'Engajamento Defensivo', gk_awareness:'Consciência de Goleiro', gk_catching:'Defesa de Goleiro', gk_clearing:'Espalma de Goleiro', gk_reflexes:'Reflexos de Goleiro', gk_reach:'Alcance de Goleiro' };
@@ -761,7 +761,7 @@ function bindPitchDrag(pitchEl) {
   pitchEl.addEventListener('pointerup', () => finish(true));
   pitchEl.addEventListener('pointercancel', () => finish(false));
 }
-function applyTheme(theme) { document.body.dataset.theme = ({gramado:'prancheta',giz:'ardosia'})[theme] || theme || 'prancheta'; document.body.dataset.density = settings.density || 'confortavel'; document.body.dataset.text = settings.textSize || 'normal'; document.body.dataset.motion = settings.motion || 'normal'; }
+function applyTheme(theme) { document.body.dataset.theme = ({gramado:'prancheta',giz:'ardosia'})[theme] || theme || 'prancheta'; document.body.dataset.density = settings.density || 'confortavel'; document.body.dataset.text = settings.textSize || 'normal'; document.body.dataset.motion = settings.motion || 'normal'; document.body.dataset.logo = settings.logo || 'completa'; document.body.dataset.pitch = settings.pitchPattern || 'vertical'; document.body.dataset.pin = settings.pinStyle || 'overall'; }
 let squadDetailsLoaded = false;
 function renderLineup() {
   if (!squadDetailsLoaded && squadRows.length) {
@@ -777,11 +777,11 @@ function renderLineup() {
   const alerts = coachAlerts(assignment, pool);
   const mgr = currentManager();
   const slotBtn = s => `<button type="button" class="pitch-slot${selectedSlot === s.i ? ' selected' : ''}${s.fit && !s.fit.natural ? ' out-of-pos' : ''}"
-      style="left:${s.x}%;top:${s.y}%" data-slot="${s.i}" data-x="${s.x}" data-y="${s.y}"
+      style="left:${s.x}%;top:${Math.min(88,Math.max(10,s.y + (settings.ballPhase==='sem' && s.pos!=='GK' ? 6 : settings.ballPhase==='com' && s.pos!=='GK' ? -4 : 0)))}%" data-slot="${s.i}" data-x="${s.x}" data-y="${s.y}"
       aria-label="${esc(POS_PT[s.pos] || s.pos)}: ${s.card ? esc(s.card.player_name) : 'vaga vazia'}">
       <span class="slot-dot">${s.card ? esc(initials(s.card.player_name)) : '＋'}</span>
       <span class="slot-name">${s.card ? esc(s.card.player_name.length <= 12 ? s.card.player_name : s.card.player_name.split(' ').slice(-1)[0]) : 'vazio'}</span>
-      <span class="slot-meta">${esc(POS_PT[s.pos] || s.pos)}${s.card ? ' · ' + (s.card.overall_max_confirmed ?? '—') : ''}${s.fit && !s.fit.natural ? ' ⚠' : ''}</span>
+      <span class="slot-meta">${settings.pinStyle==='nome' ? '' : esc(POS_PT[s.pos] || s.pos)}${s.card && settings.pinStyle!=='posicao' && settings.pinStyle!=='nome' ? ' · ' + (s.card.overall_max_confirmed ?? '—') : ''}${s.fit && !s.fit.natural ? ' ⚠' : ''}</span>
     </button>`;
   host.innerHTML = `
     <div class="rail-head"><h2>Meu time</h2><span class="team-score" title="Média de encaixe dos titulares">Encaixe ${score}/100</span></div>
@@ -790,6 +790,7 @@ function renderLineup() {
       ${lineup.formation === 'custom' ? '<button type="button" class="active">Personalizada</button>' : ''}
       ${Object.keys(FORMATIONS).map(f => `<button type="button" data-formation="${f}" class="${f === lineup.formation ? 'active' : ''}">${f}</button>`).join('')}
     </div>
+    <div class="formation-chips" role="group" aria-label="Fase"><button type="button" data-phase="com" class="${settings.ballPhase!=='sem'?'active':''}">Com bola</button><button type="button" data-phase="sem" class="${settings.ballPhase==='sem'?'active':''}">Sem bola</button></div>
     <div class="pitch" role="group" aria-label="Escalação ${lineup.formation}">
       <div class="pitch-lines" aria-hidden="true"></div>
       ${assignment.slots.map(slotBtn).join('')}
@@ -820,8 +821,7 @@ function renderLineup() {
         <div class="manager-picker">
           <label>Técnico
             <select id="mgr-select">${managerOptions(settings.managerId)}</select></label>
-          <label>Estilo do time
-            <select id="mgr-style">${TEAM_STYLES.map(st => { const pr = managerProficiency(mgr, st.id); return `<option value="${st.id}" ${settings.managerStyleId === st.id ? 'selected' : ''} ${pr == null ? 'disabled' : ''}>${st.name_pt} · prof. ${pr ?? 'a confirmar'}</option>`; }).join('')}</select></label>
+          <div class="mgr-grade" role="group" aria-label="Estilo do time">${TEAM_STYLES.map(st => { const pr = managerProficiency(mgr, st.id); return `<button type="button" data-mgr-style="${st.id}" class="${settings.managerStyleId === st.id ? 'active' : ''}" ${pr == null ? 'disabled' : ''}>${st.name_pt}<b>${pr ?? 'a confirmar'}</b></button>`; }).join('')}</div>
         </div>
       </div>
       ${mgr ? `<p><b>${esc(mgr.name)}</b> · ${esc(settings.managerStyle)} · prof. <b>${settings.managerProf}</b> · ${esc(mgr.boosts || '')}. Foto e proficiência automáticas — a ficha usa o mesmo técnico.</p>` : ''}
@@ -841,7 +841,7 @@ function renderLineup() {
       <div class="actions">
         ${lineup.formation === 'custom' ? '<button class="btn" id="lineup-reopt">Reotimizar encaixe</button>' : ''}
       </div>
-      ${alerts.length ? `<ul class="coach-alerts">${alerts.map(a => `<li class="alert-${a.level}">${a.level === 'alerta' ? '⚠' : a.level === 'dica' ? '💡' : 'ℹ'} ${esc(a.text)}</li>`).join('')}</ul>`
+      ${alerts.length ? `<ul class="coach-alerts">${alerts.map(a => `<li class="alert-${a.level}">${a.level === 'alerta' ? '⛔ ERRO' : a.level === 'dica' ? '⚠ ATENÇÃO' : 'ℹ INCOMPLETO'} ${esc(a.text)}</li>`).join('')}</ul>`
         : '<p class="hint">Nenhum alerta: todos na posição natural com estilo confirmado.</p>'}
       <details class="formation-ranking"><summary>Ranking das formações para seu elenco</summary>
         <ol>${ranked.map(r => `<li><b>${r.formation}</b> — encaixe ${r.score}/100</li>`).join('')}</ol>
@@ -881,9 +881,8 @@ function renderLineup() {
     savedFormations.splice(Number(b.dataset.formationDel), 1);
     await storage.put('formations:v1', savedFormations); renderLineup();
   }));
-  const ms = $('#mgr-style'), msel = $('#mgr-select');
+  const msel = $('#mgr-select'); host.querySelectorAll('[data-mgr-style]').forEach(b=>b.addEventListener('click', async()=>{await applyManager(settings.managerId,b.dataset.mgrStyle);renderLineup();})); host.querySelectorAll('[data-phase]').forEach(b=>b.addEventListener('click', async()=>{settings.ballPhase=b.dataset.phase;await storage.put('settings:v1',settings);renderLineup();}));
   if (msel) msel.addEventListener('change', async () => { await applyManager(msel.value); renderLineup(); });
-  if (ms) ms.addEventListener('change', async () => { await applyManager(settings.managerId, ms.value); renderLineup(); });
   host.querySelectorAll('[data-formation]').forEach(b => b.addEventListener('click', async () => {
     const prev = structuredClone({ formation: lineup.formation, slots: lineup.slots });
     lineup = { ...lineupFromAssignment(assignBest(pool, b.dataset.formation)), prev };
@@ -961,7 +960,7 @@ async function boot() {
   const themeSel = $('#theme-picker');
   if (themeSel) { themeSel.value = ({gramado:'prancheta',giz:'ardosia'})[settings.theme] || settings.theme;
     themeSel.addEventListener('change', async () => { settings.theme = themeSel.value; applyTheme(settings.theme); await storage.put('settings:v1', settings); }); }
-  for (const [id, key] of [['density-picker','density'],['text-picker','textSize'],['motion-picker','motion']]) {
+  for (const [id, key] of [['density-picker','density'],['text-picker','textSize'],['motion-picker','motion'],['logo-picker','logo'],['pitch-picker','pitchPattern'],['pin-picker','pinStyle']]) {
     const el = $('#'+id); if (!el) continue; el.value = settings[key] || el.value;
     el.addEventListener('change', async () => { settings[key] = el.value; applyTheme(settings.theme); await storage.put('settings:v1', settings); });
   }

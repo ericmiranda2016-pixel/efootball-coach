@@ -9,12 +9,17 @@
 </head>
 <body>
 <header><img class="brand-crest" src="icons/efutcoach-crest.svg" alt="eFutCoach" width="40" height="40"><h1>eFutCoach</h1><p id="data-version">carregando base…</p>
+<details class="aparencia"><summary aria-label="Aparência">Aparência</summary><div class="aparencia-sheet">
 <label class="theme-label">Tema <select id="theme-picker" aria-label="Tema do app">
 <option value="prancheta">Prancheta escura</option><option value="noturno">Noturno</option><option value="ardosia">Ardósia</option>
 </select></label>
 <label class="theme-label">Densidade <select id="density-picker" aria-label="Densidade"><option value="confortavel">Confortável</option><option value="compacta">Compacta</option></select></label>
 <label class="theme-label">Texto <select id="text-picker" aria-label="Tamanho do texto"><option value="normal">Normal</option><option value="grande">Grande</option></select></label>
-<label class="theme-label">Movimento <select id="motion-picker" aria-label="Movimento"><option value="normal">Normal</option><option value="reduzido">Reduzido</option></select></label></header>
+<label class="theme-label">Movimento <select id="motion-picker" aria-label="Movimento"><option value="normal">Normal</option><option value="reduzido">Reduzido</option></select></label>
+<label class="theme-label">Logo <select id="logo-picker" aria-label="Logo"><option value="completa">Completa</option><option value="nome">Só nome</option><option value="compacta">Compacta</option></select></label>
+<label class="theme-label">Campinho <select id="pitch-picker" aria-label="Campinho"><option value="vertical">Listras verticais</option><option value="horizontal">Listras horizontais</option><option value="liso">Liso</option></select></label>
+<label class="theme-label">Pinos <select id="pin-picker" aria-label="Pinos"><option value="overall">Overall + posição</option><option value="posicao">Só posição</option><option value="nome">Só nome</option></select></label>
+</div></details></header>
 <main>
   <section id="view-catalogo">
     <input id="search" type="search" placeholder="Pesquisar jogador — ex.: Messi, Neymar, Schmeichel…" aria-label="Pesquisar jogador no catálogo">
