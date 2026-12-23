@@ -132,7 +132,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v108"));
+  assert.ok(sw.includes("ef-coach-v109"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -1053,4 +1053,48 @@ test('.108 prints 20h: cartas piloto confirmadas, ficha travada, arraste sem rol
   assert.ok(css.includes('.pitch-slot{touch-action:none!important}'));
   assert.ok(css.includes('.pitch{touch-action:pan-y}'));
   assert.ok(app.includes('activateDrag'), 'mover a carta arma o arraste sem esperar');
+});
+
+import { matchPrintText, planPrintImport, pruneLineup, visiblePilotCards } from '../engine/squad-import.js';
+test('.109 remover do elenco + importar print do time (titulares e reservas)', () => {
+  const rows = [
+    ['1','Kylian Mbappé','CF','ballon_dor',107,'mbappe-ballon-dor'],
+    ['2','Kylian Mbappé','CF','featured',99,'mbappe-featured'],
+    ['3','Peter Schmeichel','GK','epic',107,'schmeichel-epic'],
+    ['4','Patrick Vieira','DMF','epic',105,'vieira-epic'],
+    ['5','Rui Costa','AMF','epic',104,'rui-costa-epic'],
+    ['6','Rodri','DMF','highlight',101,'rodri-highlight'],
+    ['7','Lamine Yamal','RWF','show_time',106,'yamal-show-time'],
+    ['8','Diego Costa','CF','epic',108,'diego-costa-epic'],
+  ];
+  // OCR imperfeito: acento some, 1 letra errada, overall e posicao junto
+  const ocr = 'CA 107 Mbappe  GOL 107 Schmeichel  VOL 105 Viera  MAT 104 Rui Costa  VOL 101 Rodri  PTD 106 Yamal';
+  const hits = matchPrintText(rows, ocr);
+  const names = hits.map(h => h.row[1]);
+  assert.ok(names.includes('Kylian Mbappé'), names.join(','));
+  assert.ok(names.includes('Peter Schmeichel') && names.includes('Patrick Vieira'));
+  assert.ok(names.includes('Rui Costa') && names.includes('Rodri') && names.includes('Lamine Yamal'));
+  // versao escolhida pelo overall do print (107, nao a 99)
+  assert.equal(hits.find(h => h.row[1] === 'Kylian Mbappé').row[0], '1');
+  assert.equal(hits.find(h => h.row[1] === 'Kylian Mbappé').printedOverall, 107);
+  assert.ok(!names.includes('Diego Costa'), 'mesmo sobrenome nao entra junto');
+  // plano: 11 titulares max, resto reserva, sem duplicar carta nem jogador
+  const many = Array.from({ length: 15 }, (_, i) => ({ row: [String(100 + i), 'Jogador ' + i, 'CMF', 'epic', 100, 'j' + i], role: i < 12 ? 'titular' : 'reserva', score: 100 - i }));
+  const plan = planPrintImport([...many, many[0]]);
+  assert.equal(plan.starters.length, 11);
+  assert.equal(plan.bench.length, 4); // 12o titular vira reserva + 3 reservas
+  assert.equal(new Set([...plan.starters, ...plan.bench].map(x => x.row[0])).size, 15);
+  // remocao: piloto oculto persiste, escalacao nao aponta pra carta removida
+  const pilotCards = [{ card_id: 'a' }, { card_id: 'b' }];
+  assert.deepEqual(visiblePilotCards(pilotCards, ['a']).map(c => c.card_id), ['b']);
+  const lineup = { formation: '4-3-3', slots: [{ pos: 'CF', x: 50, y: 10, cardId: 'a' }, { pos: 'GK', x: 50, y: 87, cardId: 'b' }], prev: null };
+  const pruned = pruneLineup(lineup, ['a']);
+  assert.equal(pruned.slots[0].cardId, null);
+  assert.equal(pruned.slots[1].cardId, 'b');
+  const app = read('js/app.js'), html = read('index.html'), sw = read('sw.js'), storage = read('engine/storage.js');
+  assert.ok(html.includes('print-import') && html.includes('Importar print do time'));
+  assert.ok(app.includes('squad:removed') && app.includes('data-remove-squad'));
+  assert.ok(app.includes('matchPrintText') && app.includes('planPrintImport'));
+  assert.ok(storage.includes('squad:removed'), 'backup aceita removidos');
+  assert.ok(sw.includes('ef-coach-v109') && sw.includes('engine/squad-import.js'));
 });

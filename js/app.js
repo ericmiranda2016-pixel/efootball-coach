@@ -10,6 +10,7 @@ import { decodeBooster } from '../engine/boosters.js';
 import { deriveClubNationPack, deriveClubNationSlug, nationFor, nationForCard } from '../engine/club.js';
 import { squadDiagnosis, boosterGain } from '../engine/diagnosis.js';
 import { prioritize, recordOutcome } from '../engine/coach-ai.js';
+import { matchPrintText, planPrintImport, pruneLineup, visiblePilotCards } from '../engine/squad-import.js';
 import { TEAM_STYLES, styleNamePt, styleIdFromPt, findManager, managerProficiency, bestManagerStyle } from '../engine/managers.js';
 const $ = s => document.querySelector(s);
 // Trava o fundo com a ficha aberta: iOS ignora overflow:hidden no body,
@@ -34,7 +35,7 @@ function unlockBodyScroll() {
 const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 let cards = [], filter = 'all', styleNames = {}, photos = {}, thresholds = [], builds = {}, tacticalRules = null, skillCounts = {}, coachMemory = {}, skillCat = 'todos';
-let catalogRows = null, catalogShown = 24, squadRows = [], packView = null, managers = [], lineup = null, selectedSlot = null, justDragged = false, compareIds = [], settings = { theme: 'prancheta', density: 'confortavel', textSize: 'normal', motion: 'normal', logo: 'completa', pitchPattern: 'vertical', pinStyle: 'overall', ballPhase: 'com', managerId: 'mikel-arteta-2026-11-12', managerStyleId: 'long_ball_counter', managerStyle: 'Contra-ataque', managerProf: 90 }, favorites = [], savedFormations = []; // packView: {label, rows} // catálogo pesquisável + elenco do usuário (IndexedDB)
+let catalogRows = null, catalogShown = 24, squadRows = [], removedPilot = [], printDraft = null, packView = null, managers = [], lineup = null, selectedSlot = null, justDragged = false, compareIds = [], settings = { theme: 'prancheta', density: 'confortavel', textSize: 'normal', motion: 'normal', logo: 'completa', pitchPattern: 'vertical', pinStyle: 'overall', ballPhase: 'com', managerId: 'mikel-arteta-2026-11-12', managerStyleId: 'long_ball_counter', managerStyle: 'Contra-ataque', managerProf: 90 }, favorites = [], savedFormations = []; // packView: {label, rows} // catálogo pesquisável + elenco do usuário (IndexedDB)
 const TYPE_PT = { epic:'Epic', big_time:'Big Time', show_time:'Show Time', highlight:'Highlight', trending:'Trending', standard:'Standard', ballon_dor:'Bola de Ouro', featured:'Featured', legendary:'Legendary' };
 const POS_PT = { GK:'GOL', RB:'LD', LB:'LE', CB:'ZC', DMF:'VOL', CMF:'MLG', AMF:'MAT', SS:'SA', CF:'CA', RWF:'PTD', LWF:'PTE', RMF:'MLD', LMF:'MLE' };
 const ATTR_PT = { attacking_awareness:'Talento Ofensivo', ball_control:'Controle de Bola', dribbling:'Drible', tight_possession:'Condução Firme', low_pass:'Passe Rasteiro', lofted_pass:'Passe Alto', finishing:'Finalização', heading:'Cabeceio', set_piece_taking:'Cobrança de Bola Parada', curl:'Curva', speed:'Velocidade', acceleration:'Aceleração', kicking_power:'Força do Chute', jumping:'Salto', physical_contact:'Contato Físico', balance:'Equilíbrio', stamina:'Resistência', defensive_awareness:'Talento Defensivo', tackling:'Desarme', aggression:'Agressividade', defensive_engagement:'Dedicação Defensiva', gk_awareness:'Talento do GO', gk_catching:'Firmeza do GO', gk_clearing:'Defesa do GO', gk_reflexes:'Reflexos do GO', gk_reach:'Alcance do GO' };
@@ -114,6 +115,7 @@ function prettyVersion(c) {
   return v.replace(/\b\w/g, ch => ch.toUpperCase()) || 'Versão do catálogo';
 }
 const pilotByArtId = () => new Map(cards.map(c => [c.external_refs?.efhub_id, c]).filter(([k]) => k));
+const visibleCards = () => visiblePilotCards(cards, removedPilot);
 function catalogCard(row) { return pilotByArtId().get(row[0]) || rowToCard(row); }
 function rowHTML(c) {
   const pos = esc(POS_PT[c.position_main] || c.position_main || '');
@@ -137,7 +139,7 @@ function railHTML(title, sub, cardsHtml, extra = '') {
 function renderDiscovery() {
   const host = $('#discovery');
   if (!catalogRows) { host.innerHTML = ''; return; }
-  const mine = [...cards, ...squadRows.map(row => catalogCard(row))].sort((a, b) => (b.overall_max_confirmed || 0) - (a.overall_max_confirmed || 0));
+  const mine = [...visibleCards(), ...squadRows.map(row => catalogCard(row))].sort((a, b) => (b.overall_max_confirmed || 0) - (a.overall_max_confirmed || 0));
   const packs = recentPacks(catalogRows, 3, 12);
   host.innerHTML =
     `<section class="rail-section"><div class="rail-head"><h2>Maiores overalls</h2></div>
@@ -162,7 +164,7 @@ function render() {
   $('#discovery').hidden = !discovering;
   if (!catalogRows) {
     $('#catalog-status').textContent = 'Carregando catálogo de cartas…';
-    $('#cards').innerHTML = cards.map(cardHTML).join('');
+    $('#cards').innerHTML = visibleCards().map(cardHTML).join('');
   } else {
     if (discovering) renderDiscovery();
     // Ordena pelo overall EXIBIDO (carta piloto pode diferir 1 ponto do índice).
@@ -189,9 +191,12 @@ function render() {
   const favHost = $('#favorites');
   if (favHost) favHost.innerHTML = favCards.length
     ? `<div class="rail-head"><h2>★ Favoritas</h2><span>${favCards.length}</span></div><div class="grid">${favCards.map(cardHTML).join('')}</div>` : '';
-  $('#squad').innerHTML = [...cards, ...added]
+  const squadSeen = new Set();
+  $('#squad').innerHTML = [...visibleCards(), ...added]
+    .filter(c => !squadSeen.has(c.card_id) && squadSeen.add(c.card_id))
     .sort((a, b) => (b.overall_max_confirmed || 0) - (a.overall_max_confirmed || 0))
-    .map(cardHTML).join('');
+    .map((c, i) => `<div class="squad-cell">${cardHTML(c, i)}<button type="button" class="squad-remove" data-remove-squad="${esc(c.card_id)}" aria-label="Remover ${esc(c.player_name)} do elenco">✕</button></div>`).join('')
+    || '<p class="hint">Elenco vazio — adicione cartas do catálogo ou importe o print do seu time.</p>';
 }
 function attrRows(c, keys) {
   const a = c.base_attributes || {};
@@ -409,7 +414,17 @@ function openDetail(cardId) {
   if (artIdC) {
     const row = (catalogRows || []).find(r => r[0] === artIdC) || squadRows.find(r => r[0] === artIdC);
     const isPilot = cards.some(x => x.card_id === c.card_id);
-    if (row && !isPilot) {
+    if (isPilot && !removedPilot.includes(c.card_id)) {
+      sa.innerHTML = '<button class="btn danger" id="squad-toggle">Remover do meu elenco</button>';
+      $('#squad-toggle').addEventListener('click', async () => { await removeFromElenco(c); closeAll(); });
+    } else if (isPilot && removedPilot.includes(c.card_id)) {
+      sa.innerHTML = '<button class="btn" id="squad-toggle">＋ Adicionar ao meu elenco</button>';
+      $('#squad-toggle').addEventListener('click', async () => {
+        removedPilot = removedPilot.filter(id => id !== c.card_id);
+        await storage.put('squad:removed', removedPilot);
+        render(); renderLineup(); openDetail(c.card_id);
+      });
+    } else if (row && !isPilot) {
       const mine = inSquad(squadRows, artIdC);
       sa.innerHTML = mine
         ? '<button class="btn danger" id="squad-toggle">Remover do meu elenco</button>'
@@ -419,8 +434,6 @@ function openDetail(cardId) {
         await storage.put('squad:added', squadRows);
         render(); openDetail(c.card_id);
       });
-    } else if (isPilot) {
-      sa.innerHTML = '<p class="hint">Carta do elenco piloto do Eric.</p>';
     }
   }
   const cmpBtn = $('#compare-toggle');
@@ -744,7 +757,11 @@ const withBuild = c => { const b = builds[c.card_id]?.list?.[0] || builds[c.card
   if (!b?.alloc || !c.base_attributes) return c;
   const eff = effectiveAttributes(c, b.alloc, { proficiency: 0, thresholds });
   return { ...c, base_attributes: Object.fromEntries(Object.entries(eff).map(([k,v]) => [k, v.effective])), _withBuild: true }; };
-const squadCards = () => [...cards.map(withBuild), ...squadRows.map(row => { const c = catalogCard(row); const id = c.catalog_id; if (id && detailCache[id] && !c.base_attributes) applyDetail(c, detailCache[id]); return withBuild(c); })];
+const squadCards = () => {
+  const seen = new Set();
+  return [...visibleCards().map(withBuild), ...squadRows.map(row => { const c = catalogCard(row); const id = c.catalog_id; if (id && detailCache[id] && !c.base_attributes) applyDetail(c, detailCache[id]); return withBuild(c); })]
+    .filter(c => !seen.has(c.card_id) && seen.add(c.card_id));
+};
 function lineupFromAssignment(a) {
   return { formation: a.formation,
     slots: a.slots.map(s => ({ pos: s.pos, x: s.x, y: s.y, cardId: s.card?.card_id || null })),
@@ -1078,6 +1095,211 @@ function renderLineup() {
 }
 
 
+
+// ---- Remover do elenco + importar print do time (.109, pedido Eric) ----
+// Remover vale para carta adicionada e para o elenco piloto (fica oculto,
+// persistido em squad:removed, com Desfazer). Importar print: OCR roda no
+// aparelho (Tesseract baixado so ao usar; a imagem nao sai do celular),
+// casa nome+overall+posicao com o catalogo e abre conferencia editavel
+// (titular/reserva/trocar/excluir) antes de salvar qualquer coisa.
+async function removeFromElenco(c) {
+  const snapshot = { removedPilot: [...removedPilot], squadRows: [...squadRows],
+    lineup: lineup ? structuredClone(lineup) : null };
+  const artId = c.external_refs?.efhub_id;
+  if (cards.some(x => x.card_id === c.card_id) && !removedPilot.includes(c.card_id))
+    removedPilot = [...removedPilot, c.card_id];
+  if (artId) squadRows = removeFromSquad(squadRows, artId);
+  if (lineup) lineup = pruneLineup(lineup, [c.card_id, artId ? 'cat_' + artId : '']);
+  await storage.put('squad:removed', removedPilot);
+  await storage.put('squad:added', squadRows);
+  if (lineup) await storage.put('lineup:v1', lineup);
+  selectedSlot = null;
+  render(); renderLineup(); renderTools();
+  const msg = $('#elenco-msg');
+  if (msg) {
+    msg.innerHTML = `${esc(c.player_name)} saiu do elenco. <button type="button" class="btn" id="elenco-undo">Desfazer</button>`;
+    $('#elenco-undo')?.addEventListener('click', async () => {
+      removedPilot = snapshot.removedPilot; squadRows = snapshot.squadRows; lineup = snapshot.lineup;
+      await storage.put('squad:removed', removedPilot);
+      await storage.put('squad:added', squadRows);
+      if (lineup) await storage.put('lineup:v1', lineup);
+      msg.textContent = ''; render(); renderLineup(); renderTools();
+    });
+  }
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-remove-squad]');
+  if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  if (b.dataset.armed) {
+    const c = findCard(b.dataset.removeSquad);
+    if (c) await removeFromElenco(c);
+  } else {
+    b.dataset.armed = '1'; b.textContent = 'Remover?'; b.classList.add('armed');
+    setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = '✕'; b.classList.remove('armed'); } }, 3000);
+  }
+}, true);
+
+let tesseractLoading = null;
+function loadTesseract() {
+  if (window.Tesseract) return Promise.resolve(window.Tesseract);
+  if (!tesseractLoading) tesseractLoading = new Promise((res, rej) => {
+    const sc = document.createElement('script');
+    sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+    sc.onload = () => window.Tesseract ? res(window.Tesseract) : rej(new Error('ocr'));
+    sc.onerror = () => { tesseractLoading = null; rej(new Error('ocr')); };
+    document.head.appendChild(sc);
+  });
+  return tesseractLoading;
+}
+async function ocrPrint(file, onProgress) {
+  const bmp = await createImageBitmap(file);
+  const scale = Math.min(2, 1600 / bmp.width);
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(bmp.width * scale); canvas.height = Math.round(bmp.height * scale);
+  const ctx = canvas.getContext('2d');
+  ctx.filter = 'grayscale(1) contrast(1.25)';
+  ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+  const Tesseract = await loadTesseract();
+  const { data } = await Tesseract.recognize(canvas, 'eng', {
+    logger: m => { if (m.status === 'recognizing text') onProgress(Math.round(m.progress * 100)); },
+  });
+  return data.text || '';
+}
+function renderPrintDraft() {
+  const host = $('#print-host'); if (!host) return;
+  if (!printDraft) { host.innerHTML = ''; return; }
+  const d = printDraft;
+  const plan = planPrintImport(d.items);
+  const inDraft = new Set(d.items.map(x => x.row[0]));
+  const results = d.query.trim() && catalogRows
+    ? searchCatalog(catalogRows, d.query, { limit: 24 }).page.filter(r => !inDraft.has(r[0])).slice(0, 8) : [];
+  host.innerHTML = `<section class="print-import" aria-label="Conferir time do print">
+    <h3>📷 Time do print — confira antes de salvar</h3>
+    ${d.previewUrl ? `<img class="print-preview" src="${d.previewUrl}" alt="Print do time enviado">` : ''}
+    <p class="hint" role="status">${esc(d.status)}</p>
+    <div class="print-list">
+      ${d.items.map((x, i) => `<div class="print-row">
+        <img src="https://boooost.jp/img/p/${esc(x.row[0])}.webp" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
+        <span class="print-main"><b>${esc(x.row[1])}</b>
+        <small>${esc(POS_PT[x.row[2]] || x.row[2])} · Máx ${x.row[4]}${x.printedOverall ? ' · no print ' + x.printedOverall : ''} · ${esc(TYPE_PT[x.row[3]] || x.row[3])}</small></span>
+        <span class="print-role" role="group" aria-label="Papel de ${esc(x.row[1])}">
+          <button type="button" data-print-role="${i}:titular" class="${x.role !== 'reserva' ? 'active' : ''}">Titular</button>
+          <button type="button" data-print-role="${i}:reserva" class="${x.role === 'reserva' ? 'active' : ''}">Reserva</button>
+        </span>
+        <button type="button" class="btn" data-print-swap="${i}">Trocar</button>
+        <button type="button" class="btn danger" data-print-del="${i}" aria-label="Excluir ${esc(x.row[1])}">✕</button>
+      </div>`).join('') || '<p class="hint">Nenhuma carta reconhecida ainda — busque abaixo para montar manualmente.</p>'}
+    </div>
+    <label class="print-search-label">${d.swapIndex != null ? 'Trocar por qual carta?' : 'Adicionar carta (busca no catálogo)'}
+      <input id="print-search" type="search" placeholder="Nome do jogador…" value="${esc(d.query)}" aria-label="Buscar carta para o time do print"></label>
+    <div class="print-results">${results.map(r => `<button type="button" class="row-card" data-print-add="${esc(r[0])}">
+      <img class="row-art" src="https://boooost.jp/img/p/${esc(r[0])}.webp" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
+      <span class="row-main"><strong>${esc(r[1])}</strong><small>${esc(POS_PT[r[2]] || r[2])} · ${esc(TYPE_PT[r[3]] || r[3])}</small></span>
+      <span class="row-ovr-pill">${r[4]} OVR</span></button>`).join('')}</div>
+    <div class="actions">
+      <button type="button" class="btn primary" id="print-confirm" ${d.items.length ? '' : 'disabled'}>
+        Adicionar ao elenco — ${plan.starters.length} titulares + ${plan.bench.length} reservas</button>
+      <button type="button" class="btn" id="print-cancel">Cancelar</button>
+    </div>
+    <p class="hint">Com 11 titulares, a escalação do Time já sai montada (formação do print se lida, senão a de melhor encaixe). Nada é salvo antes de confirmar.</p>
+  </section>`;
+  host.querySelectorAll('[data-print-role]').forEach(b => b.addEventListener('click', () => {
+    const [i, role] = b.dataset.printRole.split(':');
+    d.items[Number(i)].role = role; renderPrintDraft();
+  }));
+  host.querySelectorAll('[data-print-del]').forEach(b => b.addEventListener('click', () => {
+    d.items.splice(Number(b.dataset.printDel), 1); d.swapIndex = null; renderPrintDraft();
+  }));
+  host.querySelectorAll('[data-print-swap]').forEach(b => b.addEventListener('click', () => {
+    d.swapIndex = Number(b.dataset.printSwap); d.query = ''; renderPrintDraft();
+    $('#print-search')?.focus();
+  }));
+  host.querySelectorAll('[data-print-add]').forEach(b => b.addEventListener('click', () => {
+    const row = (catalogRows || []).find(r => r[0] === b.dataset.printAdd);
+    if (!row) return;
+    if (d.swapIndex != null && d.items[d.swapIndex]) {
+      d.items[d.swapIndex] = { ...d.items[d.swapIndex], row, printedOverall: null };
+      d.swapIndex = null;
+    } else {
+      d.items.push({ row, role: d.items.filter(x => x.role !== 'reserva').length < 11 ? 'titular' : 'reserva', printedOverall: null });
+    }
+    d.query = ''; renderPrintDraft();
+  }));
+  const search = $('#print-search');
+  if (search) search.addEventListener('input', () => {
+    d.query = search.value;
+    const pos = search.selectionStart;
+    renderPrintDraft();
+    const again = $('#print-search');
+    if (again) { again.focus(); again.setSelectionRange(pos, pos); }
+  });
+  $('#print-cancel')?.addEventListener('click', () => {
+    if (d.previewUrl) URL.revokeObjectURL(d.previewUrl);
+    printDraft = null; renderPrintDraft();
+  });
+  $('#print-confirm')?.addEventListener('click', confirmPrintImport);
+}
+async function confirmPrintImport() {
+  const d = printDraft; if (!d) return;
+  const plan = planPrintImport(d.items);
+  const pilotByArt = pilotByArtId();
+  for (const item of [...plan.starters, ...plan.bench]) {
+    const pilot = pilotByArt.get(item.row[0]);
+    if (pilot) {
+      // Carta do piloto: volta ao elenco em vez de duplicar.
+      removedPilot = removedPilot.filter(id => id !== pilot.card_id);
+      squadRows = removeFromSquad(squadRows, item.row[0]);
+    } else {
+      squadRows = addToSquad(squadRows, item.row);
+    }
+  }
+  await storage.put('squad:added', squadRows);
+  await storage.put('squad:removed', removedPilot);
+  squadDetailsLoaded = false;
+  let mounted = false;
+  if (plan.starters.length === 11) {
+    const starterCards = plan.starters.map(x => catalogCard(x.row));
+    const formation = d.formation && FORMATIONS[d.formation]
+      ? d.formation : evaluateFormations(starterCards)[0].formation;
+    const prev = lineup ? structuredClone({ formation: lineup.formation, slots: lineup.slots }) : null;
+    lineup = { ...lineupFromAssignment(assignBest(starterCards, formation)), prev };
+    selectedSlot = null;
+    await saveLineup();
+    mounted = true;
+  }
+  if (d.previewUrl) URL.revokeObjectURL(d.previewUrl);
+  printDraft = null; renderPrintDraft();
+  render(); renderLineup(); renderTools();
+  const msg = $('#elenco-msg');
+  if (msg) msg.textContent = `Time importado ✓ ${plan.starters.length} titulares + ${plan.bench.length} reservas no elenco${mounted ? ' e escalação montada no Time' : ''}.`;
+  if (mounted) setView('time');
+}
+async function startPrintImport(file) {
+  if (!file) return;
+  printDraft = { items: [], previewUrl: URL.createObjectURL(file), query: '', swapIndex: null,
+    formation: null, status: 'Lendo o print no aparelho… (primeira vez baixa o leitor)' };
+  renderPrintDraft();
+  $('#print-host')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  try {
+    if (!catalogRows) throw new Error('catalogo');
+    const text = await ocrPrint(file, pct => {
+      if (printDraft) { printDraft.status = `Lendo o print… ${pct}%`; renderPrintDraft(); }
+    });
+    const hits = matchPrintText(catalogRows, text);
+    const formationMatch = text.match(/\b[3-5]-\d-\d(?:-\d)?\b/);
+    printDraft.formation = formationMatch && FORMATIONS[formationMatch[0]] ? formationMatch[0] : null;
+    printDraft.items = hits.map((h, i) => ({ row: h.row, printedOverall: h.printedOverall,
+      role: i < 11 ? 'titular' : 'reserva' }));
+    printDraft.status = hits.length
+      ? `${hits.length} carta(s) reconhecida(s)${printDraft.formation ? ' · formação ' + printDraft.formation : ''}. Confira nome, versão e papel — a leitura pode errar.`
+      : 'Não reconheci cartas neste print. Tente o print da tela do time (titulares + reservas) ou busque manualmente abaixo.';
+  } catch {
+    printDraft.status = 'Não consegui ler o print (sem internet para baixar o leitor, ou imagem inválida). Busque as cartas manualmente abaixo — o resto funciona igual.';
+  }
+  renderPrintDraft();
+}
+
 // ---- Ferramentas + Registro de habilidades (foto Eric 23/12) ----
 // Vocabulario = habilidades presentes nas fichas locais (LABO PT).
 const SKILL_GROUPS = [
@@ -1107,7 +1329,7 @@ function renderTools() {
       <button type="button" class="tool-card" data-tool="comparar"><span class="tool-ico blue">👥</span><b>Comparar</b><small>${compareIds.length ? compareIds.length + ' carta(s) pronta(s)' : 'Escolha cartas na ficha'}</small></button>
       <button type="button" class="tool-card" data-tool="habilidades"><span class="tool-ico amber">👟</span><b>Registro de habilidades</b><small>Habilidades pra treinar</small></button>
       <button type="button" class="tool-card" data-tool="pacotes"><span class="tool-ico orange">▦</span><b>Pacotes recentes</b><small>Lotes mais novos do catálogo</small></button>
-      <button type="button" class="tool-card" data-tool="elenco"><span class="tool-ico pink">♥</span><b>Meu elenco</b><small>${cards.length + squadRows.length} cartas · ${favorites.length} favorita(s)</small></button>
+      <button type="button" class="tool-card" data-tool="elenco"><span class="tool-ico pink">♥</span><b>Meu elenco</b><small>${squadCards().length} cartas · ${favorites.length} favorita(s)</small></button>
     </div>
     <h3 class="tools-lib">Biblioteca</h3>
     <div class="tool-list">
@@ -1161,7 +1383,7 @@ async function boot() {
   try { tacticalRules = await (await fetch('data/meta/tactical_rules.json')).json(); } catch {}
   try {
     const all = await storage.exportAll();
-    for (const [k, v] of Object.entries(all || {})) { if (k.startsWith('photo:')) photos[k.slice(6)] = v; if (k.startsWith('build:')) builds[k.slice(6)] = v; if (k === 'squad:added' && Array.isArray(v)) squadRows = v; if (k === 'lineup:v1') lineup = v; if (k === 'settings:v1' && v) settings = { ...settings, ...v }; if (k === 'favorites:v1' && Array.isArray(v)) favorites = v; if (k === 'formations:v1' && Array.isArray(v)) savedFormations = v; if (k === 'skills:v1' && v && typeof v === 'object') skillCounts = v; if (k === 'coach-memory:v1' && v && typeof v === 'object') coachMemory = v; }
+    for (const [k, v] of Object.entries(all || {})) { if (k.startsWith('photo:')) photos[k.slice(6)] = v; if (k.startsWith('build:')) builds[k.slice(6)] = v; if (k === 'squad:added' && Array.isArray(v)) squadRows = v; if (k === 'squad:removed' && Array.isArray(v)) removedPilot = v; if (k === 'lineup:v1') lineup = v; if (k === 'settings:v1' && v) settings = { ...settings, ...v }; if (k === 'favorites:v1' && Array.isArray(v)) favorites = v; if (k === 'formations:v1' && Array.isArray(v)) savedFormations = v; if (k === 'skills:v1' && v && typeof v === 'object') skillCounts = v; if (k === 'coach-memory:v1' && v && typeof v === 'object') coachMemory = v; }
   } catch { /* sem IndexedDB: app segue sem foto local */ }
   const types = ['all', 'epic', 'big_time', 'show_time', 'highlight', 'trending', 'featured', 'legendary', 'standard'];
   $('#chips').innerHTML = types.map(t => `<button data-t="${t}" class="${t === 'all' ? 'active' : ''}">${t === 'all' ? 'Todas' : TYPE_PT[t] || t}</button>`).join('');
@@ -1181,6 +1403,7 @@ async function boot() {
   }
   const doExport = async () => { const all = await storage.exportAll(); const blob = new Blob([JSON.stringify(all, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'efootball-coach-backup.json'; a.click(); URL.revokeObjectURL(a.href); };
   $('#elenco-export')?.addEventListener('click', doExport);
+  $('#print-import')?.addEventListener('change', e => { startPrintImport(e.target.files[0]); e.target.value = ''; });
   $('#elenco-import')?.addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; try { await storage.importAll(JSON.parse(await f.text())); location.reload(); } catch { $('#elenco-msg').textContent = 'Arquivo inválido — nada foi importado.'; } });
   render(); renderLineup(); renderTools();
   try {

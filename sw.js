@@ -1,11 +1,11 @@
 // eFootball Coach — atualização confiável (22/12/2026)
 // Regras: shell e dados SEMPRE network-first (revalidando HTTP cache);
 // cache é só fallback offline. Nunca apaga IndexedDB (elenco/fichas/fotos).
-const CACHE = 'ef-coach-v108';
+const CACHE = 'ef-coach-v109';
 const ART_CACHE = 'ef-coach-art-v1';
 const SHELL = ['./', 'index.html', 'css/app.css', 'js/app.js', 'manifest.json',
   'engine/media.js', 'engine/storage.js', 'engine/budget.js', 'engine/progression.js', 'engine/migrations.js', 'engine/catalog.js',
-  'engine/coach.js','engine/roles.js', 'engine/lineup.js', 'engine/discovery.js', 'engine/boosters.js', 'engine/club.js', 'engine/managers.js', 'engine/diagnosis.js', 'icons/efutcoach-crest.svg'];
+  'engine/coach.js','engine/roles.js', 'engine/lineup.js', 'engine/discovery.js', 'engine/boosters.js', 'engine/club.js', 'engine/managers.js', 'engine/diagnosis.js','engine/coach-ai.js','engine/squad-import.js', 'icons/efutcoach-crest.svg'];
 self.addEventListener('install', e => e.waitUntil(
   caches.open(CACHE).then(c => c.addAll(SHELL))
   // Sem skipWaiting aqui: o SW novo espera e a página mostra
