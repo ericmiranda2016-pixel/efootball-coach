@@ -132,7 +132,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v45"));
+  assert.ok(sw.includes("ef-coach-v46"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -455,4 +455,10 @@ test('Tema1: Bateu com o jogo confere 3 valores', () => {
   assert.ok(app.includes('Bateu com o jogo?'));
   assert.ok(app.includes('id="check-run"'));
   assert.ok(app.includes('conferida neste aparelho'));
+});
+
+test('Tarefa1: indicador dock 3 abas e topo uma linha', () => {
+  const css = readFileSync(new URL('../css/app.css', import.meta.url), 'utf8');
+  assert.ok(css.includes('width:calc((100% - 12px)/3)'));
+  assert.ok(css.includes('header{padding:10px 16px 8px'));
 });
