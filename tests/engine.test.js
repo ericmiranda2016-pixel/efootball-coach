@@ -132,7 +132,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v100"));
+  assert.ok(sw.includes("ef-coach-v101"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -884,4 +884,10 @@ test('.100 fonte unica diagnostico: fora de posicao sem duplicar lista antiga', 
   const d = squadDiagnosis(assignment, {});
   assert.equal(d.alerts.filter(a => a.id === 'out_of_position_drop').length, 1);
   assert.equal(d.alerts[0].severity, 'yellow'); // 67 >= 65: ATENCAO, nao ERRO
+});
+
+test('.101 Time rola: campinho pan-y, arraste so apos segurar', () => {
+  const css = read('css/app.css');
+  assert.ok(css.includes('.pitch{touch-action:pan-y}'));
+  assert.ok(css.includes('.pitch-slot{touch-action:pan-y!important}'));
 });

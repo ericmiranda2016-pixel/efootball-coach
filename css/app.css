@@ -662,3 +662,7 @@ button,summary,.btn,.chip{min-height:44px}
 .diag-card p{margin:2px 0;font-size:14px}
 .diag-card .diag-adj{color:var(--brass);font-weight:700}
 .booster-gain{color:var(--sem-ok);font-weight:800}
+
+/* .101 Time nao rolava: pitch touch-action none travava rolagem vertical; pan-y libera, arraste arma apos segurar 190ms (JS poe none) */
+.pitch{touch-action:pan-y}
+.pitch-slot{touch-action:pan-y!important}
