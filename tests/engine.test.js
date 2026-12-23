@@ -132,7 +132,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v79"));
+  assert.ok(sw.includes("ef-coach-v80"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -409,6 +409,21 @@ test('ímpeto fixo: bloco C (1104–1120, 17 regulares +3) e temáticos confirma
   assert.equal(decodeBooster(1181), 'Offence Creator +3');
   assert.equal(decodeBooster(1193), 'Offence Creator +4'); // Sócrates
   assert.equal(decodeBooster(1200), 'Stealing +4');
+  assert.equal(decodeBooster(1186), 'Breakthrough +3');
+  assert.equal(decodeBooster(1178), 'Regista +3');
+  assert.equal(decodeBooster(1163), 'Stealing +3');
+  assert.equal(decodeBooster(1192), 'Accuracy +4');
+  assert.equal(decodeBooster(1194), 'Ball Protection +4');
+  assert.equal(decodeBooster(1132), 'Total Package +3');
+  assert.equal(decodeBooster(1141), 'Accuracy +2');
+  assert.equal(decodeBooster(1196), 'Counter +4');
+  assert.equal(decodeBooster(1191), 'Rebuilding +4');
+  assert.equal(decodeBooster(1199), 'Off the Ball +4');
+  assert.equal(decodeBooster(1147), 'Breakthrough +2');
+  assert.equal(decodeBooster(1185), 'Aerial Block +3');
+  assert.equal(decodeBooster(1143), 'Ball Protection +2');
+  assert.equal(decodeBooster(1190), 'Regista +4');
+  assert.equal(decodeBooster(1197), 'Aerial Block +4');
   assert.equal(decodeBooster(1224), null); // sem confirmação: a confirmar, sem chute
 });
 
