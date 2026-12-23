@@ -576,3 +576,6 @@ header{padding:10px 16px 6px;border-bottom:1px solid var(--chalk-line)}
 /* P6 comparador */
 .compare-table td.win{color:var(--brass);font-weight:800}
 .compare-table th,.compare-table td{border-bottom:1px solid var(--chalk-line)}
+
+.compare-table td.cmp-best{color:var(--brass)}
+.cmp-delta.up{color:var(--brass)}
