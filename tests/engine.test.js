@@ -132,7 +132,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v50"));
+  assert.ok(sw.includes("ef-coach-v51"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -478,4 +478,11 @@ test('Tarefa4: banco recolhivel e campo cabe na tela', () => {
   const css = readFileSync(new URL('../css/app.css', import.meta.url), 'utf8');
   assert.ok(app.includes('class="bench-sheet"'));
   assert.ok(css.includes('max-height:62dvh'));
+});
+
+test('T1: max referencia LABO e overall do jogo salvo', () => {
+  const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
+  assert.ok(app.includes('referência LABO'));
+  assert.ok(app.includes('gameovr:'));
+  assert.ok(app.includes('No seu jogo'));
 });

@@ -201,7 +201,7 @@ function detailHTML(c) {
       <div class="ovr-legend" title="Overall base no nível 1 e máximo confirmado">
         <span><small>Base</small><strong>${c.overall_base ?? '—'}</strong></span>
         <span class="ovr-arrow">→</span>
-        <span><small>Máx</small><strong>${c.overall_max_confirmed ?? '—'}</strong></span>
+        <span><small>Máx · referência LABO</small><strong>${c.overall_max_confirmed ?? '—'}</strong></span><span id="game-ovr"></span>
       </div>
     </header>
     <nav class="ficha-tabs" role="tablist" aria-label="Seções da ficha">
@@ -347,6 +347,7 @@ function openDetail(cardId) {
     photos[c.card_id] = dataUrl; render(); openDetail(c.card_id);
   });
   renderSimulator(c);
+  storage.get('gameovr:' + c.card_id).then(v => { const el = $('#game-ovr'); if (el && v?.value) el.innerHTML = `<small>No seu jogo</small><strong>${Number(v.value)}</strong>`; }).catch(() => {});
   const sa = $('#squad-actions');
   const artIdC = c.external_refs?.efhub_id;
   if (artIdC) {
@@ -535,7 +536,10 @@ function renderSimulator(c) {
       out.textContent = diffs.length
         ? 'Divergência: ' + diffs.map(([n, v, mine]) => `${n} jogo ${v} × app ${mine ?? '—'}`).join(' · ') + '. Ímpeto/técnico podem explicar — sem número inventado.'
         : 'Bateu ✓ Carta conferida neste aparelho.';
-      try { await storage.put('check:' + c.card_id, { at: new Date().toISOString(), pairs, ok: !diffs.length }); } catch {}
+      try { await storage.put('check:' + c.card_id, { at: new Date().toISOString(), pairs, ok: !diffs.length });
+        const ov = Number($('#check-ovr').value);
+        if (ov > 0) { await storage.put('gameovr:' + c.card_id, { value: ov, managerStyle: settings.managerStyle, proficiency: state.proficiency, at: new Date().toISOString() });
+          const el = $('#game-ovr'); if (el) el.innerHTML = `<small>No seu jogo</small><strong>${ov}</strong>`; } } catch {}
     });
     $('#build-share').addEventListener('click', async () => {
       const params = new URLSearchParams({ card: c.card_id });
