@@ -132,7 +132,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v35"));
+  assert.ok(sw.includes("ef-coach-v36"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -402,4 +402,11 @@ test('P1 integridade: ímpeto parcial avisado, sem número inventado', () => {
   assert.ok(app.includes('efeito não somado'));
   assert.ok(app.includes('sem ímpeto fixo'));
   assert.ok(app.includes('c.booster_code = slot1'));
+});
+
+test('P2 comparador diff: modo só diferenças com delta vs 1ª carta', () => {
+  const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
+  assert.ok(app.includes('Só diferenças'));
+  assert.ok(app.includes('cmp-delta'));
+  assert.ok(app.includes("compareIds = []; renderCompareTray();"));
 });

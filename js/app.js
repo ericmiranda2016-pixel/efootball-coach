@@ -560,35 +560,43 @@ function renderCompareTray() {
     <button class="btn primary" id="compare-open" ${compareIds.length < 2 ? 'disabled' : ''}>Comparar</button>
     <button class="btn" id="compare-clear">Limpar</button>
   </div>`;
-  $('#compare-clear').addEventListener('click', () => { compareIds = [], settings = { theme: 'gramado', managerStyle: 'Contra-ataque de Bola Longa', managerProf: 90 }, favorites = [], savedFormations = []; renderCompareTray(); });
+  $('#compare-clear').addEventListener('click', () => { compareIds = []; renderCompareTray(); });
   const open = $('#compare-open');
   if (open) open.addEventListener('click', openCompare);
 }
+let compareDiff = true;
 function openCompare() {
   const list = compareIds.map(findCard).filter(Boolean);
   if (list.length < 2) return;
   const host = $('#compare-host');
-  const keys = [...new Set(list.flatMap(c => Object.keys(c.base_attributes || {})))];
-  const cell = (c, k) => {
+  const allKeys = [...new Set(list.flatMap(c => Object.keys(c.base_attributes || {})))];
+  const differs = k => { const vs = list.map(c => c.base_attributes?.[k]); return vs.some(v => v == null) || new Set(vs).size > 1; };
+  const keys = compareDiff ? allKeys.filter(differs) : allKeys;
+  const cell = (c, k, i) => {
     const v = c.base_attributes?.[k];
     if (v == null) return '<td class="cmp-na">a confirmar</td>';
     const best = Math.max(...list.map(x => x.base_attributes?.[k] ?? -1));
-    return `<td class="${v === best ? 'cmp-best' : ''}"><b class="attr-val bg${tier(v)}">${v}</b></td>`;
+    const base = list[0].base_attributes?.[k];
+    const delta = compareDiff && i > 0 && base != null && v !== base
+      ? ` <small class="cmp-delta ${v > base ? 'up' : 'down'}">${v > base ? '+' : ''}${v - base}</small>` : '';
+    return `<td class="${v === best ? 'cmp-best' : ''}"><b class="attr-val bg${tier(v)}">${v}</b>${delta}</td>`;
   };
   host.innerHTML = `<div class="compare-page" role="dialog" aria-modal="true" aria-label="Comparação de cartas">
     <header class="ficha-top">
       <button class="icon-btn" id="compare-close" aria-label="Voltar">←</button>
       <div class="ficha-title"><h2>Comparar cartas</h2>
-      <p class="hint">Atributos base confirmados; maior valor de cada linha destacado.</p></div>
+      <p class="hint">Atributos base confirmados; maior valor de cada linha destacado.${compareDiff ? ' Diferença vs. 1ª carta ao lado do número.' : ''}</p></div>
+      <button class="btn" id="compare-mode">${compareDiff ? 'Ver tudo' : 'Só diferenças'}</button>
     </header>
     <div class="compare-scroll"><table class="compare-table">
       <thead><tr><th></th>${list.map(c => `<th>${esc(c.player_name)}<small>${esc(POS_PT[c.position_main] || c.position_main || '')} · Máx ${c.overall_max_confirmed ?? '—'}</small>
         <small>${esc(styleName(c.offensive_style_id))}</small></th>`).join('')}</tr></thead>
-      <tbody>${keys.map(k => `<tr><th>${esc(ATTR_PT[k] || k)}</th>${list.map(c => cell(c, k)).join('')}</tr>`).join('')
+      <tbody>${keys.map(k => `<tr><th>${esc(ATTR_PT[k] || k)}</th>${list.map((c, i) => cell(c, k, i)).join('')}</tr>`).join('')
         || '<tr><td colspan="5">Sem atributos confirmados para comparar — sem fonte, sem número inventado.</td></tr>'}</tbody>
     </table></div>
   </div>`;
   document.body.classList.add('hero-open');
+  $('#compare-mode').addEventListener('click', () => { compareDiff = !compareDiff; openCompare(); });
   $('#compare-close').addEventListener('click', () => {
     document.body.classList.remove('hero-open'); renderCompareTray();
   });
