@@ -713,7 +713,7 @@ function bindPitchDrag(pitchEl) {
         if (!drag || drag.idx !== idx) return;
         drag.active = true;
         slotEl.setPointerCapture(e.pointerId);
-        slotEl.classList.add('is-dragging');
+        slotEl.classList.add('is-dragging');document.body.classList.add('dragging');
         slotEl.style.touchAction = 'none';
         navigator.vibrate?.(10);
       }, 190) };
@@ -733,7 +733,7 @@ function bindPitchDrag(pitchEl) {
   const finish = async commit => {
     if (!drag) return;
     clearTimeout(drag.timer);
-    const { idx, x, y, active } = drag;
+    const { idx, x, y, active } = drag;document.body.classList.remove('dragging');
     drag = null;
     if (active && commit) {
       const prev = structuredClone({ formation: lineup.formation, slots: lineup.slots });

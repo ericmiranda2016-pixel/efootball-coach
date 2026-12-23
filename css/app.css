@@ -582,3 +582,10 @@ header{padding:10px 16px 6px;border-bottom:1px solid var(--chalk-line)}
 
 .compare-table td.cmp-best{background:rgba(198,161,91,.22)!important;color:var(--brass)!important}
 .compare-table td.cmp-best b{color:var(--brass)!important;background:transparent!important}
+
+/* bug arraste Eric 23/12 */
+html,body{touch-action:manipulation}
+.pitch{touch-action:none}
+.pitch-slot{touch-action:none!important}
+body.dragging{overflow:hidden;overscroll-behavior:none}
+.coach-hint,.disc-hint{font-size:11px;opacity:.75}
