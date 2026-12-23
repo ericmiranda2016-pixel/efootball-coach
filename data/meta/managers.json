@@ -1,0 +1,426 @@
+{
+ "schema_version": "1.0.0",
+ "source": "Catálogo público efootball.cz/en/managers conferido 2026-12-23; foto servida pela fonte, sem imagem no repo. Proficiência por estilo; null = a confirmar/não aplicável na fonte.",
+ "managers": [
+  {
+   "manager_id": "pep-guardiola-2026-12-17",
+   "name": "Pep Guardiola",
+   "release_date": "2026-12-17",
+   "photo_url": "https://supabase.efootball.cz/storage/v1/object/public/images/managers/1797767122275-tmtd993to6d.png",
+   "boosts": "Controle de Bola +1 · Condução Firme +1",
+   "proficiency": {
+    "possession": 71,
+    "quick_counter": 68,
+    "long_ball_counter": 55,
+    "out_wide": 90,
+    "long_ball": 52,
+    "overload": 90
+   }
+  },
+  {
+   "manager_id": "hansi-flick-2026-12-03",
+   "name": "Hansi Flick",
+   "release_date": "2026-12-03",
+   "photo_url": "https://supabase.efootball.cz/storage/v1/object/public/images/managers/1796425311469-onl1rez5j7a.png",
+   "boosts": "Finalização +1 · Consciência Ofensiva +1",
+   "proficiency": {
+    "possession": 90,
+    "quick_counter": 90,
+    "long_ball_counter": 65,
+    "out_wide": 60,
+    "long_ball": 51,
+    "overload": 70
+   }
+  },
+  {
+   "manager_id": "kawai-kenta-2026-11-26",
+   "name": "Kawai Kenta",
+   "release_date": "2026-11-26",
+   "photo_url": "https://supabase.efootball.cz/storage/v1/object/public/images/managers/1796425311729-hpyo4fczyn.png",
+   "boosts": "Passe Rasteiro +1 · Desarme +1",
+   "proficiency": {
+    "possession": 75,
+    "quick_counter": 85,
+    "long_ball_counter": 70,
+    "out_wide": 79,
+    "long_ball": 63,
+    "overload": 88
+   }
+  },
+  {
+   "manager_id": "matsuhashi-r-2026-11-26",
+   "name": "Matsuhashi R.",
+   "release_date": "2026-11-26",
+   "photo_url": "https://supabase.efootball.cz/storage/v1/object/public/images/managers/1796425311877-c3s2hwfbljm.png",
+   "boosts": "Consciência Ofensiva +1 · Consciência Defensiva +1",
+   "proficiency": {
+    "possession": 86,
+    "quick_counter": 88,
+    "long_ball_counter": 69,
+    "out_wide": 64,
+    "long_ball": 58,
+    "overload": 80
+   }
+  },
+  {
+   "manager_id": "arsene-wenger-2026-11-12",
+   "name": "Arsène Wenger",
+   "release_date": "2026-11-12",
+   "photo_url": "https://supabase.efootball.cz/storage/v1/object/public/images/managers/1794513270462-gbr7rwdfnyp.png",
+   "boosts": "Passe Rasteiro +1 · Força do Chute +1",
+   "proficiency": {
+    "possession": 90,
+    "quick_counter": 89,
+    "long_ball_counter": 66,
+    "out_wide": 63,
+    "long_ball": 57,
+    "overload": 79
+   }
+  },
+  {
+   "manager_id": "mikel-arteta-2026-11-12",
+   "name": "Mikel Arteta",
+   "release_date": "2026-11-12",
+   "photo_url": "https://supabase.efootball.cz/storage/v1/object/public/images/managers/1794513290428-31sat8dqbaq.png",
+   "boosts": "Consciência Ofensiva +1 · Drible +1",
+   "proficiency": {
+    "possession": 75,
+    "quick_counter": 65,
+    "long_ball_counter": 90,
+    "out_wide": 67,
+    "long_ball": 58,
+    "overload": 90
+   }
+  },
+  {
+   "manager_id": "adachi-ryo-2026-10-29",
+   "name": "Adachi Ryo",
+   "release_date": "2026-10-29",
+   "photo_url": "https://supabase.efootball.cz/storage/v1/object/public/images/managers/1796426245901-uhi0dybzou.png",
+   "boosts": "Passe Alto +1 · Força do Chute +1",
+   "proficiency": {
+    "possession": 68,
+    "quick_counter": 85,
+    "long_ball_counter": 64,
+    "out_wide": 88,
+    "long_ball": 60,
+    "overload": 75
+   }
+  },
+  {
+   "manager_id": "michael-skibbe-2026-10-29",
+   "name": "Michael Skibbe",
+   "release_date": "2026-10-29",
+   "photo_url": "https://supabase.efootball.cz/storage/v1/object/public/images/managers/1796426246212-uzzqi27itek.png",
+   "boosts": "Contato Físico +1 · Engajamento Defensivo +1",
+   "proficiency": {
+    "possession": 66,
+    "quick_counter": 78,
+    "long_ball_counter": 88,
+    "out_wide": 64,
+    "long_ball": 85,
+    "overload": 74
+   }
+  },
+  {
+   "manager_id": "niko-kovac-2026-10-22",
+   "name": "Niko Kovač",
+   "release_date": "2026-10-22",
+   "photo_url": "https://supabase.efootball.cz/storage/v1/object/public/images/managers/1792680263635-vntm9fjnnd.png",
+   "boosts": "Controle de Bola +1 · Engajamento Defensivo +1",
+   "proficiency": {
+    "possession": 90,
+    "quick_counter": 67,
+    "long_ball_counter": 59,
+    "out_wide": 89,
+    "long_ball": 53,
+    "overload": 57
+   }
+  },
+  {
+   "manager_id": "jurgen-klopp-2026-10-15",
+   "name": "Jürgen Klopp",
+   "release_date": "2026-10-15",
+   "photo_url": "https://supabase.efootball.cz/storage/v1/object/public/images/managers/1792053636126-24x0kocpxb1.png",
+   "boosts": "Consciência Defensiva +1 · Resistência +1",
+   "proficiency": {
+    "possession": 63,
+    "quick_counter": 90,
+    "long_ball_counter": 72,
+    "out_wide": 57,
+    "long_ball": 60,
+    "overload": 83
+   }
+  },
+  {
+   "manager_id": "cristian-chivu-2026-10-08",
+   "name": "Cristian Chivu",
+   "release_date": "2026-10-08",
+   "photo_url": "https://supabase.efootball.cz/storage/v1/object/public/images/managers/1791446152467-vjvw689kxfi.png",
+   "boosts": "Passe Alto +1 · Passe Rasteiro +1",
+   "proficiency": {
+    "possession": 51,
+    "quick_counter": 55,
+    "long_ball_counter": 70,
+    "out_wide": 90,
+    "long_ball": 90,
+    "overload": 56
+   }
+  },
+  {
+   "manager_id": "makino-tomoaki-2026-10-01",
+   "name": "Makino Tomoaki",
+   "release_date": "2026-10-01",
+   "photo_url": "https://supabase.efootball.cz/storage/v1/object/public/images/managers/1790889985587-6ef7vj3lk7u.png",
+   "boosts": "Desarme +1 · Consciência Ofensiva +1",
+   "proficiency": {
+    "possession": 65,
+    "quick_counter": 85,
+    "long_ball_counter": 76,
+    "out_wide": 64,
+    "long_ball": 59,
+    "overload": 88
+   }
+  },
+  {
+   "manager_id": "r-rodriguez-2026-10-01",
+   "name": "R. Rodríguez",
+   "release_date": "2026-10-01",
+   "photo_url": "https://supabase.efootball.cz/storage/v1/object/public/images/managers/1790890216600-qzmff0sdscs.png",
+   "boosts": "Condução Firme +1 · Equilíbrio +1",
+   "proficiency": {
+    "possession": 88,
+    "quick_counter": 74,
+    "long_ball_counter": 67,
+    "out_wide": 64,
+    "long_ball": 58,
+    "overload": 85
+   }
+  },
+  {
+   "manager_id": "jose-mourinho-2026-09-10",
+   "name": "José Mourinho",
+   "release_date": "2026-09-10",
+   "photo_url": "https://supabase.efootball.cz/storage/v1/object/public/images/managers/1789073608840-fu4kllb7tia.png",
+   "boosts": "Finalização +1 · Agressividade +1",
+   "proficiency": {
+    "possession": 62,
+    "quick_counter": 82,
+    "long_ball_counter": 90,
+    "out_wide": 67,
+    "long_ball": 75,
+    "overload": 59
+   }
+  },
+  {
+   "manager_id": "antonio-conte-2026-08-13",
+   "name": "Antonio Conte",
+   "release_date": "2026-08-13",
+   "photo_url": "https://supabase.efootball.cz/storage/v1/object/public/images/managers/1786626418443-3vlraoetnhh.png",
+   "boosts": "Consciência Defensiva +1 · Força do Chute +1",
+   "proficiency": {
+    "possession": 68,
+    "quick_counter": 90,
+    "long_ball_counter": 73,
+    "out_wide": 89,
+    "long_ball": 68,
+    "overload": 69
+   }
+  },
+  {
+   "manager_id": "frank-lampard-2026-08-13",
+   "name": "Frank Lampard",
+   "release_date": "2026-08-13",
+   "photo_url": "https://supabase.efootball.cz/storage/v1/object/public/images/managers/1786626425133-jo525ddvoln.png",
+   "boosts": "Passe Rasteiro +1 · Engajamento Defensivo +1",
+   "proficiency": {
+    "possession": 75,
+    "quick_counter": 60,
+    "long_ball_counter": 58,
+    "out_wide": 69,
+    "long_ball": 89,
+    "overload": 89
+   }
+  },
+  {
+   "manager_id": "d-deschamps-2026-06-11",
+   "name": "D. Deschamps",
+   "release_date": "2026-06-11",
+   "photo_url": "https://supabase.efootball.cz/storage/v1/object/public/images/managers/1781203675923-hrgxcqts73a.png",
+   "boosts": "Velocidade +1 · Controle de Bola +1",
+   "proficiency": {
+    "possession": 89,
+    "quick_counter": 68,
+    "long_ball_counter": 89,
+    "out_wide": 59,
+    "long_ball": 63,
+    "overload": null
+   }
+  },
+  {
+   "manager_id": "j-nagelsmann-2026-06-11",
+   "name": "J. Nagelsmann",
+   "release_date": "2026-06-11",
+   "photo_url": "https://supabase.efootball.cz/storage/v1/object/public/images/managers/1781203951710-bh13fjx408l.png",
+   "boosts": "Drible +1 · Contato Físico +1",
+   "proficiency": {
+    "possession": 62,
+    "quick_counter": 68,
+    "long_ball_counter": 89,
+    "out_wide": 59,
+    "long_ball": 89,
+    "overload": null
+   }
+  },
+  {
+   "manager_id": "ronald-koeman-2026-06-11",
+   "name": "Ronald Koeman",
+   "release_date": "2026-06-11",
+   "photo_url": "https://supabase.efootball.cz/storage/v1/object/public/images/managers/1781203818332-7vavu0gga0r.png",
+   "boosts": "Força do Chute +1 · Impulsão +1",
+   "proficiency": {
+    "possession": 60,
+    "quick_counter": 65,
+    "long_ball_counter": 89,
+    "out_wide": 89,
+    "long_ball": 69,
+    "overload": null
+   }
+  },
+  {
+   "manager_id": "v-montella-2026-06-11",
+   "name": "V. Montella",
+   "release_date": "2026-06-11",
+   "photo_url": "https://supabase.efootball.cz/storage/v1/object/public/images/managers/1781204073946-wti25ag8zrh.png",
+   "boosts": "Aceleração +1 · Condução Firme +1",
+   "proficiency": {
+    "possession": 61,
+    "quick_counter": 89,
+    "long_ball_counter": 58,
+    "out_wide": 89,
+    "long_ball": 68,
+    "overload": null
+   }
+  },
+  {
+   "manager_id": "r-martinez-2026-06-04",
+   "name": "R. Martínez",
+   "release_date": "2026-06-04",
+   "photo_url": "https://supabase.efootball.cz/storage/v1/object/public/images/managers/1780600763696-uqqh2uz1ay9.png",
+   "boosts": "Finalização +1 · Consciência Ofensiva +1",
+   "proficiency": {
+    "possession": 58,
+    "quick_counter": 90,
+    "long_ball_counter": 70,
+    "out_wide": 64,
+    "long_ball": 89,
+    "overload": null
+   }
+  },
+  {
+   "manager_id": "t-tuchel-2026-06-04",
+   "name": "T. Tuchel",
+   "release_date": "2026-06-04",
+   "photo_url": "https://supabase.efootball.cz/storage/v1/object/public/images/managers/1780603660048-gj3y0ns1k4r.png",
+   "boosts": "Passe Rasteiro +1 · Resistência +1",
+   "proficiency": {
+    "possession": 90,
+    "quick_counter": 89,
+    "long_ball_counter": 59,
+    "out_wide": 70,
+    "long_ball": 58,
+    "overload": null
+   }
+  },
+  {
+   "manager_id": "johan-cruyff-2026-04-23",
+   "name": "Johan Cruyff",
+   "release_date": "2026-04-23",
+   "photo_url": "https://supabase.efootball.cz/storage/v1/object/public/images/managers/1780509662590-72237gog9d.png",
+   "boosts": "Aceleração +1 · Equilíbrio +1",
+   "proficiency": {
+    "possession": 89,
+    "quick_counter": 65,
+    "long_ball_counter": 54,
+    "out_wide": 89,
+    "long_ball": 54,
+    "overload": null
+   }
+  },
+  {
+   "manager_id": "f-beckenbauer-2026-03-12",
+   "name": "F. Beckenbauer",
+   "release_date": "2026-03-12",
+   "photo_url": "https://supabase.efootball.cz/storage/v1/object/public/images/managers/1780510499252-voh8v376frf.png",
+   "boosts": "Drible +1 · Consciência Defensiva +1",
+   "proficiency": {
+    "possession": 65,
+    "quick_counter": 57,
+    "long_ball_counter": 89,
+    "out_wide": 60,
+    "long_ball": 89,
+    "overload": null
+   }
+  },
+  {
+   "manager_id": "cristian-chivu-2026-02-19",
+   "name": "Cristian Chivu",
+   "release_date": "2026-02-19",
+   "photo_url": "https://supabase.efootball.cz/storage/v1/object/public/images/managers/1780513028765-p4ca57sndh.png",
+   "boosts": "Velocidade +1 · Resistência +1",
+   "proficiency": {
+    "possession": 58,
+    "quick_counter": 89,
+    "long_ball_counter": 62,
+    "out_wide": 89,
+    "long_ball": 55,
+    "overload": null
+   }
+  },
+  {
+   "manager_id": "jurgen-klopp-2026-02-05",
+   "name": "Jürgen Klopp",
+   "release_date": "2026-02-05",
+   "photo_url": "https://supabase.efootball.cz/storage/v1/object/public/images/managers/1780513150073-t5d0qj2akh.png",
+   "boosts": "Velocidade +1 · Agressividade +1",
+   "proficiency": {
+    "possession": 89,
+    "quick_counter": 89,
+    "long_ball_counter": 59,
+    "out_wide": 70,
+    "long_ball": 57,
+    "overload": null
+   }
+  },
+  {
+   "manager_id": "niko-kovac-2026-02-05",
+   "name": "Niko Kovač",
+   "release_date": "2026-02-05",
+   "photo_url": "https://supabase.efootball.cz/storage/v1/object/public/images/managers/1780513221801-k9hp0zla1c.png",
+   "boosts": "Força do Chute +1 · Condução Firme +1",
+   "proficiency": {
+    "possession": 65,
+    "quick_counter": 63,
+    "long_ball_counter": 89,
+    "out_wide": 89,
+    "long_ball": 56,
+    "overload": null
+   }
+  },
+  {
+   "manager_id": "xabi-alonso-2026-01-08",
+   "name": "Xabi Alonso",
+   "release_date": "2026-01-08",
+   "photo_url": "https://supabase.efootball.cz/storage/v1/object/public/images/managers/1780513371089-otc1g74t5.png",
+   "boosts": "Controle de Bola +1 · Finalização +1",
+   "proficiency": {
+    "possession": 71,
+    "quick_counter": 89,
+    "long_ball_counter": 54,
+    "out_wide": 89,
+    "long_ball": 56,
+    "overload": null
+   }
+  }
+ ]
+}

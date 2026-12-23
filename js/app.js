@@ -7,11 +7,12 @@ import { suggestBuild } from '../engine/roles.js';
 import { FORMATIONS, fitScore, assignBest, formationScore, evaluateFormations, coachAlerts } from '../engine/coach.js';
 import { deriveZonePosition, clampPct, encodeLineup, decodeLineup, normalizeLineup } from '../engine/lineup.js';
 import { decodeBooster } from '../engine/boosters.js';
+import { TEAM_STYLES, styleNamePt, styleIdFromPt, findManager, managerProficiency, bestManagerStyle } from '../engine/managers.js';
 const $ = s => document.querySelector(s);
 const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 let cards = [], filter = 'all', styleNames = {}, photos = {}, thresholds = [], builds = {};
-let catalogRows = null, catalogShown = 24, squadRows = [], packView = null, managers = [], lineup = null, selectedSlot = null, justDragged = false, compareIds = [], settings = { theme: 'gramado', managerStyle: 'Contra-ataque de Bola Longa', managerProf: 90 }, favorites = [], savedFormations = []; // packView: {label, rows} // catálogo pesquisável + elenco do usuário (IndexedDB)
+let catalogRows = null, catalogShown = 24, squadRows = [], packView = null, managers = [], lineup = null, selectedSlot = null, justDragged = false, compareIds = [], settings = { theme: 'gramado', managerId: 'mikel-arteta-2026-11-12', managerStyleId: 'long_ball_counter', managerStyle: 'Contra-ataque de Bola Longa', managerProf: 90 }, favorites = [], savedFormations = []; // packView: {label, rows} // catálogo pesquisável + elenco do usuário (IndexedDB)
 const TYPE_PT = { epic:'Epic', big_time:'Big Time', show_time:'Show Time', highlight:'Highlight', trending:'Trending', standard:'Standard', ballon_dor:'Bola de Ouro', featured:'Featured', legendary:'Legendary' };
 const POS_PT = { GK:'GOL', RB:'LD', LB:'LE', CB:'ZAG', DMF:'VOL', CMF:'MLG', AMF:'MAT', SS:'SA', CF:'CA', RWF:'PD', LWF:'PE', RMF:'MD', LMF:'ME' };
 const ATTR_PT = { attacking_awareness:'Consciência Ofensiva', ball_control:'Controle de Bola', dribbling:'Drible', tight_possession:'Condução Firme', low_pass:'Passe Rasteiro', lofted_pass:'Passe Alto', finishing:'Finalização', heading:'Cabeçada', set_piece_taking:'Bola Parada', curl:'Efeito', speed:'Velocidade', acceleration:'Aceleração', kicking_power:'Força do Chute', jumping:'Impulsão', physical_contact:'Contato Físico', balance:'Equilíbrio', stamina:'Resistência', defensive_awareness:'Consciência Defensiva', tackling:'Desarme', aggression:'Agressividade', defensive_engagement:'Engajamento Defensivo', gk_awareness:'Consciência de Goleiro', gk_catching:'Defesa de Goleiro', gk_clearing:'Espalma de Goleiro', gk_reflexes:'Reflexos de Goleiro', gk_reach:'Alcance de Goleiro' };
@@ -28,6 +29,17 @@ const MINI = { CF:[['speed','VEL'],['finishing','FIN'],['acceleration','ACE']], 
 const tier = v => v >= 90 ? '90' : v >= 80 ? '80' : v >= 70 ? '70' : v >= 60 ? '60' : 'low';
 const styleName = id => id ? (styleNames[id] || id) : 'a confirmar';
 const initials = name => name.split(/\s+/).map(w => w[0]).join('').slice(0,2).toUpperCase();
+const currentManager = () => findManager(managers, settings.managerId) || managers[0] || null;
+const managerOptions = sel => managers.map(m => { const b = bestManagerStyle(m); return `<option value="${esc(m.manager_id)}" ${sel === m.manager_id ? 'selected' : ''}>${esc(m.name)} · ${esc(b?.name_pt || '')} ${b?.proficiency ?? 'a confirmar'}</option>`; }).join('');
+const managerPhotoHTML = m => m?.photo_url ? `<img src="${esc(m.photo_url)}" alt="Foto de ${esc(m.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : esc(initials(m?.name || 'Técnico'));
+async function applyManager(id, styleId) {
+  const m = findManager(managers, id); if (!m) return null;
+  const best = bestManagerStyle(m);
+  const sid = styleId && managerProficiency(m, styleId) != null ? styleId : best?.styleId;
+  settings.managerId = m.manager_id; settings.managerStyleId = sid;
+  settings.managerStyle = styleNamePt(sid); settings.managerProf = managerProficiency(m, sid) ?? 0;
+  await storage.put('settings:v1', settings); return m;
+}
 const versionUnknown = c => (c.unverified_fields || []).includes('card_type');
 
 function miniHTML(c) {
@@ -206,10 +218,9 @@ function detailHTML(c) {
       </div>
     </header>
     <div class="manager-strip" id="manager-strip">
-      <span class="manager-photo" id="manager-photo">${esc(initials(managers[0]?.name || 'Técnico'))}</span>
-      <span class="manager-info"><b>${esc(managers[0]?.name || 'Meu técnico')}</b><small>${esc(settings.managerStyle)} · prof. ${settings.managerProf} · informado por você</small></span>
-      <label class="btn" for="manager-photo-input">Foto do técnico</label>
-      <input id="manager-photo-input" type="file" accept="image/*" hidden>
+      <span class="manager-photo" id="manager-photo">${managerPhotoHTML(currentManager())}</span>
+      <span class="manager-info"><b>${esc(currentManager()?.name || 'Meu técnico')}</b><small>${esc(settings.managerStyle)} · prof. ${settings.managerProf} · ${esc(currentManager()?.boosts || '')}</small></span>
+      <label class="manager-select-label">Técnico<select id="ficha-mgr-select" aria-label="Selecionar técnico">${managerOptions(settings.managerId)}</select></label>
     </div>
     <nav class="ficha-tabs" role="tablist" aria-label="Seções da ficha">
       <button role="tab" data-ftab="geral" class="active" aria-selected="true">Visão geral</button>
@@ -354,11 +365,8 @@ function openDetail(cardId) {
     photos[c.card_id] = dataUrl; render(); openDetail(c.card_id);
   });
   renderSimulator(c);
-  storage.get('photo:manager:atual').then(v => { const el = $('#manager-photo'); if (el && v) el.innerHTML = `<img src="${v}" alt="Foto do técnico escolhida por você">`; }).catch(() => {});
-  const mpi = $('#manager-photo-input');
-  if (mpi) mpi.addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return;
-    const url = await compressPhoto(f); await storage.put('photo:manager:atual', url);
-    const el = $('#manager-photo'); if (el) el.innerHTML = `<img src="${url}" alt="Foto do técnico escolhida por você">`; });
+  const fms = $('#ficha-mgr-select');
+  if (fms) fms.addEventListener('change', async () => { await applyManager(fms.value); openDetail(c.card_id); });
   storage.get('gameovr:' + c.card_id).then(v => { const el = $('#game-ovr'); if (el && v?.value) el.innerHTML = `<small>No seu jogo</small><strong>${Number(v.value)}</strong>`; }).catch(() => {});
   const sa = $('#squad-actions');
   const artIdC = c.external_refs?.efhub_id;
@@ -412,7 +420,7 @@ function renderSimulator(c) {
   if (builds[c.card_id] && !builds[c.card_id].list)
     builds[c.card_id] = { list: [{ name: 'Minha build', ...builds[c.card_id] }] };
   const saved = builds[c.card_id]?.list?.[0] || {};
-  const state = { alloc: { ...(pendingAlloc || saved.alloc || {}) }, proficiency: saved.proficiency ?? settings.managerProf ?? 90, secondBoosterAttr: saved.secondBoosterAttr || '' };
+  const state = { alloc: { ...(pendingAlloc || saved.alloc || {}) }, managerId: saved.managerId || settings.managerId, proficiency: saved.proficiency ?? settings.managerProf ?? 90, secondBoosterAttr: saved.secondBoosterAttr || '' };
   pendingAlloc = null;
   let openCat = null, msg = '';
   const fixedSecond = (c.booster_effects || []).some(b => b.slot === 2 && b.fixed);
@@ -427,7 +435,8 @@ function renderSimulator(c) {
         ${c.second_booster_slot && !fixedSecond ? `<label class="impeto-chip">⬡ 2º ímpeto +1
           <select id="sim-booster2"><option value="">nenhum</option>${Object.keys(c.base_attributes).map(a => `<option value="${a}" ${state.secondBoosterAttr === a ? 'selected' : ''}>${ATTR_PT[a] || a}</option>`).join('')}</select></label>` : ''}
         <label class="impeto-chip">Técnico
-          <select id="sim-prof">${[0,85,88,89,90].map(p => `<option value="${p}" ${state.proficiency === p ? 'selected' : ''}>${p === 0 ? 'sem técnico' : 'prof. ' + p}</option>`).join('')}</select></label>
+          <select id="sim-manager"><option value="" ${!state.managerId ? 'selected' : ''}>sem técnico</option>${managerOptions(state.managerId)}</select>
+          <b>prof. ${state.proficiency || '—'}</b></label>
       </div>
       ${c.booster_code && !c.fixed_booster ? '<p class="unverified"><span class="dot"></span>Esta carta tem ímpeto fixo, mas o efeito ainda está em decodificação — não somado aos atributos. Sem número inventado.</p>' : ''}
       <p class="hint" style="font-size:12px">Toque num atributo ou numa cápsula para ajustar a categoria. Overall estimado* ${ovr ?? '—'} · Lv ${lvl ?? '—'}${c.max_level ? '/' + c.max_level : ''} — *proporcional aos pontos, não oficial.</p>
@@ -516,7 +525,12 @@ function renderSimulator(c) {
     fixed.querySelectorAll('[data-inc]').forEach(b => b.addEventListener('click', () => { state.alloc[b.dataset.inc] = (state.alloc[b.dataset.inc] || 0) + 1; msg = ''; draw(); }));
     fixed.querySelectorAll('[data-dec]').forEach(b => b.addEventListener('click', () => { state.alloc[b.dataset.dec] = Math.max(0, (state.alloc[b.dataset.dec] || 0) - 1); msg = ''; draw(); }));
     const cc = $('#cat-close'); if (cc) cc.addEventListener('click', () => { openCat = null; draw(); });
-    const prof = $('#sim-prof'); if (prof) prof.addEventListener('change', e => { state.proficiency = Number(e.target.value); draw(); });
+    const prof = $('#sim-manager'); if (prof) prof.addEventListener('change', async e => {
+      if (!e.target.value) { state.managerId = ''; state.proficiency = 0; draw(); return; }
+      const m = await applyManager(e.target.value); state.managerId = settings.managerId; state.proficiency = settings.managerProf;
+      const strip = $('#manager-strip'); if (strip && m) strip.outerHTML = detailHTML(c).match(/<div class="manager-strip"[\s\S]*?<\/div>\s*<nav/)[0].replace(/\s*<nav$/, '');
+      const fms2 = $('#ficha-mgr-select'); if (fms2) fms2.addEventListener('change', async () => { await applyManager(fms2.value); openDetail(c.card_id); });
+      draw(); });
     const b2 = $('#sim-booster2'); if (b2) b2.addEventListener('change', e => { state.secondBoosterAttr = e.target.value; draw(); });
     const persistBuilds = async () => storage.put('build:' + c.card_id, builds[c.card_id]);
     $('#sim-save').addEventListener('click', async () => {
@@ -762,7 +776,7 @@ function renderLineup() {
   const ranked = evaluateFormations(pool);
   const best = ranked[0];
   const alerts = coachAlerts(assignment, pool);
-  const mgr = managers[0];
+  const mgr = currentManager();
   const slotBtn = s => `<button type="button" class="pitch-slot${selectedSlot === s.i ? ' selected' : ''}${s.fit && !s.fit.natural ? ' out-of-pos' : ''}"
       style="left:${s.x}%;top:${s.y}%" data-slot="${s.i}" data-x="${s.x}" data-y="${s.y}"
       aria-label="${esc(POS_PT[s.pos] || s.pos)}: ${s.card ? esc(s.card.player_name) : 'vaga vazia'}">
@@ -802,13 +816,16 @@ function renderLineup() {
       </div>
       <p><b>Formação recomendada: ${best.formation}</b> (encaixe ${best.score}/100${best.formation === lineup.formation ? ' — é a atual ✓' : `, contra ${score}/100 da atual`}).</p>
       <p class="hint">Encaixe: posição 60 + função 35 + estilo 5. Critério do app.</p>
-      <div class="manager-picker">
-        <label>Estilo do time
-          <select id="mgr-style">${['Posse de Bola','Contra-ataque','Contra-ataque de Bola Longa','Pelas Pontas','Bola Longa'].map(s => `<option ${settings.managerStyle === s ? 'selected' : ''}>${s}</option>`).join('')}</select></label>
-        <label>Proficiência
-          <select id="mgr-prof">${[85,88,89,90].map(p => `<option value="${p}" ${settings.managerProf === p ? 'selected' : ''}>${p}</option>`).join('')}</select></label>
+      <div class="manager-card">
+        <span class="manager-photo manager-photo-lg">${managerPhotoHTML(mgr)}</span>
+        <div class="manager-picker">
+          <label>Técnico
+            <select id="mgr-select">${managerOptions(settings.managerId)}</select></label>
+          <label>Estilo do time
+            <select id="mgr-style">${TEAM_STYLES.map(st => { const pr = managerProficiency(mgr, st.id); return `<option value="${st.id}" ${settings.managerStyleId === st.id ? 'selected' : ''} ${pr == null ? 'disabled' : ''}>${st.name_pt} · prof. ${pr ?? 'a confirmar'}</option>`; }).join('')}</select></label>
+        </div>
       </div>
-      ${mgr ? `<p><b>Técnico:</b> ${esc(mgr.name)} · ${esc(settings.managerStyle)} · prof. ${settings.managerProf} (ajustável acima; ficha usa essa proficiência). ${best.formation === '4-2-2-2' ? 'O 4-2-2-2 estreito concentra SA/CA perto do gol, onde seu elenco é mais forte.' : ''}</p>` : ''}
+      ${mgr ? `<p><b>${esc(mgr.name)}</b> · ${esc(settings.managerStyle)} · prof. <b>${settings.managerProf}</b> · ${esc(mgr.boosts || '')}. Foto e proficiência automáticas — a ficha usa o mesmo técnico.</p>` : ''}
       <div class="actions">
         ${best.formation !== lineup.formation ? '<button class="btn primary" id="apply-best">Aplicar recomendação</button>' : ''}
         ${lineup.prev ? '<button class="btn" id="lineup-undo">↺ Desfazer</button>' : ''}
@@ -865,9 +882,9 @@ function renderLineup() {
     savedFormations.splice(Number(b.dataset.formationDel), 1);
     await storage.put('formations:v1', savedFormations); renderLineup();
   }));
-  const ms = $('#mgr-style'), mp = $('#mgr-prof');
-  if (ms) ms.addEventListener('change', async () => { settings.managerStyle = ms.value; await storage.put('settings:v1', settings); renderLineup(); });
-  if (mp) mp.addEventListener('change', async () => { settings.managerProf = Number(mp.value); await storage.put('settings:v1', settings); renderLineup(); });
+  const ms = $('#mgr-style'), msel = $('#mgr-select');
+  if (msel) msel.addEventListener('change', async () => { await applyManager(msel.value); renderLineup(); });
+  if (ms) ms.addEventListener('change', async () => { await applyManager(settings.managerId, ms.value); renderLineup(); });
   host.querySelectorAll('[data-formation]').forEach(b => b.addEventListener('click', async () => {
     const prev = structuredClone({ formation: lineup.formation, slots: lineup.slots });
     lineup = { ...lineupFromAssignment(assignBest(pool, b.dataset.formation)), prev };
@@ -927,7 +944,8 @@ async function boot() {
   const styles = await (await fetch('data/meta/individual_styles.json')).json();
   for (const s of [...(styles.offensive_styles || []), ...(styles.defensive_styles || [])]) styleNames[s.id] = s.name_pt;
   try { thresholds = (await (await fetch('data/meta/manager_thresholds.json')).json()).thresholds || []; } catch {}
-  for (const p of index.boxes) { const box = await (await fetch('data/' + p)).json(); cards.push(...box.cards); managers.push(...(box.managers || [])); }
+  for (const p of index.boxes) { const box = await (await fetch('data/' + p)).json(); cards.push(...box.cards); }
+  try { managers = (await (await fetch('data/meta/managers.json')).json()).managers || []; } catch {}
   try {
     const all = await storage.exportAll();
     for (const [k, v] of Object.entries(all || {})) { if (k.startsWith('photo:')) photos[k.slice(6)] = v; if (k.startsWith('build:')) builds[k.slice(6)] = v; if (k === 'squad:added' && Array.isArray(v)) squadRows = v; if (k === 'lineup:v1') lineup = v; if (k === 'settings:v1' && v) settings = { ...settings, ...v }; if (k === 'favorites:v1' && Array.isArray(v)) favorites = v; if (k === 'formations:v1' && Array.isArray(v)) savedFormations = v; }
@@ -937,6 +955,9 @@ async function boot() {
   $('#chips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; filter = b.dataset.t; catalogShown = 24; packView = null; document.querySelectorAll('#chips button').forEach(x => x.classList.toggle('active', x === b)); render(); });
   let timer; $('#search').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => { catalogShown = 24; packView = null; render(); }, 150); });
   $('#load-more').addEventListener('click', () => { catalogShown += 24; render(); });
+  if (!settings.managerStyleId) settings.managerStyleId = styleIdFromPt(settings.managerStyle) || 'long_ball_counter';
+  if (currentManager()) { const pr = managerProficiency(currentManager(), settings.managerStyleId);
+    if (pr != null) { settings.managerProf = pr; settings.managerStyle = styleNamePt(settings.managerStyleId); settings.managerId = currentManager().manager_id; } }
   applyTheme(settings.theme);
   const themeSel = $('#theme-picker');
   if (themeSel) { themeSel.value = settings.theme;

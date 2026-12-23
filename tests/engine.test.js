@@ -132,7 +132,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v83"));
+  assert.ok(sw.includes("ef-coach-v84"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -521,11 +521,11 @@ test('T1: max referencia LABO e overall do jogo salvo', () => {
   assert.ok(app.includes('No seu jogo'));
 });
 
-test('T2: faixa do tecnico com foto local na ficha', () => {
+test('T2: faixa do tecnico com foto automatica na ficha', () => {
   const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
   assert.ok(app.includes('manager-strip'));
-  assert.ok(app.includes('photo:manager:'));
-  assert.ok(app.includes('Foto do técnico'));
+  assert.ok(app.includes('managerPhotoHTML'));
+  assert.ok(app.includes('ficha-mgr-select'));
 });
 
 test('C1: mesmo overall, atributos da funcao decidem', async () => {
@@ -713,4 +713,21 @@ test('ímpeto fixo: rodada 7 âncoras ID exato 23/12', () => {
   assert.equal(decodeBooster(1274), null);
   assert.equal(decodeBooster(1288), null);
   assert.equal(decodeBooster(1124), null);
+});
+
+import managersData from '../data/meta/managers.json' with { type: 'json' };
+import { bestManagerStyle, managerProficiency, findManager } from '../engine/managers.js';
+test('técnicos: catálogo com foto automática e proficiência por estilo', () => {
+  assert.ok(managersData.managers.length >= 24);
+  for (const m of managersData.managers) {
+    assert.match(m.photo_url, /^https:\/\//, m.name);
+    assert.equal(Object.keys(m.proficiency).length, 6, m.name);
+  }
+  const arteta = findManager(managersData.managers, 'mikel-arteta-2026-11-12');
+  assert.equal(bestManagerStyle(arteta).proficiency, 90);
+  assert.equal(managerProficiency(arteta, 'long_ball_counter'), 90);
+  assert.equal(managerProficiency(arteta, 'possession'), 75);
+  const app = read('js/app.js');
+  assert.ok(app.includes('id="mgr-select"') && app.includes('id="ficha-mgr-select"'));
+  assert.ok(app.includes('settings.managerId'));
 });
