@@ -132,7 +132,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v42"));
+  assert.ok(sw.includes("ef-coach-v43"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -434,4 +434,10 @@ test('P5 Claude: Inicio em lista, sem Meu elenco duplicado', () => {
   assert.ok(app.includes('function rowHTML'));
   assert.ok(app.includes('class="row-list"'));
   assert.ok(!app.includes("railHTML('Meu elenco'"));
+});
+
+test('P6 Claude: ficha densa, capsulas em grade', () => {
+  const css = readFileSync(new URL('../css/app.css', import.meta.url), 'utf8');
+  assert.ok(css.includes('.prog-capsules{display:grid;grid-template-columns:repeat(7,1fr)'));
+  assert.ok(css.includes('.attr-line{min-height:36px}'));
 });

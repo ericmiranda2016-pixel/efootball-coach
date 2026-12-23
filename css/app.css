@@ -430,3 +430,9 @@ body.hero-open .compare-tray{bottom:calc(196px + env(safe-area-inset-bottom))}
 .row-main strong{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row-main small{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row-ovr{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+
+/* P6: ficha densa */
+.attr-line{min-height:36px}
+.prog-capsules{display:grid;grid-template-columns:repeat(7,1fr);overflow:visible}
+.capsule{min-height:44px;border-radius:8px;padding:2px 0}
+.capsule strong{font-size:16px}
