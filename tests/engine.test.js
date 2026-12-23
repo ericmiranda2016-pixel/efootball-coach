@@ -132,7 +132,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v82"));
+  assert.ok(sw.includes("ef-coach-v83"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -428,7 +428,7 @@ test('ímpeto fixo: bloco C (1104–1120, 17 regulares +3) e temáticos confirma
   assert.equal(decodeBooster(990008), 'Stealing +4');
   assert.equal(decodeBooster(1258), 'Shooting +3');
   assert.equal(decodeBooster(1148), 'Strength +2');
-  assert.equal(decodeBooster(1224), null); // sem confirmação: a confirmar, sem chute
+  assert.equal(decodeBooster(1224), 'Goalkeeping +3'); // sem confirmação: a confirmar, sem chute
 });
 
 test('P1 integridade: ímpeto parcial avisado, sem número inventado', () => {
@@ -682,6 +682,35 @@ test('ímpeto fixo: rodada 6 âncoras LABO 23/12', () => {
   assert.equal(decodeBooster(1335), 'Crossing +3');
   assert.equal(decodeBooster(1333), 'Physicality +3');
   assert.equal(decodeBooster(1313), 'Fantasista +3');
-  assert.equal(decodeBooster(1165), null);
-  assert.equal(decodeBooster(1224), null);
+  assert.equal(decodeBooster(1165), 'Total Package +3');
+  assert.equal(decodeBooster(1224), 'Goalkeeping +3');
+});
+
+test('ímpeto fixo: rodada 7 âncoras ID exato 23/12', () => {
+  assert.equal(decodeBooster(1056), "Bearer of Fate +4");
+  assert.equal(decodeBooster(1057), "Son of God +4");
+  assert.equal(decodeBooster(1058), "King of Football +4");
+  assert.equal(decodeBooster(1123), "Aerial +3");
+  assert.equal(decodeBooster(1125), "BLUE LOCK Ball-carrying +3");
+  assert.equal(decodeBooster(1126), "Technique +3");
+  assert.equal(decodeBooster(1128), "BLUE LOCK Physicality +3");
+  assert.equal(decodeBooster(1129), "Striker's Instinct +3");
+  assert.equal(decodeBooster(1130), "BLUE LOCK Hard Worker +3");
+  assert.equal(decodeBooster(1131), "Fantasista +3");
+  assert.equal(decodeBooster(1134), "The Undisputed +3");
+  assert.equal(decodeBooster(1136), "Magical +4");
+  assert.equal(decodeBooster(1138), "Natural Born +4");
+  assert.equal(decodeBooster(1145), "Counter +2");
+  assert.equal(decodeBooster(1146), "Aerial Block +2");
+  assert.equal(decodeBooster(1149), "Off the Ball +2");
+  assert.equal(decodeBooster(1150), "Stealing +2");
+  assert.equal(decodeBooster(1152), "Regista +3");
+  assert.equal(decodeBooster(1158), "Counter +3");
+  assert.equal(decodeBooster(1165), "Total Package +3");
+  assert.equal(decodeBooster(1127), null);
+  assert.equal(decodeBooster(1225), null);
+  assert.equal(decodeBooster(1251), null);
+  assert.equal(decodeBooster(1274), null);
+  assert.equal(decodeBooster(1288), null);
+  assert.equal(decodeBooster(1124), null);
 });
