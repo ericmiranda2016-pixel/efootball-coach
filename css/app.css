@@ -554,3 +554,7 @@ header{padding:10px 16px 6px;border-bottom:1px solid var(--chalk-line)}
 .ficha-tabs button.active{border-bottom:2px solid var(--brass)}
 .attr-row{border-bottom:1px solid var(--chalk-line)}
 .ficha-top{border-left:3px solid var(--brass);padding-left:10px}
+
+.ficha-tabs button{background:transparent!important;color:var(--chalk-muted)!important}
+.ficha-tabs button.active{background:transparent!important;color:var(--chalk)!important;border-bottom:2px solid var(--brass)!important}
+.attr-grid .attr-row{border-bottom:1px solid rgba(241,239,230,.35)!important}
