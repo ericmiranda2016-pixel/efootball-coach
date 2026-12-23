@@ -32,7 +32,7 @@ const styleName = id => id ? (styleNames[id] || id) : 'a confirmar';
 const initials = name => name.split(/\s+/).map(w => w[0]).join('').slice(0,2).toUpperCase();
 const currentManager = () => findManager(managers, settings.managerId) || managers[0] || null;
 const managerOptions = sel => managers.map(m => { const b = bestManagerStyle(m); return `<option value="${esc(m.manager_id)}" ${sel === m.manager_id ? 'selected' : ''}>${esc(m.name)} · ${esc(b?.name_pt || '')} ${b?.proficiency ?? 'a confirmar'}</option>`; }).join('');
-const managerPhotoHTML = m => m?.photo_url ? `<img src="${esc(m.photo_url)}" alt="Foto de ${esc(m.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : esc(initials(m?.name || 'Técnico'));
+const managerPhotoHTML = m => m?.photo_url ? `<span class="mgr-initials">${esc(initials(m.name))}</span><img src="${esc(m.photo_url)}" alt="Foto de ${esc(m.name)}" loading="eager" referrerpolicy="no-referrer" data-retry="1" onerror="if(this.dataset.retry){this.dataset.retry='';this.src=this.src.split('?')[0]+'?r=1'}else{this.remove()}">` : esc(initials(m?.name || 'Técnico'));
 async function applyManager(id, styleId) {
   const m = findManager(managers, id); if (!m) return null;
   const best = bestManagerStyle(m);

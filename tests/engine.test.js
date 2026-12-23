@@ -132,7 +132,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v89"));
+  assert.ok(sw.includes("ef-coach-v90"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -781,4 +781,11 @@ test('ficha tecnico unico, impeto inteiro, estilos oficiais pt-BR', () => {
   assert.ok(css.includes('.booster-grid{grid-template-columns:1fr}'));
   assert.deepEqual(TEAM_STYLES.map(s => s.name_pt),
     ['Jogo de Posse de Bola','Contra-ataque Rápido','Contra-ataque com Bola Longa','Abertura pelas Laterais','Bola Longa','Sobrecarga']);
+});
+
+test('foto tecnico eager com retry e fallback iniciais', () => {
+  const app = read('js/app.js');
+  assert.ok(app.includes('loading="eager"'));
+  assert.ok(app.includes('data-retry'));
+  assert.ok(app.includes('mgr-initials'));
 });

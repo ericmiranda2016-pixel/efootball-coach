@@ -604,3 +604,7 @@ body.dragging{overflow:hidden;overscroll-behavior:none}
 .manager-select-label select{width:100%;max-width:100%;min-height:44px;box-sizing:border-box}
 .manager-info{flex:1 1 160px}
 .ficha-top,.ficha-tabs{flex-wrap:wrap}
+
+.manager-photo{position:relative}
+.manager-photo .mgr-initials{position:absolute;inset:0;display:grid;place-items:center}
+.manager-photo img{position:relative;z-index:1}
