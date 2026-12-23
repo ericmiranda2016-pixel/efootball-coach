@@ -3,6 +3,7 @@ import { CATEGORIES, CATEGORY_MAX, allocationCost, categoryCost, levelCost, effe
 import { storage } from '../engine/storage.js';
 import { searchCatalog, rowToCard, addToSquad, removeFromSquad, inSquad } from '../engine/catalog.js';
 import { trending, recentPacks, formatPackDate } from '../engine/discovery.js';
+import { suggestBuild } from '../engine/roles.js';
 import { FORMATIONS, fitScore, assignBest, formationScore, evaluateFormations, coachAlerts } from '../engine/coach.js';
 import { deriveZonePosition, clampPct, encodeLineup, decodeLineup, normalizeLineup } from '../engine/lineup.js';
 import { decodeBooster } from '../engine/boosters.js';
@@ -465,6 +466,7 @@ function renderSimulator(c) {
       <div class="pts-bar">
         <span class="pts-ovr" title="Overall estimado">${ovr ?? '—'}</span>
         <span class="pts-count">PTS <b class="${remaining < 0 ? 't60' : ''}">${spent}/${c.progression_points_total}</b></span>
+        <button class="btn" id="sim-suggest" title="Sugestão por regra, não é a melhor build do jogo">Sugerir build</button>
         <button class="btn" id="sim-reset" aria-label="Zerar ficha">↺</button>
         <button class="btn primary" id="sim-save">Salvar ficha</button>
       </div>
@@ -535,6 +537,8 @@ function renderSimulator(c) {
       await persistBuilds(); draw();
     }));
     $('#sim-reset').addEventListener('click', () => { state.alloc = {}; msg = ''; draw(); });
+    const sug = $('#sim-suggest');
+    if (sug) sug.addEventListener('click', () => { state.alloc = suggestBuild(c); msg = 'Sugestão por regra aplicada — não é a melhor build do jogo. Salve com nome se quiser guardar.'; draw(); });
     const checkBtn = $('#check-run');
     if (checkBtn) checkBtn.addEventListener('click', async () => {
       const eff2 = effectiveAttributes(c, state.alloc, { proficiency: state.proficiency, thresholds, secondBoosterAttr: state.secondBoosterAttr || null });

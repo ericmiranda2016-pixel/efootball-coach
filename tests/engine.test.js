@@ -132,7 +132,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v55"));
+  assert.ok(sw.includes("ef-coach-v56"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -513,4 +513,13 @@ test('C3: elo fraco com opcoes do banco', () => {
   const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
   assert.ok(app.includes('Elo fraco'));
   assert.ok(app.includes('weak-link'));
+});
+
+test('C4: sugestao por regra nunca estoura orcamento', async () => {
+  const { suggestBuild } = await import('../engine/roles.js');
+  const card = { position_main:'CF', progression_points_total:62, base_attributes:{ attacking_awareness:80, finishing:85, speed:88, physical_contact:70 } };
+  const alloc = suggestBuild(card);
+  const { allocationCost } = await import('../engine/progression.js');
+  assert.ok(allocationCost(alloc) <= 62);
+  assert.ok((alloc.shooting||0) > 0);
 });
