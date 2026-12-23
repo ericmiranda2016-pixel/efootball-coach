@@ -132,7 +132,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v60"));
+  assert.ok(sw.includes("ef-coach-v61"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -547,4 +547,9 @@ test('V3: atributos 34 zebra', () => {
   const css = readFileSync(new URL('../css/app.css', import.meta.url), 'utf8');
   assert.ok(css.includes('.attr-row{min-height:34px'));
   assert.ok(css.includes('nth-child(even)'));
+});
+
+test('V4: barra fixa compacta', () => {
+  const css = readFileSync(new URL('../css/app.css', import.meta.url), 'utf8');
+  assert.ok(css.includes('#ficha-fixed{padding-top:8px'));
 });

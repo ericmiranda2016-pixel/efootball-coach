@@ -522,3 +522,10 @@ header p{flex-basis:auto;order:0;margin:0;font-size:11px;white-space:nowrap;over
 .manager-strip{padding:4px 16px}
 .manager-strip img,.manager-strip .mgr-initials{width:32px;height:32px}
 .ficha-card{width:128px}
+
+/* V4 capsulas e barra */
+#ficha-fixed{padding-top:8px;gap:6px}
+.prog-capsules{gap:4px}
+.prog-capsules button{min-height:40px;padding:2px 0}
+.pts-bar{min-height:48px;padding:6px 10px}
+.ficha-body{padding-bottom:170px}
