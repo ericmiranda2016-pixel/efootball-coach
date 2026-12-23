@@ -132,7 +132,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v88"));
+  assert.ok(sw.includes("ef-coach-v89"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -771,4 +771,14 @@ test('clube/nacao do pack da carta exata, sem chute', () => {
     for (const v of Object.values(d.cards)) if (deriveClubNation(v[6])) n++;
   }
   assert.equal(n, 2953);
+});
+
+import { TEAM_STYLES } from '../engine/managers.js';
+test('ficha tecnico unico, impeto inteiro, estilos oficiais pt-BR', () => {
+  const app = read('js/app.js'), css = read('css/app.css');
+  assert.ok(!app.includes('id="sim-manager"'), 'sem segundo tecnico na ficha');
+  assert.equal((app.match(/ficha-mgr-select/g) || []).length >= 1, true);
+  assert.ok(css.includes('.booster-grid{grid-template-columns:1fr}'));
+  assert.deepEqual(TEAM_STYLES.map(s => s.name_pt),
+    ['Jogo de Posse de Bola','Contra-ataque Rápido','Contra-ataque com Bola Longa','Abertura pelas Laterais','Bola Longa','Sobrecarga']);
 });

@@ -13,7 +13,7 @@ const $ = s => document.querySelector(s);
 const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 let cards = [], filter = 'all', styleNames = {}, photos = {}, thresholds = [], builds = {};
-let catalogRows = null, catalogShown = 24, squadRows = [], packView = null, managers = [], lineup = null, selectedSlot = null, justDragged = false, compareIds = [], settings = { theme: 'gramado', managerId: 'mikel-arteta-2026-11-12', managerStyleId: 'long_ball_counter', managerStyle: 'Contra-ataque de Bola Longa', managerProf: 90 }, favorites = [], savedFormations = []; // packView: {label, rows} // catálogo pesquisável + elenco do usuário (IndexedDB)
+let catalogRows = null, catalogShown = 24, squadRows = [], packView = null, managers = [], lineup = null, selectedSlot = null, justDragged = false, compareIds = [], settings = { theme: 'gramado', managerId: 'mikel-arteta-2026-11-12', managerStyleId: 'long_ball_counter', managerStyle: 'Contra-ataque com Bola Longa', managerProf: 90 }, favorites = [], savedFormations = []; // packView: {label, rows} // catálogo pesquisável + elenco do usuário (IndexedDB)
 const TYPE_PT = { epic:'Epic', big_time:'Big Time', show_time:'Show Time', highlight:'Highlight', trending:'Trending', standard:'Standard', ballon_dor:'Bola de Ouro', featured:'Featured', legendary:'Legendary' };
 const POS_PT = { GK:'GOL', RB:'LD', LB:'LE', CB:'ZAG', DMF:'VOL', CMF:'MLG', AMF:'MAT', SS:'SA', CF:'CA', RWF:'PD', LWF:'PE', RMF:'MD', LMF:'ME' };
 const ATTR_PT = { attacking_awareness:'Consciência Ofensiva', ball_control:'Controle de Bola', dribbling:'Drible', tight_possession:'Condução Firme', low_pass:'Passe Rasteiro', lofted_pass:'Passe Alto', finishing:'Finalização', heading:'Cabeçada', set_piece_taking:'Bola Parada', curl:'Efeito', speed:'Velocidade', acceleration:'Aceleração', kicking_power:'Força do Chute', jumping:'Impulsão', physical_contact:'Contato Físico', balance:'Equilíbrio', stamina:'Resistência', defensive_awareness:'Consciência Defensiva', tackling:'Desarme', aggression:'Agressividade', defensive_engagement:'Engajamento Defensivo', gk_awareness:'Consciência de Goleiro', gk_catching:'Defesa de Goleiro', gk_clearing:'Espalma de Goleiro', gk_reflexes:'Reflexos de Goleiro', gk_reach:'Alcance de Goleiro' };
@@ -440,9 +440,6 @@ function renderSimulator(c) {
         <span class="impeto-chip">⬡ Ímpeto fixo: <b>${esc(c.fixed_booster ? c.fixed_booster + ((c.booster_effects||[]).length ? '' : ' · efeito não somado') : (c.booster_code ? 'a confirmar — efeito não somado' : 'sem ímpeto fixo'))}</b></span>
         ${c.second_booster_slot && !fixedSecond ? `<label class="impeto-chip">⬡ 2º ímpeto +1
           <select id="sim-booster2"><option value="">nenhum</option>${Object.keys(c.base_attributes).map(a => `<option value="${a}" ${state.secondBoosterAttr === a ? 'selected' : ''}>${ATTR_PT[a] || a}</option>`).join('')}</select></label>` : ''}
-        <label class="impeto-chip">Técnico
-          <select id="sim-manager"><option value="" ${!state.managerId ? 'selected' : ''}>sem técnico</option>${managerOptions(state.managerId)}</select>
-          <b>prof. ${state.proficiency || '—'}</b></label>
       </div>
       ${c.booster_code && !c.fixed_booster ? '<p class="unverified"><span class="dot"></span>Esta carta tem ímpeto fixo, mas o efeito ainda está em decodificação — não somado aos atributos. Sem número inventado.</p>' : ''}
       <p class="hint" style="font-size:12px">Toque num atributo ou numa cápsula para ajustar a categoria. Overall estimado* ${ovr ?? '—'} · Lv ${lvl ?? '—'}${c.max_level ? '/' + c.max_level : ''} — *proporcional aos pontos, não oficial.</p>
@@ -531,12 +528,6 @@ function renderSimulator(c) {
     fixed.querySelectorAll('[data-inc]').forEach(b => b.addEventListener('click', () => { state.alloc[b.dataset.inc] = (state.alloc[b.dataset.inc] || 0) + 1; msg = ''; draw(); }));
     fixed.querySelectorAll('[data-dec]').forEach(b => b.addEventListener('click', () => { state.alloc[b.dataset.dec] = Math.max(0, (state.alloc[b.dataset.dec] || 0) - 1); msg = ''; draw(); }));
     const cc = $('#cat-close'); if (cc) cc.addEventListener('click', () => { openCat = null; draw(); });
-    const prof = $('#sim-manager'); if (prof) prof.addEventListener('change', async e => {
-      if (!e.target.value) { state.managerId = ''; state.proficiency = 0; draw(); return; }
-      const m = await applyManager(e.target.value); state.managerId = settings.managerId; state.proficiency = settings.managerProf;
-      const strip = $('#manager-strip'); if (strip && m) strip.outerHTML = detailHTML(c).match(/<div class="manager-strip"[\s\S]*?<\/div>\s*<nav/)[0].replace(/\s*<nav$/, '');
-      const fms2 = $('#ficha-mgr-select'); if (fms2) fms2.addEventListener('change', async () => { await applyManager(fms2.value); openDetail(c.card_id); });
-      draw(); });
     const b2 = $('#sim-booster2'); if (b2) b2.addEventListener('change', e => { state.secondBoosterAttr = e.target.value; draw(); });
     const persistBuilds = async () => storage.put('build:' + c.card_id, builds[c.card_id]);
     $('#sim-save').addEventListener('click', async () => {
