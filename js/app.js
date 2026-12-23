@@ -645,7 +645,11 @@ async function openCompare() {
 }
 
 // ---- Frente 4: escalação + coach explicável ----
-const squadCards = () => [...cards, ...squadRows.map(row => { const c = catalogCard(row); const id = c.catalog_id; if (id && detailCache[id] && !c.base_attributes) applyDetail(c, detailCache[id]); return c; })];
+const withBuild = c => { const b = builds[c.card_id]?.list?.[0] || builds[c.card_id];
+  if (!b?.alloc || !c.base_attributes) return c;
+  const eff = effectiveAttributes(c, b.alloc, { proficiency: 0, thresholds });
+  return { ...c, base_attributes: Object.fromEntries(Object.entries(eff).map(([k,v]) => [k, v.effective])), _withBuild: true }; };
+const squadCards = () => [...cards.map(withBuild), ...squadRows.map(row => { const c = catalogCard(row); const id = c.catalog_id; if (id && detailCache[id] && !c.base_attributes) applyDetail(c, detailCache[id]); return withBuild(c); })];
 function lineupFromAssignment(a) {
   return { formation: a.formation,
     slots: a.slots.map(s => ({ pos: s.pos, x: s.x, y: s.y, cardId: s.card?.card_id || null })),
@@ -801,7 +805,7 @@ function renderLineup() {
     <div class="lineup-list">
       ${assignment.slots.map(s => `<button type="button" class="lineup-row${selectedSlot === s.i ? ' selected' : ''}" data-slot="${s.i}">
         <span class="lineup-pos">${esc(POS_PT[s.pos] || s.pos)}</span>
-        <span class="lineup-name">${s.card ? esc(s.card.player_name) : 'vaga vazia'}<small>${s.fit ? esc(s.fit.reason) + ` · posição ${s.fit.position} + overall ${s.fit.quality} + estilo ${s.fit.style}` : ''}</small></span>
+        <span class="lineup-name">${s.card ? esc(s.card.player_name) : 'vaga vazia'}<small>${s.fit ? esc(s.fit.reason) + ` · posição ${s.fit.position} + função ${s.fit.quality} + estilo ${s.fit.style}` + (s.card._withBuild ? ' · com sua build' : ' · sem build') : ''}</small></span>
         <b class="fit-badge ${s.fit && s.fit.total >= 85 ? 'fit-good' : s.fit && s.fit.total >= 65 ? 'fit-mid' : 'fit-low'}">${s.fit ? s.fit.total : '—'}</b>
       </button>`).join('')}
     </div>
