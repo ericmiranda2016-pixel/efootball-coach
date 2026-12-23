@@ -132,7 +132,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v67"));
+  assert.ok(sw.includes("ef-coach-v68"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -574,4 +574,9 @@ test('P1 Gemini: tokens prancheta', () => {
 test('P2 Gemini: inicio blocos', () => {
   const css = readFileSync(new URL('../css/app.css', import.meta.url), 'utf8');
   assert.ok(css.includes('border-left:3px solid var(--brass)'));
+});
+
+test('P3 Gemini: ficha prancheta', () => {
+  const css = readFileSync(new URL('../css/app.css', import.meta.url), 'utf8');
+  assert.ok(css.includes('.ficha-tabs button.active{border-bottom:2px solid var(--brass)}'));
 });

@@ -549,3 +549,8 @@ header{padding:10px 16px 6px;border-bottom:1px solid var(--chalk-line)}
 #discovery section,#discovery .disc-sec{border-left:3px solid var(--brass);padding-left:10px;margin:14px 0}
 #tabs{height:56px;border-top:2px solid var(--brass)}
 #search{min-height:48px}
+
+/* P3 ficha */
+.ficha-tabs button.active{border-bottom:2px solid var(--brass)}
+.attr-row{border-bottom:1px solid var(--chalk-line)}
+.ficha-top{border-left:3px solid var(--brass);padding-left:10px}
