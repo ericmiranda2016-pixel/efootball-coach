@@ -44,6 +44,7 @@ export function rowToCard(row) {
     club_or_nation: null,
     box_origin: null,
     version_label: slug ? slug.replace(/-/g, ' ') : null,
+    slug: slug || null,
     release_date: null,
     overall_base: null,
     overall_max_confirmed: overall,

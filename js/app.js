@@ -7,7 +7,7 @@ import { suggestBuild } from '../engine/roles.js';
 import { FORMATIONS, fitScore, assignBest, formationScore, evaluateFormations, coachAlerts } from '../engine/coach.js';
 import { deriveZonePosition, clampPct, encodeLineup, decodeLineup, normalizeLineup } from '../engine/lineup.js';
 import { decodeBooster } from '../engine/boosters.js';
-import { deriveClubNation } from '../engine/club.js';
+import { deriveClubNationPack, deriveClubNationSlug } from '../engine/club.js';
 import { TEAM_STYLES, styleNamePt, styleIdFromPt, findManager, managerProficiency, bestManagerStyle } from '../engine/managers.js';
 const $ = s => document.querySelector(s);
 const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -308,7 +308,7 @@ function applyDetail(c, d) {
   c.offensive_style_id = styleOff; c.defensive_style_id = styleDef;
   c.factory_skills = skills;
   if (pack && pack !== '[[NOT USE]]') c.box_origin = pack;
-  if (!c.club_or_nation) c.club_or_nation = deriveClubNation(pack);
+  if (!c.club_or_nation) c.club_or_nation = deriveClubNationPack(pack) || deriveClubNationSlug(c.slug, pack, c.player_name);
   if (pack === '[[NOT USE]]') c.box_origin = 'registro sem uso na base — não é carta lançada';
   c.second_booster_slot = slot2 ? true : c.second_booster_slot;
   c.booster2_code = slot2 || 0;

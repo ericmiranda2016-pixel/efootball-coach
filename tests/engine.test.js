@@ -132,7 +132,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v90"));
+  assert.ok(sw.includes("ef-coach-v91"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -755,7 +755,7 @@ test('a confirmar honesto: skills vazias, standard sem box, slug versão', () =>
   assert.ok(app.includes('[[NOT USE]]'));
 });
 
-import { deriveClubNation } from '../engine/club.js';
+import { deriveClubNation, deriveClubNationPack, deriveClubNationSlug } from '../engine/club.js';
 test('clube/nacao do pack da carta exata, sem chute', () => {
   assert.equal(deriveClubNation("Club Pack AC Milan Aug '22"), 'AC Milan');
   assert.equal(deriveClubNation("National Team Selection Italy 11 Jul '24"), 'Italy');
@@ -771,6 +771,9 @@ test('clube/nacao do pack da carta exata, sem chute', () => {
     for (const v of Object.values(d.cards)) if (deriveClubNation(v[6])) n++;
   }
   assert.equal(n, 2953);
+  assert.equal(deriveClubNationPack('Epic Japan 2010-2018'),'Japan');
+  assert.equal(deriveClubNationSlug('eden-hazard-chelsea-b','','Eden Hazard'),'Chelsea B');
+  assert.equal(deriveClubNationSlug('david-raya-manchester-united-quiz-1','','David Raya'),null);
 });
 
 import { TEAM_STYLES } from '../engine/managers.js';
