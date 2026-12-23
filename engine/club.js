@@ -81,3 +81,12 @@ export function deriveClubNationSlug(slug, pack, playerName='') {
   }
   return null;
 }
+
+// Nação do jogador (fallback quando pack/slug não trazem clube/nação):
+// mapa data/meta/nations.json derivado do dataset oficial PlayersDB
+// 2026.12.17, chave nome normalizado|altura. Sem chave = null.
+export function nationFor(players, name, height) {
+  if (!players || !name || !height) return null;
+  const key = name.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, '').trim() + '|' + height;
+  return players[key] || null;
+}
