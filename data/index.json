@@ -1,10 +1,11 @@
 {
   "schema_version": "1.0.0",
-  "data_version": "2026-12-23.101",
+  "data_version": "2026-12-23.102",
   "meta": [
     "meta/team_styles.json",
     "meta/individual_styles.json",
-    "meta/manager_thresholds.json"
+    "meta/manager_thresholds.json",
+    "meta/tactical_rules.json"
   ],
   "boxes": [
     "boxes/pilot_eric_2026_12_22.json"

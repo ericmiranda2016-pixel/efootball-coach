@@ -28,12 +28,16 @@ export function boosterGain(card) {
 
 export function squadDiagnosis(assignment, opts = {}) {
   const slots = (assignment?.slots || []).filter(s => s.card);
-  const style = opts.styleId || null;
+  const style = ({ possession: 'possession_game' })[opts.styleId] || opts.styleId || null;
+  const rules = Object.fromEntries((opts.rules?.tactical_rules || []).map(r => [r.id, r]));
+  const ruleNum = (id, key, fallback) => rules[id]?.trigger_condition?.[key] ?? fallback;
   const alerts = [], buildOpportunities = [], tokenRecommendations = [], unverified = [];
   const byPos = p => slots.filter(s => s.pos === p);
 
   const destroyers = byPos('CB').filter(s => def(s.card) === 'destroyer');
-  if (destroyers.length >= 2) alerts.push(alert('double_destroyer', 'red', 'defensive_pair',
+  const ddEsc = rules.double_destroyer?.severity_escalation;
+  const ddSev = ddEsc ? (ddEsc.red_if_team_style_in?.includes(style) ? 'red' : 'yellow') : 'red';
+  if (destroyers.length >= 2) alerts.push(alert('double_destroyer', ddSev, 'defensive_pair',
     `Dois Destruidores (${destroyers.map(s => s.card.player_name).join(' e ')}) lado a lado na zaga.`,
     'Ambos avançam no portador e abrem o corredor central nas costas.',
     'Troque 1 ZAG por Cobertura ou Defensor Criativo mais contido.'));
@@ -54,18 +58,18 @@ export function squadDiagnosis(assignment, opts = {}) {
       `${c.player_name} é Destruidor em ${posPt}, longe da zaga.`,
       'Sai da zona onde o estilo rende e deixa buraco atrás.',
       'Volte com ele para ZAG/VOL.'));
-    if (s.pos === 'CB' && ['quick_counter','possession','overload'].includes(style)) {
+    if (s.pos === 'CB' && ['quick_counter','possession_game','overload'].includes(style)) {
       const speed = c.base_attributes?.speed;
       if (speed == null) unverified.push(`${c.card_id}.speed`);
-      else if (speed < 75) alerts.push(alert('high_line_slow_cb', 'red', 'defensive_line',
+      else if (speed < ruleNum('high_line_slow_cb', 'below_effective_value', 75)) alerts.push(alert('high_line_slow_cb', 'red', 'defensive_line',
         `${c.player_name} (Velocidade ${speed}) em linha alta no estilo atual.`,
         'Bola nas costas vira mano a mano com o goleiro.',
         'Troque por ZAG mais rápido ou baixe o bloco com estilo mais contido.',
         { source_status: 'app_criterion' }));
     }
-    if (['front_line_pressure','all_action_defender'].includes(def(c))) {
+    if (['front_line_pressure','all_action_defender','front_line_poacher'].includes(def(c))) {
       const stamina = c.base_attributes?.stamina;
-      if (stamina != null && stamina < 70) alerts.push(alert('stamina_press_mismatch', 'yellow', 'stamina',
+      if (stamina != null && stamina < ruleNum('stamina_press_mismatch', 'below_effective_value', 70)) alerts.push(alert('stamina_press_mismatch', 'yellow', 'stamina',
         `${c.player_name} pressiona alto com Resistência ${stamina}.`,
         'Cansa no 2º tempo e a pressão desmonta.',
         'Reserve a troca cedo ou alivie a função dele.',
@@ -84,7 +88,7 @@ export function squadDiagnosis(assignment, opts = {}) {
           needed_for_plus3: floor, manager_proficiency: opts.proficiency,
           source_status: 'community_estimate' }));
     }
-    if (['possession','overload'].includes(style) && ['DMF','CMF'].includes(s.pos)
+    if (['possession_game','overload'].includes(style) && ['DMF','CMF'].includes(s.pos)
         && Array.isArray(c.factory_skills) && c.factory_skills.length
         && !c.factory_skills.some(k => /one-touch|passe de primeira/i.test(k)))
       tokenRecommendations.push({ token_type: 'select_skill_token', tokens_needed: 100,
@@ -108,6 +112,15 @@ export function squadDiagnosis(assignment, opts = {}) {
       'Segure um lateral mais defensivo ou reforce o VOL central.'));
   }
 
+  const counter = (opts.rules?.counter_playstyles || []).find(c => c.opponent_style_id === opts.opponentStyleId);
+  if (counter) {
+    const label = id => opts.rules.team_playstyles?.find(t => t.id === id)?.label_pt || id;
+    alerts.push(alert('matchup_tip', 'info', 'opponent_matchup',
+      `Adversário usando ${label(counter.opponent_style_id)} contra seu ${label(style)}.`,
+      counter.rationale_pt,
+      `Plano B recomendado: ${counter.recommended_style_ids.map(label).join(' ou ')}. ${counter.formation_adjustment_pt}`,
+      { source_status: counter.source_status || 'community_guide_2026' }));
+  }
   if (!opts.proficiency) unverified.push('manager.active_proficiency');
   return {
     schema_version: '1.0.0', data_version: 'efootball27-v6.2.1', active_style_id: style,

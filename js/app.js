@@ -13,7 +13,7 @@ import { TEAM_STYLES, styleNamePt, styleIdFromPt, findManager, managerProficienc
 const $ = s => document.querySelector(s);
 const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-let cards = [], filter = 'all', styleNames = {}, photos = {}, thresholds = [], builds = {};
+let cards = [], filter = 'all', styleNames = {}, photos = {}, thresholds = [], builds = {}, tacticalRules = null;
 let catalogRows = null, catalogShown = 24, squadRows = [], packView = null, managers = [], lineup = null, selectedSlot = null, justDragged = false, compareIds = [], settings = { theme: 'prancheta', density: 'confortavel', textSize: 'normal', motion: 'normal', logo: 'completa', pitchPattern: 'vertical', pinStyle: 'overall', ballPhase: 'com', managerId: 'mikel-arteta-2026-11-12', managerStyleId: 'long_ball_counter', managerStyle: 'Contra-ataque com Bola Longa', managerProf: 90 }, favorites = [], savedFormations = []; // packView: {label, rows} // catálogo pesquisável + elenco do usuário (IndexedDB)
 const TYPE_PT = { epic:'Epic', big_time:'Big Time', show_time:'Show Time', highlight:'Highlight', trending:'Trending', standard:'Standard', ballon_dor:'Bola de Ouro', featured:'Featured', legendary:'Legendary' };
 const POS_PT = { GK:'GOL', RB:'LD', LB:'LE', CB:'ZAG', DMF:'VOL', CMF:'MLG', AMF:'MAT', SS:'SA', CF:'CA', RWF:'PD', LWF:'PE', RMF:'MD', LMF:'ME' };
@@ -775,7 +775,7 @@ function renderLineup() {
   const score = formationScore(assignment);
   const ranked = evaluateFormations(pool);
   const best = ranked[0];
-  const diag = squadDiagnosis(assignment, { styleId: settings.managerStyleId, managerId: settings.managerId, proficiency: settings.managerProf, thresholds });
+  const diag = squadDiagnosis(assignment, { styleId: settings.managerStyleId, managerId: settings.managerId, proficiency: settings.managerProf, thresholds, rules: tacticalRules });
   // Fonte única: fora de posição só no diagnóstico; lista antiga só itens que o diagnóstico não cobre.
   const extraAlerts = coachAlerts(assignment, pool).filter(a => a.kind !== 'out_of_position');
   const alerts = [...diag.alerts.map(a => ({ level: a.severity === 'red' ? 'alerta' : 'dica', text: a.trigger })), ...extraAlerts];
@@ -954,6 +954,7 @@ async function boot() {
   try { thresholds = (await (await fetch('data/meta/manager_thresholds.json')).json()).thresholds || []; } catch {}
   for (const p of index.boxes) { const box = await (await fetch('data/' + p)).json(); cards.push(...box.cards); }
   try { managers = (await (await fetch('data/meta/managers.json')).json()).managers || []; } catch {}
+  try { tacticalRules = await (await fetch('data/meta/tactical_rules.json')).json(); } catch {}
   try {
     const all = await storage.exportAll();
     for (const [k, v] of Object.entries(all || {})) { if (k.startsWith('photo:')) photos[k.slice(6)] = v; if (k.startsWith('build:')) builds[k.slice(6)] = v; if (k === 'squad:added' && Array.isArray(v)) squadRows = v; if (k === 'lineup:v1') lineup = v; if (k === 'settings:v1' && v) settings = { ...settings, ...v }; if (k === 'favorites:v1' && Array.isArray(v)) favorites = v; if (k === 'formations:v1' && Array.isArray(v)) savedFormations = v; }

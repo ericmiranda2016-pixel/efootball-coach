@@ -1,0 +1,692 @@
+{
+  "schema_version": "1.0.0",
+  "data_version": "efootball27-v6.2.1",
+  "last_updated": "2026-12-23",
+  "locale": "pt-BR",
+  "game_baseline": {
+    "title": "eFootball Mobile 27",
+    "patch_reference": "v6.2.1",
+    "key_milestones": [
+      {
+        "version": "v6.0.0",
+        "date": "2026-08",
+        "source_status": "confirmed_official",
+        "changes": ["overload_team_playstyle", "fluid_formation_attack_defense", "separated_offensive_defensive_player_styles", "removed_offensive_and_deep_defensive_instructions", "removed_classic_no_10_defensive_penalty", "double_link_up_play_managers", "game_plan_bonuses_visible_in_progression", "position_training_excludes_registered_position"]
+      },
+      {
+        "version": "v6.1.0",
+        "date": "2026-10",
+        "source_status": "confirmed_official",
+        "changes": ["select_skill_token_100", "select_position_token_100", "removed_advanced_skill_tokens"]
+      },
+      {
+        "version": "v6.2.0",
+        "date": "2026-12-03",
+        "source_status": "confirmed_official",
+        "changes": ["close_range_shots_buff", "link_up_play_accidental_activation_fix"]
+      },
+      {
+        "version": "v6.2.1",
+        "date": "2026-12-17",
+        "source_status": "community_patch_label_and_official_live_update",
+        "changes": ["live_update_brasileirao_replacements_no_impact_on_owned_cards"]
+      }
+    ]
+  },
+  "retired_mechanics_guard": {
+    "description": "Regras e instruções removidas na v6.0.0/v6.1.0. Testes (node --test) devem garantir que nenhuma regra ativa ou resposta de IA trate estes itens como válidos.",
+    "items": [
+      {
+        "id": "offensive_individual_instruction",
+        "label_pt": "Ofensiva",
+        "status": "removed_v6_0_0",
+        "forbidden_terms": ["instrução ofensiva", "instrução individual ofensiva"]
+      },
+      {
+        "id": "deep_defensive_individual_instruction",
+        "label_pt": "Defesa recuada",
+        "status": "removed_v6_0_0",
+        "forbidden_terms": ["defesa recuada", "deep defensive"]
+      },
+      {
+        "id": "classic_no_10_defensive_penalty",
+        "label_pt": "Penalidade defensiva do Classic No. 10",
+        "status": "removed_v6_0_0",
+        "forbidden_terms": ["penalidade defensiva do classic no. 10", "classic no. 10 não defende"]
+      },
+      {
+        "id": "advanced_skill_tokens",
+        "label_pt": "Tokens de habilidade avançados",
+        "status": "removed_v6_1_0",
+        "forbidden_terms": ["advanced skill token", "token avançado"]
+      }
+    ]
+  },
+  "team_playstyles": [
+    {
+      "id": "possession_game",
+      "order": 1,
+      "label_pt": "Posse de bola",
+      "label_short_pt": "Posse",
+      "label_en": "Possession Game",
+      "introduced_in": "legacy",
+      "tactical_profile": {
+        "defensive_line": "high",
+        "press_intensity": "high",
+        "attacking_tempo": "patient_short_pass",
+        "width_focus": "balanced_triangles"
+      },
+      "priority_stats": {
+        "CB": ["speed", "low_pass", "ball_control", "defensive_awareness"],
+        "DMF": ["low_pass", "tight_possession", "ball_control", "stamina"],
+        "CM_AMF": ["low_pass", "tight_possession", "ball_control", "offensive_awareness"],
+        "CF_SS": ["ball_control", "low_pass", "finishing", "offensive_awareness"]
+      },
+      "core_traits_pt": "Aproxima os atletas para apoio curto, mantém linha alta e busca controle de jogo pela circulação.",
+      "main_risk_pt": "Exposição a transições rápidas quando perde a bola com laterais e volantes adiantados.",
+      "source_status": "confirmed_v6"
+    },
+    {
+      "id": "quick_counter",
+      "order": 2,
+      "label_pt": "Contra-ataque rápido",
+      "label_short_pt": "CA Rápido",
+      "label_en": "Quick Counter",
+      "introduced_in": "legacy",
+      "tactical_profile": {
+        "defensive_line": "high",
+        "press_intensity": "very_high",
+        "attacking_tempo": "vertical_direct",
+        "width_focus": "central_and_channels"
+      },
+      "priority_stats": {
+        "CB": ["speed", "acceleration", "defensive_awareness", "physical_contact"],
+        "DMF": ["speed", "stamina", "defensive_engagement", "tackling"],
+        "CM_AMF": ["acceleration", "stamina", "low_pass", "offensive_awareness"],
+        "CF_SS": ["speed", "acceleration", "offensive_awareness", "finishing"]
+      },
+      "core_traits_pt": "Pressão alta agressiva e disparadas verticais imediatas assim que recupera a posse.",
+      "main_risk_pt": "Desgaste físico elevado e espaço grande nas costas da zaga contra bolas longas ou lançamentos.",
+      "source_status": "confirmed_v6"
+    },
+    {
+      "id": "long_ball_counter",
+      "order": 3,
+      "label_pt": "Contra-ataque longo",
+      "label_short_pt": "CA Longo",
+      "label_en": "Long Ball Counter",
+      "introduced_in": "legacy",
+      "tactical_profile": {
+        "defensive_line": "low",
+        "press_intensity": "low_mid",
+        "attacking_tempo": "fast_transition",
+        "width_focus": "compact_central_defense"
+      },
+      "priority_stats": {
+        "CB": ["defensive_awareness", "physical_contact", "heading", "jumping"],
+        "DMF": ["defensive_awareness", "tackling", "physical_contact", "lofted_pass"],
+        "CM_AMF": ["low_pass", "lofted_pass", "speed", "stamina"],
+        "CF_SS": ["speed", "acceleration", "offensive_awareness", "finishing"]
+      },
+      "core_traits_pt": "Bloco compacto mais baixo que fecha o corredor central e acelera em profundidade após o desarme.",
+      "main_risk_pt": "Cede os corredores laterais e pode ficar recuado demais sem válvula de escape rápida.",
+      "source_status": "confirmed_v6"
+    },
+    {
+      "id": "out_wide",
+      "order": 4,
+      "label_pt": "Pelas laterais",
+      "label_short_pt": "Laterais",
+      "label_en": "Out Wide",
+      "introduced_in": "legacy",
+      "aliases_to_normalize": ["por fora"],
+      "tactical_profile": {
+        "defensive_line": "medium",
+        "press_intensity": "medium",
+        "attacking_tempo": "balanced_wide_build_up",
+        "width_focus": "flanks_and_crosses"
+      },
+      "priority_stats": {
+        "CB": ["heading", "physical_contact", "defensive_awareness", "speed"],
+        "FB": ["lofted_pass", "speed", "stamina", "curl"],
+        "WF_MF": ["lofted_pass", "speed", "dribbling", "curl"],
+        "CF_SS": ["heading", "jumping", "physical_contact", "finishing"]
+      },
+      "core_traits_pt": "Amplitude máxima pelos lados para isolar pontas/laterais e atacar a área com cruzamentos.",
+      "main_risk_pt": "Espaço atrás dos laterais que sobem e menor densidade no meio em perdas centrais.",
+      "source_status": "confirmed_v6"
+    },
+    {
+      "id": "long_ball",
+      "order": 5,
+      "label_pt": "Bola longa",
+      "label_short_pt": "Bola Longa",
+      "label_en": "Long Ball",
+      "introduced_in": "legacy",
+      "aliases_to_normalize": ["passe longo"],
+      "tactical_profile": {
+        "defensive_line": "medium_low",
+        "press_intensity": "low_mid",
+        "attacking_tempo": "direct_aerial",
+        "width_focus": "direct_target_and_second_ball"
+      },
+      "priority_stats": {
+        "CB": ["lofted_pass", "physical_contact", "heading", "defensive_awareness"],
+        "DMF": ["physical_contact", "heading", "defensive_engagement", "stamina"],
+        "CM_AMF": ["acceleration", "stamina", "offensive_awareness", "low_pass"],
+        "CF_SS": ["heading", "physical_contact", "jumping", "finishing"]
+      },
+      "core_traits_pt": "Quebra a pressão ligando defesa ao ataque rapidamente e disputando a segunda bola.",
+      "main_risk_pt": "Baixa retenção de posse se o centroavante perder os duelos aéreos ou o meio chegar atrasado.",
+      "source_status": "confirmed_v6"
+    },
+    {
+      "id": "overload",
+      "order": 6,
+      "label_pt": "Sobreposição",
+      "label_short_pt": "Sobreposição",
+      "label_en": "Overload",
+      "introduced_in": "v6.0.0",
+      "tactical_profile": {
+        "defensive_line": "high",
+        "press_intensity": "very_high",
+        "attacking_tempo": "combined_short_overload",
+        "width_focus": "ball_side_concentration"
+      },
+      "priority_stats": {
+        "CB": ["speed", "acceleration", "defensive_awareness", "low_pass"],
+        "DMF": ["defensive_awareness", "stamina", "low_pass", "speed"],
+        "FB": ["stamina", "speed", "low_pass", "tight_possession"],
+        "WF_MF": ["tight_possession", "low_pass", "speed", "dribbling"]
+      },
+      "core_traits_pt": "Concentra atletas no setor da bola para superioridade numérica, tabelas curtas e pressão pós-perda.",
+      "main_risk_pt": "Lado oposto (lado fraco) exposto a inversões rápidas caso o volante também saia para a lateral.",
+      "source_status": "confirmed_v6"
+    }
+  ],
+  "counter_playstyles": [
+    {
+      "opponent_style_id": "possession_game",
+      "recommended_style_ids": ["quick_counter"],
+      "rationale_pt": "Pressão alta quebra a saída curta e ataca a defesa adiantada em transição.",
+      "formation_adjustment_pt": "Mantenha atacantes atacando a última linha e encurte a distância entre meio e ataque.",
+      "source_status": "community_guide_2026"
+    },
+    {
+      "opponent_style_id": "quick_counter",
+      "recommended_style_ids": ["long_ball_counter", "long_ball"],
+      "rationale_pt": "Linha defensiva mais baixa nega espaço nas costas para arrancadas rápidas.",
+      "formation_adjustment_pt": "Recue a linha na fase defensiva da Formação fluída e evite subir os dois laterais juntos.",
+      "source_status": "community_guide_2026"
+    },
+    {
+      "opponent_style_id": "long_ball_counter",
+      "recommended_style_ids": ["possession_game", "out_wide"],
+      "rationale_pt": "Bloco compacto central cede corredores externos e permite circulação paciente até abrir espaço.",
+      "formation_adjustment_pt": "Abra pontas ou meias externos para esticar a zaga e garanta ao menos um infiltrador central.",
+      "source_status": "community_guide_2026"
+    },
+    {
+      "opponent_style_id": "out_wide",
+      "recommended_style_ids": ["quick_counter", "possession_game"],
+      "rationale_pt": "Explora o espaço deixado pelas subidas laterais ou retém a posse para cortar cruzamentos.",
+      "formation_adjustment_pt": "Ataque os corredores externos na transição e proteja a segunda trave com zagueiro forte no alto.",
+      "source_status": "community_guide_2026"
+    },
+    {
+      "opponent_style_id": "long_ball",
+      "recommended_style_ids": ["possession_game", "out_wide", "long_ball_counter"],
+      "rationale_pt": "Evita duelos diretos desnecessários no alto ou controla melhor a segunda bola.",
+      "formation_adjustment_pt": "Mantenha um volante com cobertura próxima aos zagueiros para recolher desvios aéreos.",
+      "source_status": "community_guide_2026"
+    },
+    {
+      "opponent_style_id": "overload",
+      "recommended_style_ids": ["possession_game", "out_wide"],
+      "rationale_pt": "Sai rápido do setor congestionado e ataca o lado fraco/oposto que ficou desprotegido.",
+      "formation_adjustment_pt": "Deixe um ponta ou lateral aberto no lado oposto pronto para virada de jogo em 1–2 passes.",
+      "source_status": "community_guide_2026"
+    }
+  ],
+  "manager_proficiency_thresholds": {
+    "description": "Tabela comunitária de bônus de proficiência do técnico sobre o atributo base (pós-progressão). Não há fórmula oficial publicada pela Konami.",
+    "official_konami_formula": false,
+    "source_status": "community_estimate",
+    "max_bonus": 3,
+    "sweet_spot_warning_delta": 1,
+    "tiers": [
+      {
+        "proficiency": 85,
+        "plus_3_min_base": 93,
+        "max_bonus": 3,
+        "ranges": [
+          {
+            "min_base": 40,
+            "max_base": 61,
+            "bonus": 1
+          },
+          {
+            "min_base": 62,
+            "max_base": 92,
+            "bonus": 2
+          },
+          {
+            "min_base": 93,
+            "max_base": 96,
+            "bonus": 3
+          }
+        ],
+        "note_pt": "Exige forte concentração de pontos em poucos atributos para bater o +3.",
+        "unverified_fields": ["bonus_for_base_above_96"]
+      },
+      {
+        "proficiency": 88,
+        "plus_3_min_base": 85,
+        "max_bonus": 3,
+        "ranges": null,
+        "note_pt": "Permite equilibrar melhor cartas versáteis em volta de 85 base.",
+        "unverified_fields": ["ranges_below_plus_3"]
+      },
+      {
+        "proficiency": 89,
+        "plus_3_min_base": 84,
+        "max_bonus": 3,
+        "ranges": null,
+        "note_pt": "Libera 1 ponto base em cada atributo que fechava em 85.",
+        "unverified_fields": ["ranges_below_plus_3"]
+      },
+      {
+        "proficiency": 90,
+        "plus_3_min_base": 83,
+        "max_bonus": 3,
+        "ranges": null,
+        "note_pt": "Não libera +4; baixa o gatilho do +3 para 83, permitindo refinar velocidade, estamina ou equilíbrio.",
+        "unverified_fields": ["ranges_below_plus_3"]
+      }
+    ],
+    "formula_note_pt": "Exibir na Ficha como: Base + Progressão + Proficiência + Ímpeto = Efetivo (rotular +3 como 'estimativa comunitária')."
+  },
+  "playstyle_reference_ids": {
+    "description": "IDs mínimos usados pelas 10 regras. Manter extensível em JSON para cobrir os 13–16 estilos defensivos da v6.0.0.",
+    "defensive": [
+      {
+        "id": "anchor_man",
+        "label_pt": "Primeiro volante",
+        "label_source": "community_pt_br_unverified",
+        "active_slots": ["DMF"],
+        "active_slots_verified": true,
+        "no_attack_activation": false
+      },
+      {
+        "id": "the_destroyer",
+        "label_pt": "O destruidor",
+        "label_source": "observed_in_efootbase_pt_br",
+        "active_slots": ["CB", "DMF"],
+        "active_slots_verified": false,
+        "no_attack_activation": true
+      },
+      {
+        "id": "covering_role",
+        "label_pt": "Cobertura",
+        "label_source": "observed_in_efootbase_pt_br",
+        "active_slots": ["CB"],
+        "active_slots_verified": false,
+        "no_attack_activation": true
+      },
+      {
+        "id": "high_line_master",
+        "label_pt": "Mestre da linha alta",
+        "label_source": "observed_in_efootbase_pt_br",
+        "active_slots": ["CB"],
+        "active_slots_verified": false,
+        "no_attack_activation": true
+      },
+      {
+        "id": "deep_defender",
+        "label_pt": "Defensor recuado",
+        "label_source": "observed_in_efootbase_pt_br",
+        "active_slots": ["CB"],
+        "active_slots_verified": false,
+        "no_attack_activation": true
+      },
+      {
+        "id": "front_line_pressure",
+        "label_pt": "Pressão na frente",
+        "label_source": "community_pt_br_unverified",
+        "active_slots": null,
+        "active_slots_verified": false,
+        "high_stamina_demand": true
+      },
+      {
+        "id": "all_action_defender",
+        "label_pt": "Defensor participativo",
+        "label_source": "observed_in_efootbase_pt_br",
+        "active_slots": null,
+        "active_slots_verified": false,
+        "high_stamina_demand": true
+      },
+      {
+        "id": "front_line_poacher",
+        "label_pt": "Ladrão no ataque",
+        "label_source": "observed_in_efootbase_pt_br",
+        "active_slots": null,
+        "active_slots_verified": false,
+        "high_stamina_demand": true
+      }
+    ],
+    "offensive": [
+      {
+        "id": "goal_poacher",
+        "label_pt": "Artilheiro",
+        "label_source": "community_pt_br_unverified",
+        "is_depth_runner": true
+      },
+      {
+        "id": "hole_player",
+        "label_pt": "Jogador de infiltração",
+        "label_source": "community_pt_br_unverified",
+        "is_depth_runner": true
+      },
+      {
+        "id": "build_up",
+        "label_pt": "Defensor criativo",
+        "label_source": "observed_in_efootbase_pt_br",
+        "is_depth_runner": false
+      },
+      {
+        "id": "classic_no_10",
+        "label_pt": "Meia clássico",
+        "label_source": "community_pt_br_unverified",
+        "is_depth_runner": false,
+        "v6_note_pt": "Penalidade defensiva removida na v6.0.0."
+      }
+    ],
+    "unverified_fields": ["active_slots_matrix_except_anchor_man_dmf", "complete_13_to_16_defensive_styles_catalog", "official_in_game_pt_br_names_for_community_labels"]
+  },
+  "token_catalog_v6_1": [
+    {
+      "id": "select_skill_token",
+      "label_pt": "Token de Habilidade Selecionado",
+      "tokens_needed": 100,
+      "introduced_in": "v6.1.0",
+      "source_status": "confirmed_official"
+    },
+    {
+      "id": "select_position_token",
+      "label_pt": "Token de Posição Selecionado",
+      "tokens_needed": 100,
+      "introduced_in": "v6.1.0",
+      "source_status": "confirmed_official"
+    }
+  ],
+  "tactical_rules": [
+    {
+      "id": "inactive_playstyle_in_slot",
+      "order": 1,
+      "active": true,
+      "category": "playstyle_activation",
+      "severity": "yellow",
+      "severity_escalation": null,
+      "trigger_condition": {
+        "type": "slot_playstyle_mismatch",
+        "check_offensive_and_defensive_styles": true,
+        "flag_destroyer_in_attack_only_phase": true
+      },
+      "copy_pt": {
+        "trigger": "{player_name} atua como {slot_label}, onde o estilo {playstyle_label} fica inativo.",
+        "consequence": "Sem ativação na faixa do campo escalada, ele perde o comportamento esperado de apoio ou proteção.",
+        "adjustment": "Mova-o para uma posição compatível ({active_slots_label}) ou escale um reserva com estilo ativo nessa função."
+      },
+      "cta": {
+        "type": "swap_or_move_slot",
+        "label_pt": "Ver ajuste de posição",
+        "params_schema": ["slot_id", "player_id", "candidate_ids"]
+      },
+      "source_status": "confirmed_v6",
+      "unverified_fields": ["complete_active_slots_matrix"]
+    },
+    {
+      "id": "out_of_position_drop",
+      "order": 2,
+      "active": true,
+      "category": "position_fit",
+      "severity": "yellow",
+      "severity_escalation": {
+        "red_if_ovr_drop_gte": 10,
+        "yellow_if_ovr_drop_gte": 4,
+        "threshold_origin": "app_heuristic"
+      },
+      "trigger_condition": {
+        "type": "ovr_drop_in_slot",
+        "min_ovr_drop": 4,
+        "compare_with_best_familiar_slot": true
+      },
+      "copy_pt": {
+        "trigger": "{player_name} está improvisado em {slot_label} com queda de -{ovr_drop} OVR ({current_ovr} vs. {best_ovr}).",
+        "consequence": "O improviso reduz a resposta efetiva em campo e desperdiça o potencial real da carta.",
+        "adjustment": "Mova para {best_slot_label} ({best_ovr} OVR) ou avalie um Token de Posição Selecionado se houver afinidade parcial."
+      },
+      "cta": {
+        "type": "move_to_best_slot",
+        "label_pt": "Simular em {best_slot_label}",
+        "params_schema": ["player_id", "from_slot_id", "to_slot_id"]
+      },
+      "source_status": "confirmed_v6",
+      "unverified_fields": ["yellow_and_red_ovr_drop_cutoffs"]
+    },
+    {
+      "id": "double_destroyer",
+      "order": 3,
+      "active": true,
+      "category": "defensive_pair",
+      "severity": "yellow",
+      "severity_escalation": {
+        "red_if_team_style_in": ["possession_game", "quick_counter", "overload"],
+        "yellow_if_team_style_in": ["long_ball_counter", "out_wide", "long_ball"]
+      },
+      "trigger_condition": {
+        "type": "pair_style_count",
+        "slot_group": "CB",
+        "playstyle_id": "the_destroyer",
+        "min_count": 2
+      },
+      "copy_pt": {
+        "trigger": "Dois Destruidores ({player_a_name} e {player_b_name}) escalados juntos na zaga.",
+        "consequence": "Ambos avançam no portador da bola e abrem um corredor central nas costas em {team_style_label}.",
+        "adjustment": "Mantenha apenas um Destruidor e pareie com Cobertura, Defensor recuado ou Defensor criativo mais contido."
+      },
+      "cta": {
+        "type": "swap_slot",
+        "label_pt": "Trocar 1 zagueiro",
+        "params_schema": ["slot_id", "candidate_ids"]
+      },
+      "source_status": "confirmed_v6",
+      "unverified_fields": []
+    },
+    {
+      "id": "high_line_slow_cb",
+      "order": 4,
+      "active": true,
+      "category": "defensive_line",
+      "severity": "red",
+      "severity_escalation": null,
+      "trigger_condition": {
+        "type": "stat_threshold_by_style",
+        "slot_group": "CB",
+        "team_style_ids": ["quick_counter", "possession_game", "overload"],
+        "stat_id": "speed",
+        "below_effective_value": 80,
+        "mitigated_by_partner_styles": ["covering_role", "deep_defender"],
+        "threshold_origin": "app_heuristic"
+      },
+      "copy_pt": {
+        "trigger": "{player_name} tem velocidade efetiva de {speed_value} em linha alta ({team_style_label}).",
+        "consequence": "A recuperação curta fica exposta a enfiadas de bola nas costas contra atacantes rápidos.",
+        "adjustment": "Escale um zagueiro mais veloz, realoque pontos em velocidade ou pareie com Cobertura ou Defensor recuado."
+      },
+      "cta": {
+        "type": "open_progression_or_swap",
+        "label_pt": "Ajustar ficha ou zaga",
+        "params_schema": ["player_id", "slot_id", "stat_id"]
+      },
+      "source_status": "community_guide_2026",
+      "unverified_fields": ["below_effective_value_80_cutoff"]
+    },
+    {
+      "id": "no_depth_runner",
+      "order": 5,
+      "active": true,
+      "category": "attacking_balance",
+      "severity": "yellow",
+      "severity_escalation": null,
+      "trigger_condition": {
+        "type": "missing_role_count",
+        "slot_group": ["CF", "SS", "AMF", "LWF", "RWF"],
+        "required_any_style_ids": ["goal_poacher", "hole_player"],
+        "min_count": 1
+      },
+      "copy_pt": {
+        "trigger": "Seu ataque não tem nenhum corredor de profundidade (Artilheiro ou Jogador de infiltração).",
+        "consequence": "Contra blocos baixos como Contra-ataque longo, a equipe circula à frente da área sem atacar as costas.",
+        "adjustment": "Inclua ao menos um atacante ou meia que ataque a última linha a partir do banco."
+      },
+      "cta": {
+        "type": "filter_bench_by_style",
+        "label_pt": "Ver reservas de profundidade",
+        "params_schema": ["required_any_style_ids", "candidate_ids"]
+      },
+      "source_status": "community_guide_2026",
+      "unverified_fields": []
+    },
+    {
+      "id": "overload_weak_side_exposed",
+      "order": 6,
+      "active": true,
+      "category": "fluid_formation",
+      "severity": "red",
+      "severity_escalation": null,
+      "trigger_condition": {
+        "type": "fluid_shape_conflict",
+        "team_style_ids": ["overload"],
+        "requires_both_fullbacks_attacking": true,
+        "dmf_lacks_central_cover_in_defense_phase": true
+      },
+      "copy_pt": {
+        "trigger": "Na Sobreposição, os dois laterais sobem enquanto o volante não protege o centro na fase defensiva.",
+        "consequence": "O lado oposto (lado fraco) fica aberto para viradas rápidas de jogo e contra-ataques por fora.",
+        "adjustment": "Segure o volante pelo centro e ajuste a fase defensiva da Formação fluída para proteger o lado fraco."
+      },
+      "cta": {
+        "type": "open_fluid_defense_phase",
+        "label_pt": "Ajustar fase Def",
+        "params_schema": ["formation_id", "phase"]
+      },
+      "source_status": "community_guide_2026",
+      "unverified_fields": []
+    },
+    {
+      "id": "stamina_press_mismatch",
+      "order": 7,
+      "active": true,
+      "category": "physical_fit",
+      "severity": "yellow",
+      "severity_escalation": null,
+      "trigger_condition": {
+        "type": "stat_threshold_by_player_style",
+        "defensive_style_ids": ["front_line_pressure", "all_action_defender", "front_line_poacher"],
+        "team_style_ids": ["quick_counter", "overload", "possession_game"],
+        "stat_id": "stamina",
+        "below_effective_value": 80,
+        "threshold_origin": "app_heuristic"
+      },
+      "copy_pt": {
+        "trigger": "{player_name} ({playstyle_label}) tem resistência de {stamina_value} em esquema de pressão intensa.",
+        "consequence": "A intensidade cai cedo no segundo tempo e abre espaços entre as linhas na recomposição.",
+        "adjustment": "Planeje substituição no intervalo, realoque pontos em resistência ou ajuste o estilo de pressão."
+      },
+      "cta": {
+        "type": "open_progression_or_bench",
+        "label_pt": "Ver resistência ou banco",
+        "params_schema": ["player_id", "stat_id"]
+      },
+      "source_status": "community_guide_2026",
+      "unverified_fields": ["below_effective_value_80_cutoff"]
+    },
+    {
+      "id": "sweet_spot_minus_one",
+      "order": 8,
+      "active": true,
+      "category": "progression_build",
+      "severity": "info",
+      "ui_tone": "amber",
+      "severity_escalation": null,
+      "trigger_condition": {
+        "type": "proficiency_threshold_gap",
+        "exact_base_delta": 1,
+        "uses_table": "manager_proficiency_thresholds"
+      },
+      "copy_pt": {
+        "trigger": "{player_name} está com {stat_label} em {base_value} base com técnico {manager_proficiency} (a 1 ponto do gatilho {target_base}).",
+        "consequence": "Sem esse último ponto, o atributo deixa de cruzar o piso estimado para o bônus +3.",
+        "adjustment": "Teste +1 ponto na ficha ou um Ímpeto que cubra {stat_label} para destravar o salto completo (estimativa comunitária)."
+      },
+      "cta": {
+        "type": "open_progression_stat",
+        "label_pt": "Simular +1 em {stat_label}",
+        "params_schema": ["player_id", "stat_id", "target_base"]
+      },
+      "source_status": "community_estimate",
+      "unverified_fields": ["official_konami_threshold_formula"]
+    },
+    {
+      "id": "missing_token_fit",
+      "order": 9,
+      "active": true,
+      "category": "token_planning",
+      "severity": "info",
+      "severity_escalation": null,
+      "trigger_condition": {
+        "type": "missing_key_skill_or_position",
+        "cross_reference_skill_inventory": true,
+        "token_cost": 100
+      },
+      "copy_pt": {
+        "trigger": "{player_name} (titular em {team_style_label}) não possui {missing_item_label}.",
+        "consequence": "A lacuna reduz fluidez em passes sob pressão ou trava uma variação da Formação fluída.",
+        "adjustment": "Priorize seu próximo {token_type_label} (100 tokens) para corrigir essa peça antes de gastar em reservas."
+      },
+      "cta": {
+        "type": "open_token_planner",
+        "label_pt": "Abrir estoque de habilidades",
+        "params_schema": ["player_id", "token_type_id", "missing_item_id"]
+      },
+      "source_status": "confirmed_v6_1_0",
+      "unverified_fields": ["priority_weights_by_team_style"]
+    },
+    {
+      "id": "matchup_tip",
+      "order": 10,
+      "active": true,
+      "category": "opponent_matchup",
+      "severity": "info",
+      "ui_tone": "guide",
+      "severity_escalation": null,
+      "trigger_condition": {
+        "type": "opponent_style_lookup",
+        "uses_table": "counter_playstyles"
+      },
+      "copy_pt": {
+        "trigger": "Adversário usando {opponent_style_label} contra seu {team_style_label}.",
+        "consequence": "{matchup_rationale}",
+        "adjustment": "Plano B recomendado: {recommended_styles_label}. {formation_adjustment}"
+      },
+      "cta": {
+        "type": "preview_style_switch",
+        "label_pt": "Simular plano B",
+        "params_schema": ["recommended_style_ids"]
+      },
+      "source_status": "community_guide_2026",
+      "unverified_fields": []
+    }
+  ]
+}

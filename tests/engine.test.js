@@ -132,7 +132,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v101"));
+  assert.ok(sw.includes("ef-coach-v102"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -890,4 +890,31 @@ test('.101 Time rola: campinho pan-y, arraste so apos segurar', () => {
   const css = read('css/app.css');
   assert.ok(css.includes('.pitch{touch-action:pan-y}'));
   assert.ok(css.includes('.pitch-slot{touch-action:pan-y!important}'));
+});
+
+test('.102 tactical_rules Gemini validado e ligado ao diagnostico', () => {
+  const tr = JSON.parse(read('data/meta/tactical_rules.json'));
+  assert.equal(tr.team_playstyles.length, 6);
+  assert.equal(tr.tactical_rules.length, 10);
+  assert.equal(new Set(tr.tactical_rules.map(r => r.id)).size, 10);
+  assert.deepEqual(tr.manager_proficiency_thresholds.tiers.map(t => [t.proficiency, t.plus_3_min_base]),
+    [[85,93],[88,85],[89,84],[90,83]]);
+  assert.ok(tr.retired_mechanics_guard.items.length >= 4);
+  const slot = (pos, card) => ({ pos, card, fit: { natural: true, total: 90, reason: 'posição natural' } });
+  const base = { overall_max_confirmed: 100, factory_skills: ['One-touch Pass'] };
+  const assignment = { formation: '4-3-3', bench: [], slots: [
+    slot('CB', { ...base, card_id: 'a', player_name: 'A', position_main: 'CB', defensive_style_id: 'destroyer', base_attributes: { speed: 78, stamina: 80 } }),
+    slot('CB', { ...base, card_id: 'b', player_name: 'B', position_main: 'CB', defensive_style_id: 'destroyer', base_attributes: { speed: 90, stamina: 80 } }),
+    slot('CF', { ...base, card_id: 'c', player_name: 'C', position_main: 'CF', defensive_style_id: 'front_line_pressure', base_attributes: { speed: 90, stamina: 75 } }),
+  ]};
+  const d = squadDiagnosis(assignment, { styleId: 'quick_counter', opponentStyleId: 'possession_game', rules: tr });
+  const byId = Object.fromEntries(d.alerts.map(a => [a.id, a]));
+  assert.equal(byId.double_destroyer.severity, 'red'); // escalacao da regra em quick_counter
+  assert.ok(byId.high_line_slow_cb, 'speed 78 < 80 da regra');
+  assert.ok(byId.stamina_press_mismatch, 'stamina 75 < 80 da regra');
+  assert.ok(byId.matchup_tip && /Contra-ataque/.test(byId.matchup_tip.adjustment));
+  const txt = JSON.stringify(d.alerts);
+  for (const item of tr.retired_mechanics_guard.items)
+    for (const term of item.forbidden_terms) assert.ok(!txt.toLowerCase().includes(term), term);
+  assert.ok(read('js/app.js').includes('tactical_rules.json'));
 });
