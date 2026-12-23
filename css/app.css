@@ -410,4 +410,4 @@ header{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}
 header h1{flex:1 1 auto}
 header p{flex-basis:100%;order:3}
 .theme-label{margin-left:auto}
-#ficha-fixed{background:linear-gradient(180deg,transparent,rgba(12,18,16,.92) 38%)}
+#ficha-fixed{background:linear-gradient(180deg,transparent,rgba(12,18,16,.97) 30%);padding-top:26px}
