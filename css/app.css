@@ -470,3 +470,8 @@ header p{flex-basis:auto;order:0;margin:0;font-size:11px;white-space:nowrap;over
 /* Tarefa3: nome inteiro em ate 2 linhas */
 .ficha-title h2{white-space:normal;overflow:visible;text-overflow:clip;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.15}
 .ficha-head h3{white-space:normal;overflow:visible;text-overflow:clip;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+
+/* Tarefa4: campo inteiro + banco em folha */
+.pitch{max-height:62dvh;margin-inline:auto}
+.bench-sheet{margin:16px 0;border:1px solid var(--line);border-radius:8px;padding:12px}
+.bench-sheet summary{font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:center}

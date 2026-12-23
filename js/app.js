@@ -790,14 +790,14 @@ function renderLineup() {
         <b class="fit-badge ${s.fit && s.fit.total >= 85 ? 'fit-good' : s.fit && s.fit.total >= 65 ? 'fit-mid' : 'fit-low'}">${s.fit ? s.fit.total : '—'}</b>
       </button>`).join('')}
     </div>
-    <h3 class="lineup-h">Banco (${assignment.bench.length})</h3>
+    <details class="bench-sheet" ${selectedSlot != null ? 'open' : ''}><summary>Banco (${assignment.bench.length}) — toque para abrir</summary>
     ${assignment.bench.length ? `<div class="lineup-list">
       ${assignment.bench.map(c => `<button type="button" class="lineup-row" data-bench="${esc(c.card_id)}">
         <span class="lineup-pos">${esc(POS_PT[c.position_main] || c.position_main || '')}</span>
         <span class="lineup-name">${esc(c.player_name)}<small>${selectedSlot != null ? 'toque para entrar no lugar do titular selecionado' : 'selecione um titular primeiro'}</small></span>
         <b class="fit-badge fit-mid">${c.overall_max_confirmed ?? '—'}</b>
       </button>`).join('')}
-    </div>` : '<p class="hint">Banco vazio — adicione cartas do catálogo ao elenco para ter opções de troca.</p>'}`;
+    </div>` : '<p class="hint">Banco vazio — adicione cartas do catálogo ao elenco para ter opções de troca.</p>'}</details>`;
   const fSave = $('#formation-save');
   if (fSave) fSave.addEventListener('click', async () => {
     const name = $('#formation-name').value.trim() || 'Formação ' + (savedFormations.length + 1);
