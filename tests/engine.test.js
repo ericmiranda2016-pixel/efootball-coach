@@ -132,7 +132,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v81"));
+  assert.ok(sw.includes("ef-coach-v82"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -660,4 +660,28 @@ test('ímpeto fixo: rodada 3 âncoras LABO 23/12', () => {
   assert.equal(decodeBooster(1195), 'Balancer +4');
   assert.equal(decodeBooster(1198), 'Off the Ball +4');
   assert.equal(decodeBooster(1201), 'Total Package +3');
+});
+
+test('ímpeto fixo: rodada 6 âncoras LABO 23/12', () => {
+  assert.equal(decodeBooster(1268), 'Off the Ball +3');
+  assert.equal(decodeBooster(1389), 'Defending +3');
+  assert.equal(decodeBooster(1282), "Striker's Instinct +3");
+  assert.equal(decodeBooster(1246), 'Shooting +3');
+  assert.equal(decodeBooster(1371), 'Off the Ball +3');
+  assert.equal(decodeBooster(1354), 'Aerial +3');
+  assert.equal(decodeBooster(1388), 'Offence Creator +3');
+  assert.equal(decodeBooster(1336), 'Technique +3');
+  assert.equal(decodeBooster(1361), 'Shooting +3');
+  assert.equal(decodeBooster(1257), 'Accuracy +3');
+  assert.equal(decodeBooster(1306), 'Shooting +3');
+  assert.equal(decodeBooster(1385), 'Goalkeeping +3');
+  assert.equal(decodeBooster(1137), 'Striking +4');
+  assert.equal(decodeBooster(990006), 'Aerial Block +4');
+  assert.equal(decodeBooster(1202), 'Accuracy +6');
+  assert.equal(decodeBooster(1135), 'Le Petit Prince +3');
+  assert.equal(decodeBooster(1335), 'Crossing +3');
+  assert.equal(decodeBooster(1333), 'Physicality +3');
+  assert.equal(decodeBooster(1313), 'Fantasista +3');
+  assert.equal(decodeBooster(1165), null);
+  assert.equal(decodeBooster(1224), null);
 });

@@ -17,7 +17,7 @@
 // Fora dos blocos, cada código temático é uma definição própria (o mesmo
 // nome+nível repete em vários códigos, ex.: Total Package +3 em 1096, 1101,
 // 1133 e 1164): só entram os códigos lidos um a um no simulador LABO em
-// 23/12/2026, rodadas 2-5 (mapa CONFIRMED abaixo, carta representativa em
+// 23/12/2026, rodadas 2-6 (mapa CONFIRMED abaixo, carta representativa em
 // docs/booster-reps.json). Código sem confirmação retorna null
 // (ficha mostra "a confirmar") — nunca chute por vizinhança.
 const BLOCK_A = ['Shooting', 'Free-kick Taking', 'Aerial', 'Passing',
@@ -80,6 +80,25 @@ const CONFIRMED = {
   990008: 'Stealing +4',
   1258: 'Shooting +3',
   1148: 'Strength +2',
+  1268: 'Off the Ball +3',
+  1389: 'Defending +3',
+  1282: "Striker's Instinct +3",
+  1246: 'Shooting +3',
+  1371: 'Off the Ball +3',
+  1354: 'Aerial +3',
+  1388: 'Offence Creator +3',
+  1336: 'Technique +3',
+  1361: 'Shooting +3',
+  1257: 'Accuracy +3',
+  1306: 'Shooting +3',
+  1385: 'Goalkeeping +3',
+  1137: 'Striking +4',
+  990006: 'Aerial Block +4',
+  1202: 'Accuracy +6',
+  1135: 'Le Petit Prince +3',
+  1335: 'Crossing +3',
+  1333: 'Physicality +3',
+  1313: 'Fantasista +3',
 };
 
 export function decodeBooster(code) {
