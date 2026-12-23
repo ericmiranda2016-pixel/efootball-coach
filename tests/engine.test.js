@@ -132,7 +132,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v54"));
+  assert.ok(sw.includes("ef-coach-v55"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -507,4 +507,10 @@ test('C2: coach usa build salva sem bonus tecnico', () => {
   const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
   assert.ok(app.includes('com sua build'));
   assert.ok(app.includes('proficiency: 0'));
+});
+
+test('C3: elo fraco com opcoes do banco', () => {
+  const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
+  assert.ok(app.includes('Elo fraco'));
+  assert.ok(app.includes('weak-link'));
 });

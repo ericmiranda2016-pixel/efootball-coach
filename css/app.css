@@ -482,3 +482,5 @@ header p{flex-basis:auto;order:0;margin:0;font-size:11px;white-space:nowrap;over
 .manager-photo img{width:100%;height:100%;object-fit:cover}
 .manager-info{flex:1;display:flex;flex-direction:column;min-width:0}
 .manager-info small{color:var(--muted)}
+
+.weak-link{margin:12px 0;padding:12px;border:1px solid var(--warn);border-radius:8px}

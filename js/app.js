@@ -756,6 +756,12 @@ function renderLineup() {
       <div class="pitch-lines" aria-hidden="true"></div>
       ${assignment.slots.map(slotBtn).join('')}
     </div>
+    ${(() => { const weak = assignment.slots.filter(x=>x.card).sort((a,b)=>a.fit.total-b.fit.total)[0];
+      if (!weak) return '';
+      const opts = assignment.bench.map(c=>({c,f:fitScore(c,weak.pos)})).sort((a,b)=>b.f.total-a.f.total).slice(0,3);
+      return `<section class="weak-link"><h3>Elo fraco: ${esc(weak.card.player_name)} · ${weak.fit.total}/100 em ${esc(POS_PT[weak.pos]||weak.pos)}</h3>
+      <p>${esc(weak.fit.reason)} · posição ${weak.fit.position} + função ${weak.fit.quality} + estilo ${weak.fit.style}${weak.card._withBuild?' · com sua build':' · sem build'}</p>
+      ${opts.length?`<p>Opções do banco: ${opts.map(o=>`${esc(o.c.player_name)} ${o.f.total}`).join(' · ')}</p>`:'<p>Sem opção no banco — adicione cartas do catálogo ao elenco para comparar.</p>'}</section>`; })()}
     <section class="coach-panel">
       <h3>Coach</h3>
       <div class="coach-meter" data-band="${score >= 85 ? 'good' : score >= 65 ? 'mid' : 'low'}" role="region" aria-label="Resumo do encaixe do coach">
