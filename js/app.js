@@ -7,7 +7,7 @@ import { suggestBuild } from '../engine/roles.js';
 import { FORMATIONS, fitScore, assignBest, formationScore, evaluateFormations, coachAlerts } from '../engine/coach.js';
 import { deriveZonePosition, clampPct, encodeLineup, decodeLineup, normalizeLineup } from '../engine/lineup.js';
 import { decodeBooster } from '../engine/boosters.js';
-import { deriveClubNationPack, deriveClubNationSlug, nationFor } from '../engine/club.js';
+import { deriveClubNationPack, deriveClubNationSlug, nationFor, nationForCard } from '../engine/club.js';
 import { TEAM_STYLES, styleNamePt, styleIdFromPt, findManager, managerProficiency, bestManagerStyle } from '../engine/managers.js';
 const $ = s => document.querySelector(s);
 const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -298,7 +298,7 @@ function findCard(cardId) {
 // Ficha completa sob demanda: fragmentos locais data/cards/{id%64}.json
 // gerados dos fragmentos públicos da LABO (fatos de jogo, fonte atribuída).
 const shardCache = {}, detailCache = {}, detailTried = new Set();
-let nationsMap = null;
+let nationsMap = null, nationsCards = null;
 const DETAIL_ATTRS = ['attacking_awareness','ball_control','dribbling','tight_possession','low_pass','lofted_pass','finishing','heading','set_piece_taking','curl','speed','acceleration','kicking_power','jumping','physical_contact','balance','stamina','defensive_awareness','tackling','defensive_engagement','aggression','gk_awareness','gk_catching','gk_clearing','gk_reflexes','gk_reach'];
 function applyDetail(c, d) {
   const [attrs, levelCap, height, styleOff, styleDef, skills, pack, slot1, slot2] = d;
@@ -309,7 +309,7 @@ function applyDetail(c, d) {
   c.offensive_style_id = styleOff; c.defensive_style_id = styleDef;
   c.factory_skills = skills;
   if (pack && pack !== '[[NOT USE]]') c.box_origin = pack;
-  if (!c.club_or_nation) c.club_or_nation = deriveClubNationPack(pack) || deriveClubNationSlug(c.slug, pack, c.player_name) || nationFor(nationsMap, c.player_name, height);
+  if (!c.club_or_nation) c.club_or_nation = deriveClubNationPack(pack) || deriveClubNationSlug(c.slug, pack, c.player_name) || nationFor(nationsMap, c.player_name, height) || nationForCard(nationsCards, c.catalog_id || c.external_refs?.efhub_id);
   if (pack === '[[NOT USE]]') c.box_origin = 'registro sem uso na base — não é carta lançada';
   c.second_booster_slot = slot2 ? true : c.second_booster_slot;
   c.booster2_code = slot2 || 0;
@@ -329,7 +329,7 @@ async function loadCardDetail(c) {
     try { shardCache[shard] = (await (await fetch(`data/cards/${shard}.json`)).json()).cards; }
     catch { delete shardCache[shard]; return c; }
   }
-  if (!nationsMap) { try { nationsMap = (await (await fetch('data/meta/nations.json')).json()).players; } catch { nationsMap = {}; } }
+  if (!nationsMap) { try { const nj = await (await fetch('data/meta/nations.json')).json(); nationsMap = nj.players; nationsCards = nj.cards || {}; } catch { nationsMap = {}; nationsCards = {}; } }
   const d = shardCache[shard][id];
   if (!d) return c;
   detailCache[id] = d;

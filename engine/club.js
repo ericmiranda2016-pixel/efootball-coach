@@ -90,3 +90,7 @@ export function nationFor(players, name, height) {
   const key = name.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, '').trim() + '|' + height;
   return players[key] || null;
 }
+
+export function nationForCard(cards, id) {
+  return (cards && id && cards[String(id)]) || null;
+}

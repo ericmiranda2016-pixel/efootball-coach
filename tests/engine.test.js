@@ -132,7 +132,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v92"));
+  assert.ok(sw.includes("ef-coach-v93"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -793,10 +793,13 @@ test('foto tecnico eager com retry e fallback iniciais', () => {
   assert.ok(app.includes('mgr-initials'));
 });
 
-import { nationFor } from '../engine/club.js';
-test('nacao PlayersDB fallback, uniao clube/nacao 15506', () => {
+import { nationFor, nationForCard } from '../engine/club.js';
+test('nacao PlayersDB fallback, uniao clube/nacao 15658 (100%)', () => {
   const nat = JSON.parse(read('data/meta/nations.json'));
   assert.equal(nat.matched_cards, 15288);
+  assert.equal(Object.keys(nat.cards).length, 152);
+  assert.equal(nationForCard(nat.cards, '105782091875153'), 'Espanha'); // Isaac, PesLig id exato
+  assert.equal(nationForCard(nat.cards, '53975390998101'), 'Turquia'); // Bilal Bayazit, PlayersDB codigo 190
   assert.equal(nationFor(nat.players, 'Lionel Messi', 170), 'Argentina');
   assert.equal(nationFor(nat.players, 'Neymar Jr', 175), 'Brasil');
   assert.equal(nationFor(nat.players, 'Jogador Inexistente', 180), null);
@@ -805,7 +808,7 @@ test('nacao PlayersDB fallback, uniao clube/nacao 15506', () => {
   let filled = 0;
   for (const r of idx.cards) {
     const d = shards[Number(BigInt(r[0]) % 64n)][r[0]];
-    if (d && (deriveClubNationPack(d[6]) || deriveClubNationSlug(r[5], d[6], r[1]) || nationFor(nat.players, r[1], d[2]))) filled++;
+    if (d && (deriveClubNationPack(d[6]) || deriveClubNationSlug(r[5], d[6], r[1]) || nationFor(nat.players, r[1], d[2]) || nationForCard(nat.cards, r[0]))) filled++;
   }
-  assert.equal(filled, 15506);
+  assert.equal(filled, 15658);
 });
