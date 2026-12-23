@@ -195,7 +195,7 @@ body.hero-open{overflow:hidden}
    Verde-gramado profundo, giz quente e latão; nada de neon/ciano brilhante.
    3D só na ação principal (.btn.primary); o resto é plano e legível.
    Grade e respiros na escala 8/16/24, simétricos em 390/430px. */
-:root{--bg-app:#0C1210;--bg-surface:#131B17;--bg-elevated:#1A241E;--border-subtle:rgba(232,226,211,.13);--text-primary:#F2EFE6;--text-secondary:#A9B4A5;--accent-cyan:#C9A86A;--brass:#C9A86A;--brass-dark:#7A5F2E;--chalk:rgba(242,239,230,.05);--spring:cubic-bezier(.2,.8,.2,1);--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:32px;--radius:16px;--z-dock:30;--z-sheet:40;--z-hero:50}
+:root{--bg-app:#0C1210;--bg-surface:#131B17;--bg-elevated:#1A241E;--border-subtle:rgba(232,226,211,.13);--text-primary:#F2EFE6;--text-secondary:#A9B4A5;--accent-cyan:#C9A86A;--brass:#C9A86A;--brass-dark:#7A5F2E;--chalk:rgba(242,239,230,.05);--spring:cubic-bezier(.2,.8,.2,1);--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:32px;--radius:16px;--z-dock:30;--z-sheet:40;--z-hero:50;--surface:#141C17;--raised:#1C2720;--line:#2A362E;--chalk:#F2EFE6;--muted:#A9B4A5;--brass:#C9A86A;--good:#7FBF8A;--warn:#E0C36A;--bad:#E08A7F;--fast:120ms;--move:240ms}
 html{background:var(--bg-app)}
 body{background:repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 64px,transparent 64px 128px),var(--bg-app)}
 header,main{position:relative;z-index:1}
@@ -416,3 +416,7 @@ header p{flex-basis:100%;order:3}
 
 .compare-scroll{max-width:640px;margin:auto}
 body.hero-open .compare-tray{bottom:calc(196px + env(safe-area-inset-bottom))}
+
+/* P4 Claude: tokens, dock 3 areas, movimento reduzido */
+#tabs{grid-template-columns:repeat(3,1fr)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

@@ -93,16 +93,16 @@ function renderDiscovery() {
   const mine = [...cards, ...squadRows.map(row => catalogCard(row))].sort((a, b) => (b.overall_max_confirmed || 0) - (a.overall_max_confirmed || 0));
   const packs = recentPacks(catalogRows, 3, 12);
   host.innerHTML =
-    railHTML('🔥 Em alta', 'Maiores overalls do catálogo — toque para abrir a ficha.',
+    railHTML('Maiores overalls', 'Maiores overalls do catálogo — toque para abrir a ficha.',
       trending(catalogRows, 16).map(row => catalogCard(row))
         .sort((a, b) => (b.overall_max_confirmed || 0) - (a.overall_max_confirmed || 0))
         .slice(0, 12).map((c, i) => cardHTML(c, i)).join('')) +
-    `<section class="rail-section"><div class="rail-head"><h2>📦 Pacotes recentes</h2></div>
+    `<section class="rail-section"><div class="rail-head"><h2>Pacotes recentes</h2></div>
       <p class="rail-sub">Lotes mais recentes do índice, agrupados pela data da fonte.</p>
       ${packs.map((p, pi) => `<div class="pack-head"><h3>Lote de ${formatPackDate(p.date)}</h3><span>${p.total} cartas</span><button type="button" class="rail-link" data-pack="${pi}">Ver lote →</button></div>
         <div class="rail">${p.rows.map((row, i) => cardHTML(catalogCard(row), i)).join('')}</div>`).join('')}
     </section>` +
-    railHTML('⭐ Meu elenco', 'Suas cartas salvas neste aparelho.',
+    railHTML('Meu elenco', 'Suas cartas salvas neste aparelho.',
       mine.map(cardHTML).join(''),
       '<button type="button" class="rail-link" id="see-squad">Ver tudo →</button>');
   host.querySelectorAll('[data-pack]').forEach(b => b.addEventListener('click', () => {
@@ -212,7 +212,7 @@ function detailHTML(c) {
         <p class="ficha-status ${st.ok ? 'micro-ok' : 'micro-pending'}">${esc(st.label)} · ${esc(st.detail)}</p>
         <div class="chip-row">${chips.map(x => `<span class="info-chip">${esc(x)}</span>`).join('')}</div>
         <div class="actions" id="squad-actions"></div>
-        <div class="actions"><button class="btn" id="compare-toggle">⚖ Comparar carta</button><button class="btn" id="fav-toggle">☆ Favoritar</button></div>
+        <div class="actions"><button class="btn" id="compare-toggle">Comparar carta</button><button class="btn" id="fav-toggle">☆ Favoritar</button></div>
         <div class="actions">
           <label class="btn" for="photo-input">${photo ? 'Trocar foto/print' : 'Adicionar foto/print'}</label>
           <input id="photo-input" type="file" accept="image/*" hidden>
@@ -364,7 +364,7 @@ function openDetail(cardId) {
   }
   const cmpBtn = $('#compare-toggle');
   const syncCmp = () => { cmpBtn.textContent = compareIds.includes(c.card_id)
-    ? '⚖ Na comparação ✓ (toque para tirar)' : '⚖ Comparar carta'; };
+    ? 'Na comparação ✓ (toque para tirar)' : 'Comparar carta'; };
   syncCmp();
   cmpBtn.addEventListener('click', () => { toggleCompare(c.card_id); syncCmp(); });
   const favBtn = $('#fav-toggle');
@@ -552,11 +552,11 @@ function toggleCompare(cardId) {
 function renderCompareTray() {
   const host = $('#compare-host'); if (!host) return;
   const fichaBtn = $('#compare-toggle');
-  if (fichaBtn && !compareIds.length) fichaBtn.textContent = '⚖ Comparar carta';
+  if (fichaBtn && !compareIds.length) fichaBtn.textContent = 'Comparar carta';
   if (!compareIds.length) { host.innerHTML = ''; return; }
   const names = compareIds.map(id => findCard(id)?.player_name || id);
   host.innerHTML = `<div class="compare-tray" role="region" aria-label="Comparação">
-    <span>⚖ ${names.map(esc).join(' × ')}</span>
+    <span>${names.map(esc).join(' × ')}</span>
     <button class="btn primary" id="compare-open" ${compareIds.length < 2 ? 'disabled' : ''}>Comparar</button>
     <button class="btn" id="compare-clear">Limpar</button>
   </div>`;
@@ -701,7 +701,7 @@ function renderLineup() {
       <span class="slot-meta">${esc(POS_PT[s.pos] || s.pos)}${s.card ? ' · ' + (s.card.overall_max_confirmed ?? '—') : ''}${s.fit && !s.fit.natural ? ' ⚠' : ''}</span>
     </button>`;
   host.innerHTML = `
-    <div class="rail-head"><h2>⚽ Meu time</h2><span class="team-score" title="Média de encaixe dos titulares">Encaixe ${score}/100</span></div>
+    <div class="rail-head"><h2>Meu time</h2><span class="team-score" title="Média de encaixe dos titulares">Encaixe ${score}/100</span></div>
     <p class="rail-sub">Segure e arraste uma peça para montar sua formação livre. Toque num titular e depois num reserva para trocar.</p>
     <div class="formation-chips" role="group" aria-label="Formação">
       ${lineup.formation === 'custom' ? '<button type="button" class="active">Personalizada</button>' : ''}

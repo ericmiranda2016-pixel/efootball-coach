@@ -132,7 +132,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v39"));
+  assert.ok(sw.includes("ef-coach-v40"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -243,7 +243,7 @@ test('Home por descoberta: Em alta, Pacotes recentes e Meu elenco honestos', asy
   assert.equal(formatPackDate(packs[0].date), '21 de dez de 2026');
   assert.equal(packs[1].total, 2);
   const app = read('js/app.js'), html = read('index.html'), css = read('css/app.css');
-  assert.ok(app.includes('🔥 Em alta') && app.includes('📦 Pacotes recentes') && app.includes('⭐ Meu elenco'));
+  assert.ok(app.includes('Maiores overalls') && app.includes('Pacotes recentes') && app.includes('Meu elenco'));
   assert.ok(app.includes("$('#discovery').hidden = !discovering"));
   assert.ok(html.includes('id="discovery"') && html.includes('>Início</button>'));
   assert.ok(css.includes('.rail{display:flex') && css.includes('scroll-snap-type:x proximity'));
