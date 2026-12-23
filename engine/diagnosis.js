@@ -49,7 +49,7 @@ export function squadDiagnosis(assignment, opts = {}) {
       `${c.player_name} está ${s.fit.reason} em ${posPt} (encaixe ${s.fit.total}/100).`,
       'Perde encaixe e pode não ativar o estilo individual na vaga.',
       `Mova para ${POS_PT[c.position_main] || c.position_main} ou troque por carta natural de ${posPt}.`,
-      { cta: { type: 'swap_slot', slot_id: s.pos, candidate_ids: [] } }));
+      { fit_total: s.fit.total, cta: { type: 'swap_slot', slot_id: s.pos, candidate_ids: [] } }));
     if (def(c) === 'anchor_man' && s.pos !== 'DMF') alerts.push(alert('inactive_playstyle_in_slot', 'yellow', 'playstyle',
       `${c.player_name} é Primeiro Volante fora de VOL (está em ${posPt}).`,
       'O estilo defensivo não ativa fora da posição dele.',

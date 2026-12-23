@@ -4,6 +4,17 @@
 // Formato: prioridade unica, "Se X -> faca Y", aplicar em 1 toque quando
 // executavel, memoria de resultado rebaixa o que falhou.
 const SEV = { red: 100, yellow: 60, info: 20 };
+// Titulo especifico por alerta: "Depois:" nunca repete o mesmo rotulo.
+const TITLES = {
+  out_of_position_drop: 'Jogador fora de posição',
+  high_line_slow_cb: 'Zaga lenta em linha alta',
+  double_destroyer: 'Dois Destruidores na zaga',
+  inactive_playstyle_in_slot: 'Estilo individual não ativa',
+  stamina_press_mismatch: 'Pressão sem resistência',
+  no_depth_runner: 'Sem corredor de profundidade',
+  overload_weak_side_exposed: 'Lado fraco exposto na Sobreposição',
+  matchup_tip: 'Dica contra o adversário',
+};
 const cap = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
 export function recordOutcome(memory = {}, id, result) {
@@ -19,13 +30,29 @@ const memoryAdj = (memory, id) => {
 
 export function prioritize(diag = {}, opts = {}) {
   const items = [];
-  for (const a of diag.alerts || []) items.push({
-    id: a.id, score: (SEV[a.severity] ?? 40) + memoryAdj(opts.memory, a.id),
-    title: a.severity === 'red' ? 'Corrigir agora' : a.severity === 'info' ? 'Dica' : 'Atenção',
-    trigger: `Se ${a.trigger.charAt(0).toLowerCase()}${a.trigger.slice(1)}`,
-    why: a.consequence, then: a.adjustment, action: null,
-    source_status: a.source_status || 'app_criterion',
-  });
+  // Agrupa alertas do mesmo tipo (ex.: 2 fora de posicao) num item so:
+  // sem "Depois:" repetido. Dentro do grupo, o elo mais fraco (menor
+  // encaixe) lidera o gatilho e puxa o score — prioridade e ele.
+  const groups = new Map();
+  for (const a of diag.alerts || []) {
+    const key = a.id + '|' + a.adjustment;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(a);
+  }
+  for (const group of groups.values()) {
+    const sorted = [...group].sort((x, y) => (x.fit_total ?? 100) - (y.fit_total ?? 100));
+    const a = sorted[0];
+    const weakest = Math.min(...group.map(x => x.fit_total ?? 100));
+    items.push({
+      id: a.id,
+      score: (SEV[a.severity] ?? 40) + (weakest < 100 ? (100 - weakest) : 0) + memoryAdj(opts.memory, a.id),
+      title: TITLES[a.id] || (a.severity === 'red' ? 'Corrigir agora' : a.severity === 'info' ? 'Dica' : 'Atenção'),
+      // Nome proprio nao se minusculiza: "Se Vieira...", nunca "Se vieira..."
+      trigger: 'Se ' + sorted.map(x => x.trigger.replace(/\.$/, '')).join('; e ') + '.',
+      why: a.consequence, then: a.adjustment, action: null,
+      source_status: a.source_status || 'app_criterion',
+    });
+  }
   if (opts.bestFormation && opts.currentFormation && opts.bestFormation !== opts.currentFormation
       && (opts.bestScore ?? 0) > (opts.score ?? 0)) items.push({
     id: 'apply_best_formation',

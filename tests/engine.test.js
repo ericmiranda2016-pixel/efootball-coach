@@ -132,7 +132,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v106"));
+  assert.ok(sw.includes("ef-coach-v107"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -1014,4 +1014,20 @@ test('.106 coach-ai: pasta contexto + prioridade gatilho aplicar memoria', () =>
   assert.ok(p2.find(x=>x.id==='out_of_position_drop').score < p[0].score);
   const app = read('js/app.js');
   assert.ok(app.includes('Prioridade nº 1') && app.includes('coach-memory:v1'));
+});
+
+test('.107 prioridade: nome proprio, sem Depois duplicado, elo fraco no topo', () => {
+  const diag = { alerts: [
+    { id:'out_of_position_drop', severity:'red', fit_total:62, trigger:'Vieira está adaptado de VOL em ZC (encaixe 62/100).', consequence:'Perde encaixe.', adjustment:'Mova para VOL ou troque por carta natural de ZC.', source_status:'confirmed_v6' },
+    { id:'out_of_position_drop', severity:'red', fit_total:60, trigger:'Rodri está adaptado de VOL em ZC (encaixe 60/100).', consequence:'Perde encaixe.', adjustment:'Mova para VOL ou troque por carta natural de ZC.', source_status:'confirmed_v6' },
+    { id:'high_line_slow_cb', severity:'red', trigger:'Vieira (Velocidade 77) em linha alta no estilo atual.', consequence:'Bola nas costas.', adjustment:'Troque por ZC mais rápido.', source_status:'app_criterion' },
+    { id:'high_line_slow_cb', severity:'red', trigger:'Rodri (Velocidade 73) em linha alta no estilo atual.', consequence:'Bola nas costas.', adjustment:'Troque por ZC mais rápido.', source_status:'app_criterion' }],
+    build_opportunities: [], token_recommendations: [] };
+  const p = prioritize(diag, {});
+  assert.ok(p[0].trigger.includes('Rodri'), p[0].trigger); // elo fraco (60) antes do Vieira (62)
+  assert.ok(!p.some(x => x.trigger.includes('Se vieira') || x.trigger.includes('Se rodri')), 'nome proprio minusculo');
+  const depois = p.slice(1, 3).map(x => x.title + '|' + x.then);
+  assert.equal(new Set(depois).size, depois.length, 'Depois duplicado: ' + depois.join(' // '));
+  assert.equal(p.filter(x => x.id === 'out_of_position_drop').length, 1);
+  assert.equal(p.filter(x => x.id === 'high_line_slow_cb').length, 1);
 });
