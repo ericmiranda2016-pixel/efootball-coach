@@ -632,3 +632,13 @@ test('backup importa check gameovr', () => {
   const js = readFileSync(new URL('../engine/storage.js', import.meta.url), 'utf8');
   assert.ok(js.includes('check:|gameovr:'));
 });
+
+test('ímpeto fixo: rodada 3 âncoras LABO 23/12', () => {
+  assert.equal(decodeBooster(1139), 'Regista +2');
+  assert.equal(decodeBooster(1140), 'Rebuilding +2');
+  assert.equal(decodeBooster(1142), 'Offence Creator +2');
+  assert.equal(decodeBooster(1144), 'Balancer +2');
+  assert.equal(decodeBooster(1195), 'Balancer +4');
+  assert.equal(decodeBooster(1198), 'Off the Ball +4');
+  assert.equal(decodeBooster(1201), 'Total Package +3');
+});
