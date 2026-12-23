@@ -507,3 +507,10 @@ header p{flex-basis:auto;order:0;margin:0;font-size:11px;white-space:nowrap;over
 .ficha-card-wrap{cursor:zoom-in}
 .ficha-card-wrap.zoom .ficha-card{width:min(280px,80vw)}
 .ficha-card-wrap.zoom{cursor:zoom-out}
+
+/* V2 fatos e impetos <=140px */
+.booster-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.impeto-chip{min-height:44px;display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:13px}
+.chip-row{margin:4px 0}
+.info-chip{padding:4px 10px;font-size:13px}
+.ficha-status{margin:4px 0;font-size:13px}

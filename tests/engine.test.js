@@ -132,7 +132,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v58"));
+  assert.ok(sw.includes("ef-coach-v59"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -536,4 +536,9 @@ test('V1: carta 150 toque amplia topo compacto', () => {
   assert.ok(css.includes('.ficha-card{width:150px'));
   assert.ok(app.includes('ficha-card-wrap'));
   assert.ok(css.includes('.ficha-card-wrap.zoom .ficha-card{width:min(280px,80vw)}'));
+});
+
+test('V2: fatos e impetos compactos', () => {
+  const css = readFileSync(new URL('../css/app.css', import.meta.url), 'utf8');
+  assert.ok(css.includes('.booster-grid{display:grid;grid-template-columns:1fr 1fr'));
 });

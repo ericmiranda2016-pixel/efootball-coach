@@ -422,7 +422,7 @@ function renderSimulator(c) {
     const eff = effectiveAttributes(c, state.alloc, { proficiency: state.proficiency, thresholds, secondBoosterAttr: state.secondBoosterAttr || null });
     const ovr = estimateOverall(c, spent), lvl = estimateLevel(c, spent);
     host.innerHTML = `
-      <div class="impeto-row">
+      <div class="booster-grid">
         <span class="impeto-chip">⬡ Ímpeto fixo: <b>${esc(c.fixed_booster ? c.fixed_booster + ((c.booster_effects||[]).length ? '' : ' · efeito não somado') : (c.booster_code ? 'a confirmar — efeito não somado' : 'sem ímpeto fixo'))}</b></span>
         ${c.second_booster_slot && !fixedSecond ? `<label class="impeto-chip">⬡ 2º ímpeto +1
           <select id="sim-booster2"><option value="">nenhum</option>${Object.keys(c.base_attributes).map(a => `<option value="${a}" ${state.secondBoosterAttr === a ? 'selected' : ''}>${ATTR_PT[a] || a}</option>`).join('')}</select></label>` : ''}
