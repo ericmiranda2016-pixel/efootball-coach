@@ -118,6 +118,7 @@ const CONFIRMED = {
   1150: "Stealing +2",
   1152: "Regista +3",
   1158: "Counter +3",
+  1225: 'Physicality +3', // Coufal POTD ID 56160992488841 eFootballToolkit+eFootBase +3 attrs
   1165: "Total Package +3",
   1224: "Goalkeeping +3",
   1226: "BLUE LOCK Technique +3",
