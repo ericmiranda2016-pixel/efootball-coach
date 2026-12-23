@@ -10,7 +10,7 @@ import { decodeBooster } from '../engine/boosters.js';
 import { deriveClubNationPack, deriveClubNationSlug, nationFor, nationForCard } from '../engine/club.js';
 import { squadDiagnosis, boosterGain } from '../engine/diagnosis.js';
 import { prioritize, recordOutcome } from '../engine/coach-ai.js';
-import { matchPrintText, planPrintImport, pruneLineup, visiblePilotCards } from '../engine/squad-import.js';
+import { matchPrintText, planPrintImport, pruneLineup, visiblePilotCards, parsePosOverallPairs, matchPosOverallSlots } from '../engine/squad-import.js';
 import { TEAM_STYLES, styleNamePt, styleIdFromPt, findManager, managerProficiency, bestManagerStyle } from '../engine/managers.js';
 const $ = s => document.querySelector(s);
 // Trava o fundo com a ficha aberta: iOS ignora overflow:hidden no body,
@@ -1152,26 +1152,82 @@ function loadTesseract() {
   });
   return tesseractLoading;
 }
+// Print real da tela do time: carta sem nome, so posicao+overall+rosto.
+// Recorta campo e reservas, AMPLIA (antes reduzia p/ 1600 e sumia tudo) e
+// le com OCR esparso (psm 11) + whitelist; o texto inteiro vai pro
+// casamento por nome quando o print tem nome (tela de elenco).
+function cropCanvas(bmp, fx, fy, fw, fh, targetW) {
+  const sx = Math.round(bmp.width * fx), sy = Math.round(bmp.height * fy);
+  const sw = Math.round(bmp.width * fw), sh = Math.round(bmp.height * fh);
+  const scale = Math.min(4, Math.max(1, targetW / sw));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(sw * scale); canvas.height = Math.round(sh * scale);
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  ctx.filter = 'grayscale(1) contrast(1.6) brightness(1.15)';
+  ctx.drawImage(bmp, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+  return canvas;
+}
 async function ocrPrint(file, onProgress) {
   const bmp = await createImageBitmap(file);
-  const scale = Math.min(2, 1600 / bmp.width);
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.round(bmp.width * scale); canvas.height = Math.round(bmp.height * scale);
-  const ctx = canvas.getContext('2d');
-  ctx.filter = 'grayscale(1) contrast(1.25)';
-  ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
   const Tesseract = await loadTesseract();
-  const { data } = await Tesseract.recognize(canvas, 'eng', {
-    logger: m => { if (m.status === 'recognizing text') onProgress(Math.round(m.progress * 100)); },
-  });
-  return data.text || '';
+  const landscape = bmp.width > bmp.height * 1.3;
+  const regions = landscape
+    ? [{ c: [0.20, 0, 0.60, 1], role: 'titular', w: 2400 },
+       { c: [0.79, 0, 0.21, 1], role: 'reserva', w: 1400 }]
+    : [{ c: [0, 0, 1, 1], role: 'titular', w: 2000 }];
+  let worker = null;
+  try {
+    worker = await Tesseract.createWorker('eng');
+    await worker.setParameters({ tessedit_pageseg_mode: '11' });
+  } catch { worker = null; }
+  const read = async (canvas, whitelist) => {
+    if (worker) {
+      await worker.setParameters({ tessedit_char_whitelist: whitelist || '' });
+      const { data } = await worker.recognize(canvas);
+      return data.text || '';
+    }
+    const { data } = await Tesseract.recognize(canvas, 'eng');
+    return data.text || '';
+  };
+  const pairs = [];
+  let text = '';
+  try {
+    for (let i = 0; i < regions.length; i++) {
+      const r = regions[i];
+      onProgress(Math.round((i / (regions.length + 1)) * 100));
+      const t = await read(cropCanvas(bmp, ...r.c, r.w),
+        'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789');
+      text += '\n' + t;
+      let found = parsePosOverallPairs(t);
+      const min = r.role === 'titular' && landscape ? 8 : 5;
+      if (landscape && found.length < min) {
+        const halves = [];
+        for (const fy of [0, 0.48]) {
+          const ht = await read(cropCanvas(bmp, r.c[0], fy, r.c[2], 0.52, r.w),
+            'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789');
+          text += '\n' + ht;
+          halves.push(...parsePosOverallPairs(ht));
+        }
+        if (halves.length > found.length) found = halves;
+      }
+      pairs.push(...found.slice(0, r.role === 'titular' ? 11 : 12)
+        .map(p2 => ({ ...p2, role: r.role })));
+    }
+    onProgress(90);
+    text += '\n' + await read(cropCanvas(bmp, 0, 0, 1, 1, 2400), '');
+  } finally {
+    if (worker) await worker.terminate().catch(() => {});
+  }
+  onProgress(100);
+  return { text, pairs };
 }
 function renderPrintDraft() {
   const host = $('#print-host'); if (!host) return;
   if (!printDraft) { host.innerHTML = ''; return; }
   const d = printDraft;
   const plan = planPrintImport(d.items);
-  const inDraft = new Set(d.items.map(x => x.row[0]));
+  const inDraft = new Set(d.items.filter(x => x.row).map(x => x.row[0]));
   const results = d.query.trim() && catalogRows
     ? searchCatalog(catalogRows, d.query, { limit: 24 }).page.filter(r => !inDraft.has(r[0])).slice(0, 8) : [];
   host.innerHTML = `<section class="print-import" aria-label="Conferir time do print">
@@ -1179,7 +1235,7 @@ function renderPrintDraft() {
     ${d.previewUrl ? `<img class="print-preview" src="${d.previewUrl}" alt="Print do time enviado">` : ''}
     <p class="hint" role="status">${esc(d.status)}</p>
     <div class="print-list">
-      ${d.items.map((x, i) => `<div class="print-row">
+      ${d.items.map((x, i) => x.row ? `<div class="print-row">
         <img src="https://boooost.jp/img/p/${esc(x.row[0])}.webp" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
         <span class="print-main"><b>${esc(x.row[1])}</b>
         <small>${esc(POS_PT[x.row[2]] || x.row[2])} · Máx ${x.row[4]}${x.printedOverall ? ' · no print ' + x.printedOverall : ''} · ${esc(TYPE_PT[x.row[3]] || x.row[3])}</small></span>
@@ -1189,6 +1245,19 @@ function renderPrintDraft() {
         </span>
         <button type="button" class="btn" data-print-swap="${i}">Trocar</button>
         <button type="button" class="btn danger" data-print-del="${i}" aria-label="Excluir ${esc(x.row[1])}">✕</button>
+      </div>` : `<div class="print-row print-slot">
+        <span class="print-main"><b>${esc(POS_PT[x.slot.pos] || x.slot.pos)} ${x.slot.overall}</b>
+        <small>no print não tem nome — toque na carta com o mesmo rosto</small></span>
+        <span class="print-role" role="group" aria-label="Papel da vaga">
+          <button type="button" data-print-role="${i}:titular" class="${x.role !== 'reserva' ? 'active' : ''}">Titular</button>
+          <button type="button" data-print-role="${i}:reserva" class="${x.role === 'reserva' ? 'active' : ''}">Reserva</button>
+        </span>
+        <button type="button" class="btn" data-print-swap="${i}">Buscar</button>
+        <button type="button" class="btn danger" data-print-del="${i}" aria-label="Excluir vaga">✕</button>
+        <span class="print-cands">${x.slot.candidates.map(r => `<button type="button" class="print-cand" data-print-pick="${i}:${esc(r[0])}">
+          <img src="https://boooost.jp/img/p/${esc(r[0])}.webp" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
+          <span>${esc(r[1])}</span><small>${esc(POS_PT[r[2]] || r[2])} · Máx ${r[4]}</small></button>`).join('')
+          || '<small>Nenhum candidato com essa posição/overall — busque abaixo.</small>'}</span>
       </div>`).join('') || '<p class="hint">Nenhuma carta reconhecida ainda — busque abaixo para montar manualmente.</p>'}
     </div>
     <label class="print-search-label">${d.swapIndex != null ? 'Trocar por qual carta?' : 'Adicionar carta (busca no catálogo)'}
@@ -1198,12 +1267,18 @@ function renderPrintDraft() {
       <span class="row-main"><strong>${esc(r[1])}</strong><small>${esc(POS_PT[r[2]] || r[2])} · ${esc(TYPE_PT[r[3]] || r[3])}</small></span>
       <span class="row-ovr-pill">${r[4]} OVR</span></button>`).join('')}</div>
     <div class="actions">
-      <button type="button" class="btn primary" id="print-confirm" ${d.items.length ? '' : 'disabled'}>
+      <button type="button" class="btn primary" id="print-confirm" ${d.items.some(x => x.row) ? '' : 'disabled'}>
         Adicionar ao elenco — ${plan.starters.length} titulares + ${plan.bench.length} reservas</button>
       <button type="button" class="btn" id="print-cancel">Cancelar</button>
     </div>
     <p class="hint">Com 11 titulares, a escalação do Time já sai montada (formação do print se lida, senão a de melhor encaixe). Nada é salvo antes de confirmar.</p>
   </section>`;
+  host.querySelectorAll('[data-print-pick]').forEach(b => b.addEventListener('click', () => {
+    const [i, id] = b.dataset.printPick.split(':');
+    const item = d.items[Number(i)];
+    const row = item?.slot?.candidates.find(r => r[0] === id);
+    if (item && row) { item.row = row; item.printedOverall = item.slot.overall; renderPrintDraft(); }
+  }));
   host.querySelectorAll('[data-print-role]').forEach(b => b.addEventListener('click', () => {
     const [i, role] = b.dataset.printRole.split(':');
     d.items[Number(i)].role = role; renderPrintDraft();
@@ -1283,17 +1358,26 @@ async function startPrintImport(file) {
   $('#print-host')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   try {
     if (!catalogRows) throw new Error('catalogo');
-    const text = await ocrPrint(file, pct => {
+    const { text, pairs } = await ocrPrint(file, pct => {
       if (printDraft) { printDraft.status = `Lendo o print… ${pct}%`; renderPrintDraft(); }
     });
     const hits = matchPrintText(catalogRows, text);
     const formationMatch = text.match(/\b[3-5]-\d-\d(?:-\d)?\b/);
     printDraft.formation = formationMatch && FORMATIONS[formationMatch[0]] ? formationMatch[0] : null;
-    printDraft.items = hits.map((h, i) => ({ row: h.row, printedOverall: h.printedOverall,
-      role: i < 11 ? 'titular' : 'reserva' }));
-    printDraft.status = hits.length
-      ? `${hits.length} carta(s) reconhecida(s)${printDraft.formation ? ' · formação ' + printDraft.formation : ''}. Confira nome, versão e papel — a leitura pode errar.`
-      : 'Não reconheci cartas neste print. Tente o print da tela do time (titulares + reservas) ou busque manualmente abaixo.';
+    if (hits.length >= 5) {
+      printDraft.items = hits.map((h, i) => ({ row: h.row, printedOverall: h.printedOverall,
+        role: i < 11 ? 'titular' : 'reserva' }));
+      printDraft.status = `${hits.length} carta(s) reconhecida(s)${printDraft.formation ? ' · formação ' + printDraft.formation : ''}. Confira nome, versão e papel — a leitura pode errar.`;
+    } else if (pairs.length) {
+      const slots = matchPosOverallSlots(catalogRows, pairs);
+      printDraft.items = slots.map((slot, i) => ({ row: null, slot,
+        printedOverall: slot.overall, role: pairs[i].role }));
+      const tit = pairs.filter(p2 => p2.role !== 'reserva').length;
+      printDraft.status = `Li ${pairs.length} vaga(s) do print (${tit} titulares + ${pairs.length - tit} reservas) pela posição e overall — nesse print a carta não tem nome, então toque na carta com o mesmo rosto em cada vaga.`;
+    } else {
+      printDraft.items = [];
+      printDraft.status = 'Não reconheci cartas neste print. Tente o print da tela do time (titulares + reservas) ou busque manualmente abaixo.';
+    }
   } catch {
     printDraft.status = 'Não consegui ler o print (sem internet para baixar o leitor, ou imagem inválida). Busque as cartas manualmente abaixo — o resto funciona igual.';
   }

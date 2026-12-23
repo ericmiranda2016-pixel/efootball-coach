@@ -10,8 +10,64 @@ const POS_ALIAS = {
   VOL: 'DMF', DMF: 'DMF', MLG: 'CMF', CMF: 'CMF', ZC: 'CB', CB: 'CB',
   LD: 'RB', RB: 'RB', LE: 'LB', LB: 'LB', GOL: 'GK', GK: 'GK',
   PTD: 'RWF', RWF: 'RWF', PTE: 'LWF', LWF: 'LWF', MLD: 'RMF', RMF: 'RMF',
-  MLE: 'LMF', LMF: 'LMF',
+  MLE: 'LMF', LMF: 'LMF', GO: 'GK',
 };
+
+// Print real da tela do time (Eric 23/12): a carta so mostra posicao +
+// overall + rosto, NENHUM nome. Entao o OCR le pares posicao+overall nos
+// recortes ampliados e cada par vira uma vaga com candidatos do catalogo
+// (mesma posicao/setor e overall perto) para o usuario escolher pelo rosto
+// na conferencia. Nada e chutado: sem nome, quem decide e o usuario.
+const POS_OCR = {
+  CA: 'CF', C4: 'CF', SA: 'SS', '5A': 'SS', MAT: 'AMF', VOL: 'DMF',
+  MLG: 'CMF', ZC: 'CB', '2C': 'CB', LD: 'RB', LE: 'LB', '1E': 'LB',
+  GO: 'GK', GOL: 'GK', PTD: 'RWF', PTE: 'LWF', MLD: 'RMF', MLE: 'LMF',
+};
+export function parsePosOverallPairs(text) {
+  // OCR troca 0 por O e 1 por l/I dentro do overall (1O7, l07).
+  const clean = String(text || '').toUpperCase()
+    .replace(/(\d)[OQ](\d)/g, '$10$2').replace(/(\d)[OQ](?!\d)/g, '$10')
+    .replace(/(?<![A-Z])[IL](\d\d)/g, '1$1');
+  const re = /\b(CA|C4|SA|5A|MAT|VOL|MLG|ZC|2C|LD|LE|1E|GOL|GO|PTD|PTE|MLD|MLE)\b\D{0,4}?(\d{2,3})\b/g;
+  const pairs = [];
+  for (const m of clean.matchAll(re)) {
+    const overall = Number(m[2]);
+    if (overall < 70 || overall > 120) continue;
+    pairs.push({ pos: POS_OCR[m[1]], overall });
+  }
+  return pairs;
+}
+
+const SECTOR = {
+  GK: ['GK'], CB: ['CB', 'LB', 'RB', 'DMF'], LB: ['LB', 'CB', 'LMF'],
+  RB: ['RB', 'CB', 'RMF'], DMF: ['DMF', 'CMF', 'CB'],
+  CMF: ['CMF', 'DMF', 'AMF', 'LMF', 'RMF'], AMF: ['AMF', 'CMF', 'SS', 'LMF', 'RMF'],
+  LMF: ['LMF', 'LB', 'CMF', 'LWF'], RMF: ['RMF', 'RB', 'CMF', 'RWF'],
+  SS: ['SS', 'CF', 'AMF', 'LWF', 'RWF'], CF: ['CF', 'SS', 'LWF', 'RWF'],
+  LWF: ['LWF', 'SS', 'CF', 'LMF'], RWF: ['RWF', 'SS', 'CF', 'RMF'],
+};
+const RARITY = { ballon_dor: 0, big_time: 1, epic: 2, show_time: 3, highlight: 4, trending: 5, featured: 6, legendary: 7, standard: 8 };
+
+export function matchPosOverallSlots(rows, pairs, { limit = 40 } = {}) {
+  return (pairs || []).map(pair => {
+    const sector = SECTOR[pair.pos] || [pair.pos];
+    // Overall do print varia com tecnico/ficha (Ferdinand 107 no print,
+    // 108/106 no catalogo). Score = distancia do overall + raridade;
+    // uma versao por jogador (a de melhor score) para nao lotar de xaras.
+    const score = r => Math.abs(r[4] - pair.overall) * 2 + (RARITY[r[3]] ?? 9) -
+      (r[2] === pair.pos ? 1 : 0);
+    const byPlayer = new Map();
+    for (const r of rows || []) {
+      if (!sector.includes(r[2]) || Math.abs(r[4] - pair.overall) > 3) continue;
+      const cur = byPlayer.get(norm(r[1]));
+      if (!cur || score(r) < score(cur)) byPlayer.set(norm(r[1]), r);
+    }
+    const candidates = [...byPlayer.values()]
+      .sort((a, b) => score(a) - score(b) || b[4] - a[4])
+      .slice(0, limit);
+    return { pos: pair.pos, overall: pair.overall, candidates };
+  });
+}
 
 function editDistance(a, b) {
   if (Math.abs(a.length - b.length) > 2) return 99;

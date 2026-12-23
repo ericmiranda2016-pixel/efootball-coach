@@ -132,7 +132,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v109"));
+  assert.ok(sw.includes("ef-coach-v110"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -1096,5 +1096,39 @@ test('.109 remover do elenco + importar print do time (titulares e reservas)', (
   assert.ok(app.includes('squad:removed') && app.includes('data-remove-squad'));
   assert.ok(app.includes('matchPrintText') && app.includes('planPrintImport'));
   assert.ok(storage.includes('squad:removed'), 'backup aceita removidos');
-  assert.ok(sw.includes('ef-coach-v109') && sw.includes('engine/squad-import.js'));
+  assert.ok(sw.includes('ef-coach-v110') && sw.includes('engine/squad-import.js'));
+});
+
+import { parsePosOverallPairs, matchPosOverallSlots } from '../engine/squad-import.js';
+test('.110 print real sem nomes: recorte posicao+overall vira vagas com candidatos', () => {
+  // Transcricao do print real do Eric (23/12 20:17): cartas so tem
+  // posicao+overall+rosto, nenhum nome. OCR ainda erra: 1O7, 2C, GO.
+  const pitch = 'CA 1O7 CA 107 SA 108 MLG 101 MAT 104 VOL 105 LE 103 2C 107 ZC 107 LD 107 GO 107';
+  const bench = 'GO 105 ZC 101 LE 102 LE 101 MLG 102 MLG 102 MLG 103 MAT 103 MLG 102 SA 105 CA 105 CA 102';
+  const pairs = parsePosOverallPairs(pitch);
+  assert.equal(pairs.length, 11, JSON.stringify(pairs));
+  assert.deepEqual(pairs[0], { pos: 'CF', overall: 107 });
+  assert.deepEqual(pairs[10], { pos: 'GK', overall: 107 }); // GO do jogo = GOL
+  assert.equal(parsePosOverallPairs(bench).length, 12);
+  const rows = [
+    ['1','Carlos Tevez','CF','epic',107,'tevez'],['2','Kylian Mbappé','CF','ballon_dor',107,'mbappe'],
+    ['3','Wayne Rooney','SS','epic',108,'rooney'],['4','Rodri','DMF','highlight',101,'rodri'],
+    ['5','Rui Costa','AMF','epic',104,'rui'],['6','Patrick Vieira','DMF','epic',105,'vieira'],
+    ['7','A. Costacurta','LB','epic',103,'costa'],['8','Fabio Cannavaro','CB','epic',107,'canna'],
+    ['9','Rio Ferdinand','CB','epic',107,'rio'],['10','Philipp Lahm','RB','epic',107,'lahm'],
+    ['11','Peter Schmeichel','GK','epic',107,'schmeichel'],['12','Fraco','CF','standard',80,'fraco'],
+  ];
+  const slots = matchPosOverallSlots(rows, pairs);
+  assert.equal(slots.length, 11);
+  // Rodri joga de MLG no print mas a carta natural e VOL: entra como candidato
+  assert.ok(slots[3].candidates.some(r => r[1] === 'Rodri'), 'Rodri candidato da vaga MLG 101');
+  assert.ok(slots[0].candidates.some(r => r[1] === 'Carlos Tevez'));
+  assert.ok(slots[0].candidates.some(r => r[1] === 'Kylian Mbappé'));
+  assert.ok(!slots[0].candidates.some(r => r[1] === 'Fraco'), 'overall longe nao entra');
+  assert.ok(slots[10].candidates.every(r => r[2] === 'GK'), 'vaga de goleiro so goleiro');
+  const app = read('js/app.js'), sw = read('sw.js');
+  assert.ok(app.includes('parsePosOverallPairs') && app.includes('matchPosOverallSlots'));
+  assert.ok(app.includes('tessedit_pageseg_mode'), 'OCR esparso nos recortes');
+  assert.ok(!app.includes('1600 / bmp.width'), 'nao reduz mais o print');
+  assert.ok(sw.includes('ef-coach-v110'));
 });
