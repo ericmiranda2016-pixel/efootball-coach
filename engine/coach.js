@@ -117,10 +117,10 @@ export function evaluateFormations(cards) {
 export function coachAlerts(assignment, cards) {
   const alerts = [];
   for (const s of assignment.slots) {
-    if (!s.card) { alerts.push({ level:'alerta', text:`Vaga de ${POS_PT[s.pos] || s.pos} vazia — elenco sem carta suficiente.` }); continue; }
-    if (!s.fit.natural) alerts.push({ level:'alerta',
+    if (!s.card) { alerts.push({ kind:'empty_slot', level:'alerta', text:`Vaga de ${POS_PT[s.pos] || s.pos} vazia — elenco sem carta suficiente.` }); continue; }
+    if (!s.fit.natural) alerts.push({ kind:'out_of_position', level:'alerta',
       text:`${s.card.player_name} está ${s.fit.reason} em ${POS_PT[s.pos] || s.pos} (encaixe ${s.fit.total}/100).` });
-    if ((s.card.unverified_fields || []).length >= 10) alerts.push({ level:'aviso',
+    if ((s.card.unverified_fields || []).length >= 10) alerts.push({ kind:'unverified', level:'aviso',
       text:`${s.card.player_name}: versão ainda a confirmar — encaixe calculado só por posição e overall.` });
   }
   // Banco que encaixa melhor que titular na mesma vaga.
@@ -130,11 +130,11 @@ export function coachAlerts(assignment, cards) {
       .map(c => ({ c, fit: fitScore(c, s.pos) }))
       .filter(x => x.fit.total > s.fit.total + 4)
       .sort((a, b) => b.fit.total - a.fit.total)[0];
-    if (better) alerts.push({ level:'dica',
+    if (better) alerts.push({ kind:'bench_better', level:'dica',
       text:`${better.c.player_name} no banco encaixa melhor em ${POS_PT[s.pos] || s.pos} (${better.fit.total} contra ${s.fit.total} de ${s.card.player_name}): ${better.fit.reason}.` });
   }
   const unknownStyle = assignment.slots.filter(s => s.card && !s.fit.styleKnown).length;
-  if (unknownStyle) alerts.push({ level:'aviso',
+  if (unknownStyle) alerts.push({ kind:'unknown_style', level:'aviso',
     text:`${unknownStyle} titular(es) sem estilo confirmado — recomendação de estilo/técnico fica limitada até confirmar as versões.` });
   return alerts;
 }

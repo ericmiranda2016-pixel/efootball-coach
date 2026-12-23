@@ -132,7 +132,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v99"));
+  assert.ok(sw.includes("ef-coach-v100"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -871,4 +871,17 @@ test('.99 P7 squad_diagnosis deterministico + ganho impeto + AA/alvos/PNG', () =
   assert.ok(css.includes('input,select{font-size:16px}'));
   assert.ok(man.icons.some(i => i.sizes === '192x192') && man.icons.some(i => i.sizes === '512x512' && i.purpose === 'maskable'));
   assert.ok(html.includes('apple-touch-icon'));
+});
+
+test('.100 fonte unica diagnostico: fora de posicao sem duplicar lista antiga', async () => {
+  const { coachAlerts } = await import('../engine/coach.js');
+  const app = read('js/app.js');
+  assert.ok(app.includes("filter(a => a.kind !== 'out_of_position')"));
+  assert.ok(app.includes('extraAlerts.length'));
+  const assignment = { slots: [{ pos: 'SS', card: { player_name: 'Rui Costa', unverified_fields: [] }, fit: { natural: false, total: 67, reason: 'improvisado de MAT', styleKnown: true } }], bench: [] };
+  const old = coachAlerts(assignment, []);
+  assert.equal(old.filter(a => a.kind === 'out_of_position').length, 1);
+  const d = squadDiagnosis(assignment, {});
+  assert.equal(d.alerts.filter(a => a.id === 'out_of_position_drop').length, 1);
+  assert.equal(d.alerts[0].severity, 'yellow'); // 67 >= 65: ATENCAO, nao ERRO
 });

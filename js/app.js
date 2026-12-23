@@ -775,7 +775,10 @@ function renderLineup() {
   const score = formationScore(assignment);
   const ranked = evaluateFormations(pool);
   const best = ranked[0];
-  const alerts = coachAlerts(assignment, pool);
+  const diag = squadDiagnosis(assignment, { styleId: settings.managerStyleId, managerId: settings.managerId, proficiency: settings.managerProf, thresholds });
+  // Fonte única: fora de posição só no diagnóstico; lista antiga só itens que o diagnóstico não cobre.
+  const extraAlerts = coachAlerts(assignment, pool).filter(a => a.kind !== 'out_of_position');
+  const alerts = [...diag.alerts.map(a => ({ level: a.severity === 'red' ? 'alerta' : 'dica', text: a.trigger })), ...extraAlerts];
   const mgr = currentManager();
   const disp = displayPositions(assignment.slots, settings.ballPhase);
   const slotBtn = s => `<button type="button" class="pitch-slot${selectedSlot === s.i ? ' selected' : ''}${s.fit && !s.fit.natural ? ' out-of-pos' : ''}"
@@ -843,13 +846,13 @@ function renderLineup() {
       <div class="actions">
         ${lineup.formation === 'custom' ? '<button class="btn" id="lineup-reopt">Reotimizar encaixe</button>' : ''}
       </div>
-      ${(() => { const diag = squadDiagnosis(assignment, { styleId: settings.managerStyleId, managerId: settings.managerId, proficiency: settings.managerProf, thresholds });
+      ${(() => {
         const cards = diag.alerts.map(a => `<article class="diag-card ${a.severity}"><p><b>${a.severity === 'red' ? '⛔ ERRO' : '⚠ ATENÇÃO'}</b> ${esc(a.trigger)}</p><p>${esc(a.consequence)}</p><p class="diag-adj">Ajuste: ${esc(a.adjustment)}${a.source_status === 'app_criterion' ? ' <small>(critério do app)</small>' : ''}</p></article>`).join('');
         const opp = diag.build_opportunities.slice(0, 4).map(o => `<p class="hint">○ ${esc(o.player_id)}: ${esc(ATTR_PT[o.stat_id] || o.stat_id)} ${o.current_base} → ${o.needed_for_plus3} destrava bônus +3 do técnico (estimativa comunitária).</p>`).join('');
         const tok = diag.token_recommendations.slice(0, 2).map(t => `<p class="hint">Token de Habilidade Selecionado (100): ${esc(t.reason)}</p>`).join('');
         return (cards || opp || tok) ? `<h4>Diagnóstico do time</h4>${cards}${opp}${tok}` : ''; })()}
-      ${alerts.length ? `<ul class="coach-alerts">${alerts.map(a => `<li class="alert-${a.level}">${a.level === 'alerta' ? '⛔ ERRO' : a.level === 'dica' ? '⚠ ATENÇÃO' : 'ℹ INCOMPLETO'} ${esc(a.text)}</li>`).join('')}</ul>`
-        : '<p class="hint">Nenhum alerta: todos na posição natural com estilo confirmado.</p>'}
+      ${extraAlerts.length ? `<ul class="coach-alerts">${extraAlerts.map(a => `<li class="alert-${a.level}">${a.level === 'alerta' ? '⛔ ERRO' : a.level === 'dica' ? '⚠ ATENÇÃO' : 'ℹ INCOMPLETO'} ${esc(a.text)}</li>`).join('')}</ul>`
+        : (diag.alerts.length ? '' : '<p class="hint">Nenhum alerta: todos na posição natural com estilo confirmado.</p>')}
       <details class="formation-ranking"><summary>Ranking das formações para seu elenco</summary>
         <ol>${ranked.map(r => `<li><b>${r.formation}</b> — encaixe ${r.score}/100</li>`).join('')}</ol>
         <p class="hint">Empate: menos fora de posição vence.</p>
