@@ -1,14 +1,14 @@
-// Estilos oficiais pt-BR (eFHUB pt-BR, conferido 23/12/2026). Técnicos: proficiência é por estilo de time, nunca número único inventado.
+// Nomes da tela do jogo pt-BR (prints Eric 23/12/2026, eFootBase/jogo). Técnicos: proficiência é por estilo de time, nunca número único inventado.
 export const TEAM_STYLES = [
-  { id: 'possession', name_pt: 'Jogo de Posse de Bola' },
+  { id: 'possession', name_pt: 'Posse de Bola' },
   { id: 'quick_counter', name_pt: 'Contra-ataque Rápido' },
-  { id: 'long_ball_counter', name_pt: 'Contra-ataque com Bola Longa' },
-  { id: 'out_wide', name_pt: 'Abertura pelas Laterais' },
-  { id: 'long_ball', name_pt: 'Bola Longa' },
-  { id: 'overload', name_pt: 'Sobrecarga' },
+  { id: 'long_ball_counter', name_pt: 'Contra-ataque' },
+  { id: 'out_wide', name_pt: 'Por Fora' },
+  { id: 'long_ball', name_pt: 'Passe Longo' },
+  { id: 'overload', name_pt: 'Sobreposição' },
 ];
 export const styleNamePt = id => TEAM_STYLES.find(s => s.id === id)?.name_pt || id;
-const LEGACY_PT = { 'Posse de Bola':'possession','Contra-ataque':'quick_counter','Contra-Ataque Rápido':'quick_counter','Contra-ataque de Bola Longa':'long_ball_counter','Contra-Ataque Longo':'long_ball_counter','Pelas Pontas':'out_wide','Pelas Laterais':'out_wide','Sobreposição':'overload' };
+const LEGACY_PT = { 'Jogo de Posse de Bola':'possession','Contra-ataque com Bola Longa':'long_ball_counter','Contra-ataque de Bola Longa':'long_ball_counter','Contra-Ataque Longo':'long_ball_counter','Abertura pelas Laterais':'out_wide','Pelas Pontas':'out_wide','Pelas Laterais':'out_wide','Bola Longa':'long_ball','Sobrecarga':'overload' };
 export const styleIdFromPt = name => TEAM_STYLES.find(s => s.name_pt === name)?.id || LEGACY_PT[name] || null;
 export function findManager(managers, id) {
   return (managers || []).find(m => m.manager_id === id) || null;

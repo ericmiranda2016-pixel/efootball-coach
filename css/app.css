@@ -819,3 +819,18 @@ body[data-pitch=horizontal] .pitch{background:repeating-linear-gradient(0deg,#1E
 .skill-cats button{flex:0 0 auto;border:0;background:none;color:var(--text-secondary);font-weight:800;font-size:12.5px;min-height:44px;padding:0 14px;border-radius:999px!important;cursor:pointer}
 .skill-cats button.active{background:var(--lime);color:#10200A}
 @media(max-width:430px){.pitch-card{width:46px;height:58px}.pitch-empty{width:46px;height:58px}.team-bar-ovr b{font-size:28px}.mgr-ring{width:66px;height:66px}}
+
+/* .104 correcoes prints Eric: barra sem corte, dock opaco, nomes contidos */
+body{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
+html{scroll-padding-bottom:124px}
+#tabs{background:#1C1C1E;backdrop-filter:none;-webkit-backdrop-filter:none}
+.team-bar{display:grid;grid-template-columns:auto 1fr auto;gap:10px;padding:10px 12px}
+.team-bar-ovr{display:flex;align-items:center;gap:8px;flex:none}
+.team-bar-ovr b{font-size:30px}
+.team-bar-ovr small{font-size:10.5px;line-height:1.25;letter-spacing:.05em;white-space:nowrap}
+.phase-toggle{justify-self:center;min-width:0}
+.phase-toggle button{padding:0 12px;white-space:nowrap}
+.team-bar-mgr{width:48px;height:48px}
+.slot-name{max-width:60px;font-size:11px;background:rgba(0,0,0,.38);border-radius:999px!important;padding:1px 7px}
+.pitch-slot{min-width:60px}
+@media(max-width:380px){.team-bar-ovr b{font-size:25px}.phase-toggle button{padding:0 9px;font-size:13px}.team-bar-mgr{width:44px;height:44px}}

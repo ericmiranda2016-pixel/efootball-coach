@@ -132,7 +132,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v103"));
+  assert.ok(sw.includes("ef-coach-v104"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -783,7 +783,7 @@ test('ficha tecnico unico, impeto inteiro, estilos oficiais pt-BR', () => {
   assert.equal((app.match(/ficha-mgr-select/g) || []).length >= 1, true);
   assert.ok(css.includes('.booster-grid{grid-template-columns:1fr}'));
   assert.deepEqual(TEAM_STYLES.map(s => s.name_pt),
-    ['Jogo de Posse de Bola','Contra-ataque Rápido','Contra-ataque com Bola Longa','Abertura pelas Laterais','Bola Longa','Sobrecarga']);
+    ['Posse de Bola','Contra-ataque Rápido','Contra-ataque','Por Fora','Passe Longo','Sobreposição']);
 });
 
 test('foto tecnico eager com retry e fallback iniciais', () => {
@@ -926,7 +926,7 @@ test('.103 visual padrao conhecido: sheets, campinho cartas, tecnico circulos, f
   assert.ok(app.includes('Registro de habilidades') && app.includes('skill-registry'));
   assert.ok(app.includes("storage.put('skills:v1'"), 'registro persiste no aparelho');
   // Campinho com cartas + barra overall/ATAQUE/tecnico
-  assert.ok(app.includes('pitch-card') && app.includes('OVERALL DO TIME') && app.includes('data-phase="com"'));
+  assert.ok(app.includes('pitch-card') && app.includes('OVERALL') && app.includes('DO TIME') && app.includes('data-phase="com"'));
   assert.ok(css.includes('.pitch-card{'));
   // Tecnico grade circulos com MELHOR
   assert.ok(app.includes('mgr-ring') && app.includes('MELHOR'));
@@ -938,4 +938,35 @@ test('.103 visual padrao conhecido: sheets, campinho cartas, tecnico circulos, f
   assert.ok(app.includes('row-ovr-pill'));
   // Sem marca do concorrente
   assert.ok(!/efootbase/i.test(html));
+});
+
+import { styleIdFromPt, styleNamePt } from '../engine/managers.js';
+test('.104 nomes do jogo (prints Eric) + barra/dock/nomes sem salto', () => {
+  const app = read('js/app.js'), css = read('css/app.css');
+  // Estilos de time = nome da tela do jogo
+  assert.deepEqual(TEAM_STYLES.map(s => s.name_pt),
+    ['Posse de Bola','Contra-ataque Rápido','Contra-ataque','Por Fora','Passe Longo','Sobreposição']);
+  assert.equal(styleNamePt('long_ball_counter'), 'Contra-ataque');
+  // Migracao: nome antigo salvo resolve pro mesmo estilo
+  assert.equal(styleIdFromPt('Contra-ataque com Bola Longa'), 'long_ball_counter');
+  assert.equal(styleIdFromPt('Sobrecarga'), 'overload');
+  assert.equal(styleIdFromPt('Abertura pelas Laterais'), 'out_wide');
+  assert.equal(styleIdFromPt('Bola Longa'), 'long_ball');
+  assert.equal(styleIdFromPt('Jogo de Posse de Bola'), 'possession');
+  assert.equal(styleIdFromPt('Contra-ataque'), 'long_ball_counter');
+  // Atributos = nome da tela do jogo
+  for (const n of ['Talento Ofensivo','Cabeceio','Cobrança de Bola Parada','Curva','Salto','Talento Defensivo','Dedicação Defensiva','Talento do GO','Firmeza do GO','Defesa do GO','Reflexos do GO','Alcance do GO'])
+    assert.ok(app.includes(n), n);
+  assert.ok(!app.includes('Consciência Ofensiva') && !app.includes('Engajamento Defensivo'));
+  const mgrs = read('data/meta/managers.json');
+  assert.ok(!mgrs.includes('Consciência') && !mgrs.includes('Engajamento') && !mgrs.includes('Impulsão'));
+  // Estilos individuais dos prints
+  const ind = read('data/meta/individual_styles.json');
+  for (const n of ['O Destruidor','Cobertura','Mestre da Linha Alta','Defensor Recuado','Ladrão no Ataque'])
+    assert.ok(ind.includes(n), n);
+  // Barra overall nao corta rotulo; dock opaco com respiro; nome campinho contido
+  assert.ok(css.includes('.team-bar{') && css.includes('grid-template-columns:auto 1fr auto'));
+  assert.ok(css.includes('body{padding-bottom:calc(124px'));
+  assert.ok(css.includes('#tabs{background:#1C1C1E'));
+  assert.ok(css.includes('.slot-name{max-width:60px'));
 });

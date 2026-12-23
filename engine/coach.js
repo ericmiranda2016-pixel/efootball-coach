@@ -28,8 +28,8 @@ export const FORMATIONS = {
     ['CB',24,80],['CB',50,84],['CB',76,80],['GK',50,87]
   ]
 };
-export const POS_PT = { GK:'GOL', RB:'LD', LB:'LE', CB:'ZAG', DMF:'VOL', CMF:'MLG',
-  AMF:'MAT', LMF:'ME', RMF:'MD', LWF:'PE', RWF:'PD', SS:'SA', CF:'CA' };
+export const POS_PT = { GK:'GOL', RB:'LD', LB:'LE', CB:'ZC', DMF:'VOL', CMF:'MLG',
+  AMF:'MAT', LMF:'MLE', RMF:'MLD', LWF:'PTE', RWF:'PTD', SS:'SA', CF:'CA' };
 const ADJACENT = {
   GK:[], RB:['CB','RMF'], LB:['CB','LMF'], CB:['RB','LB','DMF'],
   DMF:['CB','CMF'], CMF:['DMF','AMF','LMF','RMF'], AMF:['CMF','SS','LMF','RMF'],

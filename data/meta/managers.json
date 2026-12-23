@@ -22,7 +22,7 @@
    "name": "Hansi Flick",
    "release_date": "2026-12-03",
    "photo_url": "https://supabase.efootball.cz/storage/v1/object/public/images/managers/1796425311469-onl1rez5j7a.png",
-   "boosts": "Finalização +1 · Consciência Ofensiva +1",
+   "boosts": "Finalização +1 · Talento Ofensivo +1",
    "proficiency": {
     "possession": 90,
     "quick_counter": 90,
@@ -52,7 +52,7 @@
    "name": "Matsuhashi R.",
    "release_date": "2026-11-26",
    "photo_url": "https://supabase.efootball.cz/storage/v1/object/public/images/managers/1796425311877-c3s2hwfbljm.png",
-   "boosts": "Consciência Ofensiva +1 · Consciência Defensiva +1",
+   "boosts": "Talento Ofensivo +1 · Talento Defensivo +1",
    "proficiency": {
     "possession": 86,
     "quick_counter": 88,
@@ -82,7 +82,7 @@
    "name": "Mikel Arteta",
    "release_date": "2026-11-12",
    "photo_url": "https://supabase.efootball.cz/storage/v1/object/public/images/managers/1794513290428-31sat8dqbaq.png",
-   "boosts": "Consciência Ofensiva +1 · Drible +1",
+   "boosts": "Talento Ofensivo +1 · Drible +1",
    "proficiency": {
     "possession": 75,
     "quick_counter": 65,
@@ -112,7 +112,7 @@
    "name": "Michael Skibbe",
    "release_date": "2026-10-29",
    "photo_url": "https://supabase.efootball.cz/storage/v1/object/public/images/managers/1796426246212-uzzqi27itek.png",
-   "boosts": "Contato Físico +1 · Engajamento Defensivo +1",
+   "boosts": "Contato Físico +1 · Dedicação Defensiva +1",
    "proficiency": {
     "possession": 66,
     "quick_counter": 78,
@@ -127,7 +127,7 @@
    "name": "Niko Kovač",
    "release_date": "2026-10-22",
    "photo_url": "https://supabase.efootball.cz/storage/v1/object/public/images/managers/1792680263635-vntm9fjnnd.png",
-   "boosts": "Controle de Bola +1 · Engajamento Defensivo +1",
+   "boosts": "Controle de Bola +1 · Dedicação Defensiva +1",
    "proficiency": {
     "possession": 90,
     "quick_counter": 67,
@@ -142,7 +142,7 @@
    "name": "Jürgen Klopp",
    "release_date": "2026-10-15",
    "photo_url": "https://supabase.efootball.cz/storage/v1/object/public/images/managers/1792053636126-24x0kocpxb1.png",
-   "boosts": "Consciência Defensiva +1 · Resistência +1",
+   "boosts": "Talento Defensivo +1 · Resistência +1",
    "proficiency": {
     "possession": 63,
     "quick_counter": 90,
@@ -172,7 +172,7 @@
    "name": "Makino Tomoaki",
    "release_date": "2026-10-01",
    "photo_url": "https://supabase.efootball.cz/storage/v1/object/public/images/managers/1790889985587-6ef7vj3lk7u.png",
-   "boosts": "Desarme +1 · Consciência Ofensiva +1",
+   "boosts": "Desarme +1 · Talento Ofensivo +1",
    "proficiency": {
     "possession": 65,
     "quick_counter": 85,
@@ -217,7 +217,7 @@
    "name": "Antonio Conte",
    "release_date": "2026-08-13",
    "photo_url": "https://supabase.efootball.cz/storage/v1/object/public/images/managers/1786626418443-3vlraoetnhh.png",
-   "boosts": "Consciência Defensiva +1 · Força do Chute +1",
+   "boosts": "Talento Defensivo +1 · Força do Chute +1",
    "proficiency": {
     "possession": 68,
     "quick_counter": 90,
@@ -232,7 +232,7 @@
    "name": "Frank Lampard",
    "release_date": "2026-08-13",
    "photo_url": "https://supabase.efootball.cz/storage/v1/object/public/images/managers/1786626425133-jo525ddvoln.png",
-   "boosts": "Passe Rasteiro +1 · Engajamento Defensivo +1",
+   "boosts": "Passe Rasteiro +1 · Dedicação Defensiva +1",
    "proficiency": {
     "possession": 75,
     "quick_counter": 60,
@@ -277,7 +277,7 @@
    "name": "Ronald Koeman",
    "release_date": "2026-06-11",
    "photo_url": "https://supabase.efootball.cz/storage/v1/object/public/images/managers/1781203818332-7vavu0gga0r.png",
-   "boosts": "Força do Chute +1 · Impulsão +1",
+   "boosts": "Força do Chute +1 · Salto +1",
    "proficiency": {
     "possession": 60,
     "quick_counter": 65,
@@ -307,7 +307,7 @@
    "name": "R. Martínez",
    "release_date": "2026-06-04",
    "photo_url": "https://supabase.efootball.cz/storage/v1/object/public/images/managers/1780600763696-uqqh2uz1ay9.png",
-   "boosts": "Finalização +1 · Consciência Ofensiva +1",
+   "boosts": "Finalização +1 · Talento Ofensivo +1",
    "proficiency": {
     "possession": 58,
     "quick_counter": 90,
@@ -352,7 +352,7 @@
    "name": "F. Beckenbauer",
    "release_date": "2026-03-12",
    "photo_url": "https://supabase.efootball.cz/storage/v1/object/public/images/managers/1780510499252-voh8v376frf.png",
-   "boosts": "Drible +1 · Consciência Defensiva +1",
+   "boosts": "Drible +1 · Talento Defensivo +1",
    "proficiency": {
     "possession": 65,
     "quick_counter": 57,

@@ -160,7 +160,7 @@
       "id": "long_ball",
       "order": 5,
       "label_pt": "Bola longa",
-      "label_short_pt": "Bola Longa",
+      "label_short_pt": "Passe Longo",
       "label_en": "Long Ball",
       "introduced_in": "legacy",
       "aliases_to_normalize": ["passe longo"],

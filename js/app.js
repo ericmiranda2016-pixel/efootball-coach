@@ -14,14 +14,14 @@ const $ = s => document.querySelector(s);
 const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 let cards = [], filter = 'all', styleNames = {}, photos = {}, thresholds = [], builds = {}, tacticalRules = null, skillCounts = {}, skillCat = 'todos';
-let catalogRows = null, catalogShown = 24, squadRows = [], packView = null, managers = [], lineup = null, selectedSlot = null, justDragged = false, compareIds = [], settings = { theme: 'prancheta', density: 'confortavel', textSize: 'normal', motion: 'normal', logo: 'completa', pitchPattern: 'vertical', pinStyle: 'overall', ballPhase: 'com', managerId: 'mikel-arteta-2026-11-12', managerStyleId: 'long_ball_counter', managerStyle: 'Contra-ataque com Bola Longa', managerProf: 90 }, favorites = [], savedFormations = []; // packView: {label, rows} // catálogo pesquisável + elenco do usuário (IndexedDB)
+let catalogRows = null, catalogShown = 24, squadRows = [], packView = null, managers = [], lineup = null, selectedSlot = null, justDragged = false, compareIds = [], settings = { theme: 'prancheta', density: 'confortavel', textSize: 'normal', motion: 'normal', logo: 'completa', pitchPattern: 'vertical', pinStyle: 'overall', ballPhase: 'com', managerId: 'mikel-arteta-2026-11-12', managerStyleId: 'long_ball_counter', managerStyle: 'Contra-ataque', managerProf: 90 }, favorites = [], savedFormations = []; // packView: {label, rows} // catálogo pesquisável + elenco do usuário (IndexedDB)
 const TYPE_PT = { epic:'Epic', big_time:'Big Time', show_time:'Show Time', highlight:'Highlight', trending:'Trending', standard:'Standard', ballon_dor:'Bola de Ouro', featured:'Featured', legendary:'Legendary' };
-const POS_PT = { GK:'GOL', RB:'LD', LB:'LE', CB:'ZAG', DMF:'VOL', CMF:'MLG', AMF:'MAT', SS:'SA', CF:'CA', RWF:'PD', LWF:'PE', RMF:'MD', LMF:'ME' };
-const ATTR_PT = { attacking_awareness:'Consciência Ofensiva', ball_control:'Controle de Bola', dribbling:'Drible', tight_possession:'Condução Firme', low_pass:'Passe Rasteiro', lofted_pass:'Passe Alto', finishing:'Finalização', heading:'Cabeçada', set_piece_taking:'Bola Parada', curl:'Efeito', speed:'Velocidade', acceleration:'Aceleração', kicking_power:'Força do Chute', jumping:'Impulsão', physical_contact:'Contato Físico', balance:'Equilíbrio', stamina:'Resistência', defensive_awareness:'Consciência Defensiva', tackling:'Desarme', aggression:'Agressividade', defensive_engagement:'Engajamento Defensivo', gk_awareness:'Consciência de Goleiro', gk_catching:'Defesa de Goleiro', gk_clearing:'Espalma de Goleiro', gk_reflexes:'Reflexos de Goleiro', gk_reach:'Alcance de Goleiro' };
+const POS_PT = { GK:'GOL', RB:'LD', LB:'LE', CB:'ZC', DMF:'VOL', CMF:'MLG', AMF:'MAT', SS:'SA', CF:'CA', RWF:'PTD', LWF:'PTE', RMF:'MLD', LMF:'MLE' };
+const ATTR_PT = { attacking_awareness:'Talento Ofensivo', ball_control:'Controle de Bola', dribbling:'Drible', tight_possession:'Condução Firme', low_pass:'Passe Rasteiro', lofted_pass:'Passe Alto', finishing:'Finalização', heading:'Cabeceio', set_piece_taking:'Cobrança de Bola Parada', curl:'Curva', speed:'Velocidade', acceleration:'Aceleração', kicking_power:'Força do Chute', jumping:'Salto', physical_contact:'Contato Físico', balance:'Equilíbrio', stamina:'Resistência', defensive_awareness:'Talento Defensivo', tackling:'Desarme', aggression:'Agressividade', defensive_engagement:'Dedicação Defensiva', gk_awareness:'Talento do GO', gk_catching:'Firmeza do GO', gk_clearing:'Defesa do GO', gk_reflexes:'Reflexos do GO', gk_reach:'Alcance do GO' };
 const GROUPS = [
   ['Ataque', ['attacking_awareness','ball_control','dribbling','tight_possession','low_pass','lofted_pass','finishing','heading','set_piece_taking','curl']],
   ['Defesa', ['defensive_awareness','tackling','aggression','defensive_engagement']],
-  ['Físico', ['speed','acceleration','kicking_power','jumping','physical_contact','balance','stamina']],
+  ['Força', ['speed','acceleration','kicking_power','jumping','physical_contact','balance','stamina']],
   ['Goleiro', ['gk_awareness','gk_catching','gk_clearing','gk_reflexes','gk_reach']]
 ];
 const MINI = { CF:[['speed','VEL'],['finishing','FIN'],['acceleration','ACE']], SS:[['dribbling','DRB'],['finishing','FIN'],['ball_control','CTR']],
@@ -845,7 +845,7 @@ function renderLineup() {
       ${assignment.slots.map(slotBtn).join('')}
     </div>
     <div class="team-bar">
-      <span class="team-bar-ovr"><b>${teamOverall}</b><small>OVERALL DO TIME</small></span>
+      <span class="team-bar-ovr"><b>${teamOverall}</b><small>OVERALL<br>DO TIME</small></span>
       <span class="phase-toggle" role="group" aria-label="Fase">
         <button type="button" data-phase="com" class="${settings.ballPhase!=='sem'?'active':''}">⚔ ATAQUE</button>
         <button type="button" data-phase="sem" class="${settings.ballPhase==='sem'?'active':''}" aria-label="Defesa">🛡</button>
@@ -886,7 +886,7 @@ function renderLineup() {
           const tone = pr != null && pr === bestProf ? 'best' : pr >= 75 ? 'good' : 'plain';
           return `<button type="button" data-mgr-style="${st.id}" class="${settings.managerStyleId === st.id ? 'active' : ''}" ${pr == null ? 'disabled' : ''}>
             <span class="mgr-ring ${tone}" style="--ring:${ring}deg"><b>${pr ?? '—'}</b>${pr != null && pr === bestProf ? '<small>MELHOR</small>' : ''}</span>
-            <span class="mgr-style-name">${esc(st.name_pt.replace('Jogo de ','').replace('Abertura pelas Laterais','Pelas Laterais').replace('Contra-ataque com Bola Longa','Contra-ataque'))}</span></button>`; }).join('')}</div>
+            <span class="mgr-style-name">${esc(st.name_pt)}</span></button>`; }).join('')}</div>
       </div>
       ${mgr ? `<p><b>${esc(mgr.name)}</b> · ${esc(settings.managerStyle)} · prof. <b>${settings.managerProf}</b> · ${esc(mgr.boosts || '')}. Foto e proficiência automáticas — a ficha usa o mesmo técnico.</p>` : ''}
       <div class="actions">

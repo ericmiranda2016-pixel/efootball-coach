@@ -40,7 +40,7 @@ export function squadDiagnosis(assignment, opts = {}) {
   if (destroyers.length >= 2) alerts.push(alert('double_destroyer', ddSev, 'defensive_pair',
     `Dois Destruidores (${destroyers.map(s => s.card.player_name).join(' e ')}) lado a lado na zaga.`,
     'Ambos avançam no portador e abrem o corredor central nas costas.',
-    'Troque 1 ZAG por Cobertura ou Defensor Criativo mais contido.'));
+    'Troque 1 ZC por Cobertura ou Defensor Criativo mais contido.'));
 
   for (const s of slots) {
     const c = s.card, posPt = POS_PT[s.pos] || s.pos;
@@ -57,14 +57,14 @@ export function squadDiagnosis(assignment, opts = {}) {
     if (def(c) === 'destroyer' && !['CB','DMF'].includes(s.pos)) alerts.push(alert('inactive_playstyle_in_slot', 'yellow', 'playstyle',
       `${c.player_name} é Destruidor em ${posPt}, longe da zaga.`,
       'Sai da zona onde o estilo rende e deixa buraco atrás.',
-      'Volte com ele para ZAG/VOL.'));
+      'Volte com ele para ZC/VOL.'));
     if (s.pos === 'CB' && ['quick_counter','possession_game','overload'].includes(style)) {
       const speed = c.base_attributes?.speed;
       if (speed == null) unverified.push(`${c.card_id}.speed`);
       else if (speed < ruleNum('high_line_slow_cb', 'below_effective_value', 75)) alerts.push(alert('high_line_slow_cb', 'red', 'defensive_line',
         `${c.player_name} (Velocidade ${speed}) em linha alta no estilo atual.`,
         'Bola nas costas vira mano a mano com o goleiro.',
-        'Troque por ZAG mais rápido ou baixe o bloco com estilo mais contido.',
+        'Troque por ZC mais rápido ou baixe o bloco com estilo mais contido.',
         { source_status: 'app_criterion' }));
     }
     if (['front_line_pressure','all_action_defender','front_line_poacher'].includes(def(c))) {
@@ -107,7 +107,7 @@ export function squadDiagnosis(assignment, opts = {}) {
   if (style === 'overload') {
     const fbs = [...byPos('LB'), ...byPos('RB')].filter(s => off(s.card) === 'attacking_fullback');
     if (fbs.length >= 2) alerts.push(alert('overload_weak_side_exposed', 'red', 'fluid_formation',
-      'Os dois laterais são Laterais Ofensivos na Sobrecarga.',
+      'Os dois laterais são Laterais Ofensivos na Sobreposição.',
       'Sem bola, os dois lados ficam expostos ao contra-ataque.',
       'Segure um lateral mais defensivo ou reforce o VOL central.'));
   }
