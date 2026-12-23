@@ -801,7 +801,7 @@ function renderLineup() {
           : 'Time encaixado: ninguém fora de posição.'}</p>
       </div>
       <p><b>Formação recomendada: ${best.formation}</b> (encaixe ${best.score}/100${best.formation === lineup.formation ? ' — é a atual ✓' : `, contra ${score}/100 da atual`}).</p>
-      <p class="hint">Nota de encaixe = posição (60) + atributos da função (35; sem atributos, overall e encaixe parcial) + estilo confirmado (5). Critério próprio do app, não é número do jogo.</p>
+      <p class="hint">Encaixe: posição 60 + função 35 + estilo 5. Critério do app.</p>
       <div class="manager-picker">
         <label>Estilo do time
           <select id="mgr-style">${['Posse de Bola','Contra-ataque','Contra-ataque de Bola Longa','Pelas Pontas','Bola Longa'].map(s => `<option ${settings.managerStyle === s ? 'selected' : ''}>${s}</option>`).join('')}</select></label>
@@ -829,7 +829,7 @@ function renderLineup() {
         : '<p class="hint">Nenhum alerta: todos na posição natural com estilo confirmado.</p>'}
       <details class="formation-ranking"><summary>Ranking das formações para seu elenco</summary>
         <ol>${ranked.map(r => `<li><b>${r.formation}</b> — encaixe ${r.score}/100</li>`).join('')}</ol>
-        <p class="hint">Empate no encaixe: vence a formação com menos jogadores fora de posição.</p>
+        <p class="hint">Empate: menos fora de posição vence.</p>
       </details>
     </section>
     <h3 class="lineup-h">Titulares</h3>
