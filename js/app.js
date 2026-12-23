@@ -446,6 +446,15 @@ function renderSimulator(c) {
           <label>Finalização<input id="check-fin" type="number" inputmode="numeric" min="40" max="110"></label>
           <label>Velocidade<input id="check-spd" type="number" inputmode="numeric" min="40" max="110"></label>
           <button class="btn primary" id="check-run" type="button">Conferir</button>
+        </div><div class="check-row">
+          <label>Overall base Lv1<input id="check-base" type="number" inputmode="numeric"></label>
+          <label>Pé forte<select id="check-foot"><option value="">a confirmar</option><option>D</option><option>E</option></select></label>
+          <label>Pior pé precisão 1-4<input id="check-wfa" type="number" min="1" max="4"></label>
+          <label>Pior pé frequência 1-4<input id="check-wfu" type="number" min="1" max="4"></label>
+          <label>Forma<input id="check-form" type="text" placeholder="a confirmar"></label>
+          <label>Lesão<input id="check-injury" type="text" placeholder="a confirmar"></label>
+          <label>Peso kg<input id="check-weight" type="number" inputmode="numeric"></label>
+          <label>Idade<input id="check-age" type="number" inputmode="numeric"></label>
         </div><p class="check-result" id="check-result" role="status"></p></section>`;
     const cat = CATEGORIES.find(x => x.id === openCat);
     const fb = $('#ficha-body'); if (fb) fb.style.paddingBottom = cat ? '330px' : '220px';
@@ -552,7 +561,12 @@ function renderSimulator(c) {
       out.textContent = diffs.length
         ? 'Divergência: ' + diffs.map(([n, v, mine]) => `${n} jogo ${v} × app ${mine ?? '—'}`).join(' · ') + '. Ímpeto/técnico podem explicar — sem número inventado.'
         : 'Bateu ✓ Carta conferida neste aparelho.';
-      try { await storage.put('check:' + c.card_id, { at: new Date().toISOString(), pairs, ok: !diffs.length });
+      try { await storage.put('check:' + c.card_id, { at: new Date().toISOString(), pairs, ok: !diffs.length,
+          source:'informado_pelo_usuario', overallBase:Number($('#check-base')?.value)||null,
+          strongFoot:$('#check-foot')?.value||null, weakFootAccuracy:Number($('#check-wfa')?.value)||null,
+          weakFootUsage:Number($('#check-wfu')?.value)||null, form:$('#check-form')?.value||null,
+          injuryResistance:$('#check-injury')?.value||null, weightKg:Number($('#check-weight')?.value)||null,
+          age:Number($('#check-age')?.value)||null });
         const ov = Number($('#check-ovr').value);
         if (ov > 0) { await storage.put('gameovr:' + c.card_id, { value: ov, managerStyle: settings.managerStyle, proficiency: state.proficiency, at: new Date().toISOString() });
           const el = $('#game-ovr'); if (el) el.innerHTML = `<small>No seu jogo</small><strong>${ov}</strong>`; } } catch {}
