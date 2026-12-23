@@ -204,6 +204,12 @@ function detailHTML(c) {
         <span><small>Máx · referência LABO</small><strong>${c.overall_max_confirmed ?? '—'}</strong></span><span id="game-ovr"></span>
       </div>
     </header>
+    <div class="manager-strip" id="manager-strip">
+      <span class="manager-photo" id="manager-photo">${esc(initials(managers[0]?.name || 'Técnico'))}</span>
+      <span class="manager-info"><b>${esc(managers[0]?.name || 'Meu técnico')}</b><small>${esc(settings.managerStyle)} · prof. ${settings.managerProf} · informado por você</small></span>
+      <label class="btn" for="manager-photo-input">Foto do técnico</label>
+      <input id="manager-photo-input" type="file" accept="image/*" hidden>
+    </div>
     <nav class="ficha-tabs" role="tablist" aria-label="Seções da ficha">
       <button role="tab" data-ftab="geral" class="active" aria-selected="true">Visão geral</button>
       <button role="tab" data-ftab="habilidades" aria-selected="false">Habilidades</button>
@@ -347,6 +353,11 @@ function openDetail(cardId) {
     photos[c.card_id] = dataUrl; render(); openDetail(c.card_id);
   });
   renderSimulator(c);
+  storage.get('photo:manager:atual').then(v => { const el = $('#manager-photo'); if (el && v) el.innerHTML = `<img src="${v}" alt="Foto do técnico escolhida por você">`; }).catch(() => {});
+  const mpi = $('#manager-photo-input');
+  if (mpi) mpi.addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return;
+    const url = await compressPhoto(f); await storage.put('photo:manager:atual', url);
+    const el = $('#manager-photo'); if (el) el.innerHTML = `<img src="${url}" alt="Foto do técnico escolhida por você">`; });
   storage.get('gameovr:' + c.card_id).then(v => { const el = $('#game-ovr'); if (el && v?.value) el.innerHTML = `<small>No seu jogo</small><strong>${Number(v.value)}</strong>`; }).catch(() => {});
   const sa = $('#squad-actions');
   const artIdC = c.external_refs?.efhub_id;
