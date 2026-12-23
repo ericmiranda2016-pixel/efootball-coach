@@ -15,22 +15,38 @@ export function encodeLineup(lineup) {
     [s.pos, Math.round(s.x), Math.round(s.y), s.cardId || ''].join('.')).join(';');
   return encodeURIComponent(`${lineup.formation}|${body}`);
 }
+const POSITIONS = new Set(['GK','LB','CB','RB','DMF','LMF','CMF','RMF','AMF','LWF','SS','CF','RWF']);
+const CARD_ID = /^[A-Za-z0-9_-]{1,64}$/;
+export function sanitizeSlots(slots) {
+  if (!Array.isArray(slots) || slots.length !== 11) return null;
+  const out = slots.map(s => {
+    if (!s || !POSITIONS.has(s.pos)) return null;
+    const cardId = s.cardId && CARD_ID.test(s.cardId) ? s.cardId : null;
+    return { pos: s.pos, x: clampPct(Number(s.x) || 50, 6, 94),
+      y: clampPct(Number(s.y) || 50, 6, 94), cardId };
+  });
+  return out.every(Boolean) ? out : null;
+}
 export function decodeLineup(text) {
   try {
     const [formation, body] = decodeURIComponent(text).split('|');
-    const slots = body.split(';').map(part => {
+    if (!body || body.length > 2000) return null;
+    const slots = sanitizeSlots(body.split(';').map(part => {
       const [pos, x, y, cardId] = part.split('.');
-      return { pos, x: clampPct(Number(x) || 50, 6, 94), y: clampPct(Number(y) || 50, 6, 94),
-        cardId: cardId || null };
-    });
-    if (slots.length !== 11) return null;
-    return { formation: formation || 'custom', slots, prev: null };
+      return { pos, x, y, cardId: cardId || null };
+    }));
+    if (!slots) return null;
+    const safeFormation = /^[A-Za-z0-9-]{1,20}$/.test(formation || '') ? formation : 'custom';
+    return { formation: safeFormation, slots, prev: null };
   } catch { return null; }
 }
 // Migra o formato antigo (slots = [cardId]) para objetos com x/y da formação.
 export function normalizeLineup(saved, formations) {
   if (!saved || !Array.isArray(saved.slots)) return null;
-  if (saved.slots[0] && typeof saved.slots[0] === 'object') return saved;
+  if (saved.slots[0] && typeof saved.slots[0] === 'object') {
+    const slots = sanitizeSlots(saved.slots);
+    return slots ? { formation: /^[A-Za-z0-9-]{1,20}$/.test(saved.formation || '') ? saved.formation : 'custom', slots, prev: null } : null;
+  }
   const base = formations[saved.formation];
   if (!base) return null;
   return { formation: saved.formation, prev: null,

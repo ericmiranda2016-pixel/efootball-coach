@@ -298,7 +298,7 @@ async function loadCardDetail(c) {
   const shard = Number(BigInt(id) % 64n);
   if (!shardCache[shard]) {
     try { shardCache[shard] = (await (await fetch(`data/cards/${shard}.json`)).json()).cards; }
-    catch { shardCache[shard] = {}; }
+    catch { delete shardCache[shard]; return c; }
   }
   const d = shardCache[shard][id];
   if (!d) return c;
@@ -317,7 +317,7 @@ function openDetail(cardId) {
   if (!c.base_attributes && detailId && detailCache[detailId]) applyDetail(c, detailCache[detailId]);
   else if (!c.base_attributes && detailId && !detailTried.has(cardId)) {
     detailTried.add(cardId);
-    loadCardDetail(c).then(() => { if ($('#sheet-host').innerHTML) openDetail(cardId); });
+    loadCardDetail(c).then(cc => { if (!cc.base_attributes) detailTried.delete(cardId); if ($('#sheet-host').innerHTML) openDetail(cardId); });
   }
   const host = $('#sheet-host');
   host.innerHTML = detailHTML(c);
@@ -679,7 +679,12 @@ function bindPitchDrag(pitchEl) {
   pitchEl.addEventListener('pointercancel', () => finish(false));
 }
 function applyTheme(theme) { document.body.dataset.theme = theme || 'gramado'; }
+let squadDetailsLoaded = false;
 function renderLineup() {
+  if (!squadDetailsLoaded && squadRows.length) {
+    squadDetailsLoaded = true;
+    Promise.all(squadRows.map(r => loadCardDetail(catalogCard(r)))).then(() => renderLineup());
+  }
   const host = $('#lineup'); if (!host) return;
   const pool = squadCards();
   const assignment = currentAssignment();

@@ -132,7 +132,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v38"));
+  assert.ok(sw.includes("ef-coach-v39"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -417,4 +417,14 @@ test('Claude A/B/C: comparar catalogo, impeto honesto, offline completo', () => 
   assert.ok(app.includes('await Promise.all(list.map(c => loadCardDetail(c)))'));
   assert.ok(app.includes('efeito não somado'));
   for (const m of ['coach','lineup','discovery','boosters']) assert.ok(sw.includes(`engine/${m}.js`));
+});
+
+test('P0 Claude: link de escalacao adulterado nao injeta posicao nem carta', async () => {
+  const { decodeLineup } = await import('../engine/lineup.js');
+  const evil = encodeURIComponent('custom|' + Array(11).fill('<img src=x onerror=alert(1)>.50.50.cat_1').join(';'));
+  assert.equal(decodeLineup(evil), null);
+  const good = encodeURIComponent('4-2-2-2|' + Array(11).fill('CB.50.50.cat_123').join(';'));
+  assert.equal(decodeLineup(good).slots.length, 11);
+  const badCard = encodeURIComponent('custom|' + Array(11).fill('CB.50.50.<script>').join(';'));
+  assert.equal(decodeLineup(badCard).slots[0].cardId, null);
 });

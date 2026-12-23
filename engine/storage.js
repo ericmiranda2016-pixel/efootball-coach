@@ -29,5 +29,12 @@ export const storage = {
       cur.onerror = () => rej(cur.error);
     });
   },
-  async importAll(obj) { for (const [k, v] of Object.entries(obj || {})) await storage.put(k, v); }
+  async importAll(obj) {
+    const allowed = /^(photo:|build:|squad:added$|lineup:v1$|settings:v1$|favorites:v1$|formations:v1$)/;
+    for (const [k, v] of Object.entries(obj || {})) {
+      if (!allowed.test(k)) continue;
+      if (JSON.stringify(v)?.length > 2_000_000) continue;
+      await storage.put(k, v);
+    }
+  }
 };
