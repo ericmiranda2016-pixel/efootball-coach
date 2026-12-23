@@ -793,7 +793,7 @@ function renderLineup() {
         <div class="coach-meter-top">
           <span class="coach-meter-label">Encaixe do time</span>
           <strong class="coach-meter-val">${score}/100</strong>
-          <span class="coach-meter-delta ${best.score > score ? 'is-up' : 'is-flat'}">${best.score > score ? 'recomendado +' + (best.score - score) : 'na recomendação ✓'}</span>
+          <span class="coach-meter-delta ${best.score > score ? 'is-up' : 'is-flat'}">${best.score > score ? 'recomendado +' + (best.score - score) : score > best.score ? 'acima da recomendação ✓' : 'na recomendação ✓'}</span>
         </div>
         <div class="coach-meter-track" aria-hidden="true"><i class="coach-meter-fill" style="width:${score}%"></i></div>
         <p class="coach-meter-line">${alerts.filter(a => a.level === 'alerta').length
