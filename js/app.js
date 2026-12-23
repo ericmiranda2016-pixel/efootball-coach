@@ -85,7 +85,7 @@ function rowHTML(c) {
   const url = artUrl(c);
   return `<button type="button" class="row-card" data-card="${esc(c.card_id)}" aria-label="Abrir detalhe de ${esc(c.player_name)}">
     ${url ? `<img class="row-art" src="${esc(url)}" alt="" loading="lazy">` : '<span class="row-art row-art-empty"></span>'}
-    <span class="row-main"><strong>${esc(c.player_name)}</strong><small>${pos} · ${esc(c.box_origin || c.card_type || '')}</small></span>
+    <span class="row-main"><strong>${esc(c.player_name)}</strong><small>${pos} · ${esc(TYPE_PT[c.card_type] || c.card_type || '')}</small></span>
     <span class="row-ovr">${c.overall_max_confirmed ?? '—'}</span></button>`;
 }
 function railHTML(title, sub, cardsHtml, extra = '') {
