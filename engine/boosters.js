@@ -11,13 +11,50 @@
 //   1030 Duelling +3, 1042 Agility +4.
 // Bloco B: códigos 1064–1093 = 6 tipos × níveis +1..+5 (passo 6 por nível).
 //   Âncoras: 1071 Shutdown +2, 1079 Saving +3, 1084 Hard Worker +4.
-// Fora desses blocos ficam ímpetos temáticos/especiais e tipos mais novos,
-// ainda não decodificados: retorna null (ficha mostra "a confirmar").
+// Bloco C (23/12/2026): códigos 1104–1120 = os 17 tipos regulares, todos +3,
+//   na ordem oficial. Âncoras lidas no simulador LABO: 1104 Shooting +3,
+//   1105 Free-kick Taking +3, 1115 Striker's Instinct +3, 1120 Fantasista +3.
+// Fora dos blocos, cada código temático é uma definição própria (o mesmo
+// nome+nível repete em vários códigos, ex.: Total Package +3 em 1096, 1101,
+// 1133 e 1164): só entram os códigos lidos um a um no simulador LABO em
+// 23/12/2026 (mapa CONFIRMED abaixo, carta representativa em
+// docs/booster-reps.json). Código sem confirmação retorna null
+// (ficha mostra "a confirmar") — nunca chute por vizinhança.
 const BLOCK_A = ['Shooting', 'Free-kick Taking', 'Aerial', 'Passing',
   'Ball-carrying', 'Technique', 'Defending', 'Duelling', 'Agility',
   'Physicality', 'Goalkeeping'];
 const BLOCK_B = ["Striker's Instinct", 'Shutdown', 'Hard Worker', 'Saving',
   'Crossing', 'Fantasista'];
+const BLOCK_C = [...BLOCK_A, ...BLOCK_B]; // 17 regulares, ordem oficial, +3
+
+const CONFIRMED = {
+  1096: 'Total Package +3',
+  1101: 'Total Package +3',
+  1122: 'Shooting +3',
+  1133: 'Total Package +3',
+  1151: 'Strength +4',
+  1153: 'Rebuilding +3',
+  1154: 'Accuracy +3',
+  1155: 'Offence Creator +3',
+  1156: 'Ball Protection +3',
+  1157: 'Balancer +3',
+  1159: 'Aerial Block +3',
+  1160: 'Breakthrough +3',
+  1161: 'Strength +3',
+  1162: 'Off the Ball +3',
+  1164: 'Total Package +3',
+  1179: 'Rebuilding +3',
+  1180: 'Accuracy +3',
+  1181: 'Offence Creator +3',
+  1182: 'Ball Protection +3',
+  1183: 'Balancer +3',
+  1184: 'Counter +3',
+  1187: 'Strength +3',
+  1188: 'Off the Ball +3',
+  1189: 'Stealing +3',
+  1193: 'Offence Creator +4',
+  1200: 'Stealing +4',
+};
 
 export function decodeBooster(code) {
   if (!code) return null;
@@ -29,5 +66,8 @@ export function decodeBooster(code) {
     const i = code - 1064;
     return `${BLOCK_B[i % 6]} +${Math.floor(i / 6) + 1}`;
   }
-  return null;
+  if (code >= 1104 && code <= 1120) {
+    return `${BLOCK_C[code - 1104]} +3`;
+  }
+  return CONFIRMED[code] || null;
 }

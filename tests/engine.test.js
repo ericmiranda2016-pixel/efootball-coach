@@ -393,8 +393,23 @@ test('ímpeto fixo: blocos regulares decodificados pelas âncoras conferidas', (
   assert.equal(decodeBooster(1030), 'Duelling +3'); // Lahm
   assert.equal(decodeBooster(1079), 'Saving +3'); // Schmeichel
   assert.equal(decodeBooster(1084), 'Hard Worker +4'); // Vieira
-  assert.equal(decodeBooster(1151), null); // fora dos blocos: a confirmar, sem chute
   assert.equal(decodeBooster(0), null);
+});
+
+test('ímpeto fixo: bloco C (1104–1120, 17 regulares +3) e temáticos confirmados 23/12', () => {
+  assert.equal(decodeBooster(1104), 'Shooting +3');
+  assert.equal(decodeBooster(1105), 'Free-kick Taking +3');
+  assert.equal(decodeBooster(1115), "Striker's Instinct +3");
+  assert.equal(decodeBooster(1120), 'Fantasista +3');
+  assert.equal(decodeBooster(1096), 'Total Package +3');
+  assert.equal(decodeBooster(1133), 'Total Package +3');
+  assert.equal(decodeBooster(1151), 'Strength +4'); // Gullit
+  assert.equal(decodeBooster(1154), 'Accuracy +3');
+  assert.equal(decodeBooster(1161), 'Strength +3');
+  assert.equal(decodeBooster(1181), 'Offence Creator +3');
+  assert.equal(decodeBooster(1193), 'Offence Creator +4'); // Sócrates
+  assert.equal(decodeBooster(1200), 'Stealing +4');
+  assert.equal(decodeBooster(1224), null); // sem confirmação: a confirmar, sem chute
 });
 
 test('P1 integridade: ímpeto parcial avisado, sem número inventado', () => {

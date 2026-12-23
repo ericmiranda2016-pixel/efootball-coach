@@ -48,3 +48,55 @@ Rotina mínima de 15 min após a atualização do jogo:
 ## Estado em 22/12/2026 14:58 (home por descoberta)
 - Home por descoberta publicada: busca em pílula, Em alta (maiores overalls, sem repetir jogador), Pacotes recentes (lotes por data do slug 25/26, Ver lote completo), Meu elenco ordenado, aba Início; busca/filtro esconde a descoberta; deslize de página ignora fileiras horizontais. Base .16; verificação achou ordem quebrada/lote sem ver tudo/slug cru, corrigidos .17; ordem pelo overall exibido (piloto difere 1 ponto do índice) em .18, reverificada sem quebra em 72 cartas. 21/21 testes.
 - Resta do mapa: Frente 4 (escalação + coach explicável), aguardando OK do Eric.
+
+## Estado em 22/12/2026 15:05 (Frente 4 fechada — mapa completo)
+- Escalação + coach explicável publicados: campo com 11, 6 formações, troca titular/banco, desfazer, salvo no aparelho; encaixe posição 60 + overall 35 + estilo 5, atribuição ótima (Hungarian), ranking com desempate, alertas PT, técnico Arteta proficiência a confirmar. Recomendação no elenco piloto: 4-2-2-2 encaixe 91/100, elo fraco Rui Costa adaptado MAT→SA 67. Base .19; correções .20 (topo ao trocar aba, siglas PT, conta do encaixe, desempate). 23/23 testes. Verificação visual aprovou; prova no iPhone pendente.
+- Mapa eFootBase completo: ficha padrão conhecido + home descoberta + Frente 4. Próximos possíveis: filtros ricos/comparar, confirmar versões Schmeichel/Lahm/Cannavaro/Costacurta/Rui Costa, banco do Eric.
+
+## Estado em 22/12/2026 15:31 (revisão Gemini implementada)
+- Revisão crítica Gemini × eFootBase com prints/código (docs/gemini-review/); divergências conferidas (saveLineup não é bug; estilo bônus só confirmado).
+- Implementado base .21/.22: barra-resumo do coach (verde/amarelo/vermelho + delta), escalação livre arrastável (segurar 190ms, zona derivada, Personalizada, desfazer/reotimizar/compartilhar por link), CSS sem :root duplicado/fantasma, tokens, safe-area. Arraste verificado: Rui Costa SA→MAT encaixe 91→93. 25/25 testes.
+- Fila Gemini: comparar 2 cartas, builds salvas múltiplas, seletor técnico/estilo auditado, temas. Prova do arraste no iPhone pendente.
+
+## Estado em 22/12/2026 15:41 (fila Gemini: comparar + builds)
+- Comparar até 4 cartas (bandeja acima da ficha, tabela com maior por linha, só confirmado) e builds salvas múltiplas nomeadas por carta (migração da antiga), bases .23-.25, verificados no publicado. 27/27 testes.
+- Fila restante: seletor técnico/estilo auditado, temas em tokens, confirmar versões pendentes, banco do Eric, prova arraste/comparar no iPhone.
+
+## Estado em 22/12/2026 15:50 (técnico + temas)
+- Seletor estilo do time + proficiência no coach (ficha usa a proficiência), temas Gramado/Noturno/Azul profundo em tokens, base .26, 28/28 testes, verificado no publicado. Temas sutis (matiz do fundo) — observação da verificação.
+- Restante: formações nomeadas múltiplas, favoritos/filtros, versões pendentes, banco, prova iPhone (arraste/comparar/temas).
+
+## Estado em 22/12/2026 15:54 (fila Gemini completa)
+- Comparar, builds múltiplas, seletor técnico/temas, formações salvas nomeadas e favoritos publicados e verificados (base .27, 29/29 testes).
+- Restante: confirmar versões pendentes (Schmeichel/Lahm/Cannavaro/Costacurta/Rui Costa), banco do Eric, prova no iPhone (arraste, comparar, temas, favoritos).
+
+## Estado em 22/12/2026 16:30 (fichas completas)
+- 15.658 fichas em data/cards/{id%64}.json (fragmentos LABO transformados, fonte atribuída), ficha do catálogo completa sob demanda, base .30, 31/31 testes, verificado (Messi/Schmeichel catálogo, Lahm piloto).
+- Lahm/Cannavaro/Costacurta ligados às cartas exatas. Schmeichel (2 cartas 107) e Rui Costa (104 sem posição batendo) seguem a confirmar — decisão do Eric.
+- eFootBase bloqueou navegador (Cloudflare); LABO resolveu.
+- 16:31 Eric confirmou: Schmeichel Epic 2026 (88040387255015) e Rui Costa MAT 2026 Firenze V 95-96 (88045755964125, Criador de Jogadas/Bloqueador de Linha). Ligados, base .31, commit 8a3a2f3, 31/31 testes. Elenco piloto 11/11 com arte e ficha. Verificação visual pós-commit em andamento.
+- Ímpeto fixo decodificado (blocos regulares A 1001–1055 e B 1064–1093, âncoras conferidas no simulador LABO + ordem Konami v4.0.0): base .32, commit 23db49f, 32/32 testes. Cobre 942 das 2.752 cartas com ímpeto fixo; temáticos/especiais e tipos novos (ex.: Strength 1151, Stealing 1200, Accuracy 1405) seguem "a confirmar" — sondagem LABO bateu 429 em 22/12, retomar depois com calma.
+
+## 2026-12-23 — Discussão Gemini: melhor app (visual + técnica)
+- Eric recusou 3 doses anti-IA e negou a subida da base .33 (ajustes visuais da 2ª análise do Gemini ficam só no clone local).
+- Gemini: ganhar em precisão auditável, velocidade local e zero fricção — não clone do eFHUB. Reclamações da comunidade: divergência de pontos/bônus, redesign que perde densidade, falta de contexto de pacote/habilidade.
+- Pacotes propostos: P1 integridade/avisos de ímpeto parcial; P2 comparador modo diff; P3 arraste cirúrgico; P4 GPU/scroll/offline; P5 polish editorial + acessibilidade. Aguardando escolha do Eric.
+- P1 publicado base .33-.35 (23/12): aviso ímpeto parcial, ajustes visuais Gemini; erro de script esvaziou index/sw/testes na .34, restaurado do commit anterior.
+- P2 publicado base .36-.37: comparador modo diff com delta, correção do Limpar, bandeja acima da barra da ficha. Verificado no publicado.
+- Próximos: P3 arraste cirúrgico, P4 performance/offline, P5 polish/acessibilidade. Decodificação ímpetos restantes agendada 23/12 ~11h40.
+- Claude missao 2 (23/12): P0 seguranca link escalacao + P1 coach/retry base .39; P4 tokens/dock/sem emoji base .40. Pendentes P2 CI, P5 Inicio lista, P6 Ficha, P7 Time, P3 store por ultimo com backup.
+- .40 confirmada no servidor; iPhone ficou em .38 por cache do SW sem banner na verificacao — fechar e reabrir resolve.
+- Claude P4 .40, P5 .41-.42, P6 .43, P7 .44 publicados e verificados 23/12. Pendentes: P2 testes CI, P3 store (backup antes), defeito banner atualizacao dois toques, storage cheio sem aviso, formacao importada sem validacao.
+
+## 2026-12-23 bases .45-.50 (ciclo designer + tarefas Claude)
+- .45 Bateu com o jogo? (3 valores, divergência nomeada, check: salvo) 40/40 verificado.
+- .46 topo 1 linha + indicador dock /3 (bug /4) 41/41 verificado.
+- .47/.48 ficha compacta: 12 atributos sem rolar (meta 10) 42/42 verificado.
+- .49 nome ficha 2 linhas 43/43 verificado.
+- .50 campo max 62dvh + banco folha recolhível (abre ao selecionar titular) 44/44 verificado; banco piloto = 0 (11 exatos).
+- Coleta produto: docs/coleta-produto-2026-12-23.md; skill designer-produto-efootball.
+- .51 T1 max referencia LABO + No seu jogo salvo; .52 T2 faixa tecnico foto local; .53 C1 coach funcao (encaixe 91->85); .54 C2 build salva sem bonus tecnico; .55 C3 elo fraco; .56 C4 sugestao por regra (Messi 60/62). 50/50. T0 pendente prints do jogo (Eric pulou p/ T1 23/12).
+- .57 V0 topo sem sobreposicao (Messi/Kawaguchi ok); .58 V1 carta 150 amplia (attrs 12->6); .59 V2 impetos lado a lado; .60 V3 attrs 34 zebra carta 128 (8 attrs); .61 V4 barra compacta ultima linha livre; .62/.63 V6 formulario conferir + recarrega; .64 V5 dock icone+texto. 57/57. Meta >=10 attrs NAO batida (8 desktop). Bug coach: atual 87 > recomendada 85 com selo na recomendacao (prints Eric 23/12).
+- .64 V5 dock; Mobbin conta gratuita Eric, catalogo docs/referencias-mobbin; Claude frontend-design limite 13:40; Gemini Helio plano P1-P6.
+- .65/.66 P1 tokens cantos retos; .67 P2 inicio filete; .68/.69 P3 ficha aba sublinhada giz; .70 dock simetrico centrado (Eric cobrou); .71 P4 treino; .72 P5 campinho faixas; .73/.74 P6 comparador vencedor latao. 64/64.
+- .75 impetos fixos rodada 2 (23/12): bloco C 1104-1120 (17 regulares +3, ancoras LABO) + 26 codigos tematicos lidos um a um no simulador LABO (Total Package/Strength/Accuracy/Offence Creator etc.); decodifica 2.305/2.752 cartas com impeto fixo (antes 942). Restam 447 cartas em 232 codigos raros (1-2 cartas cada, faixa 1224+) como "a confirmar" — sem chute por vizinhanca, pois o mesmo nome+ nivel repete em codigos distintos.
