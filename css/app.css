@@ -543,3 +543,9 @@ h1,h2,h3,.overall{letter-spacing:.01em;text-transform:uppercase}
 *{border-radius:4px!important}
 .pitch-pin,.dot,.dock-ico{border-radius:50%!important}
 body{background:#0E1B16!important}
+
+/* P2 shell inicio */
+header{padding:10px 16px 6px;border-bottom:1px solid var(--chalk-line)}
+#discovery section,#discovery .disc-sec{border-left:3px solid var(--brass);padding-left:10px;margin:14px 0}
+#tabs{height:56px;border-top:2px solid var(--brass)}
+#search{min-height:48px}
