@@ -132,7 +132,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v57"));
+  assert.ok(sw.includes("ef-coach-v58"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -528,4 +528,12 @@ test('V0: topo ficha sem sobreposicao nome longo', () => {
   const css = readFileSync(new URL('../css/app.css', import.meta.url), 'utf8');
   assert.ok(css.includes('.ficha-title{flex:1;min-width:0}'));
   assert.ok(css.includes('.ovr-legend{flex:none'));
+});
+
+test('V1: carta 150 toque amplia topo compacto', () => {
+  const css = readFileSync(new URL('../css/app.css', import.meta.url), 'utf8');
+  const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
+  assert.ok(css.includes('.ficha-card{width:150px'));
+  assert.ok(app.includes('ficha-card-wrap'));
+  assert.ok(css.includes('.ficha-card-wrap.zoom .ficha-card{width:min(280px,80vw)}'));
 });

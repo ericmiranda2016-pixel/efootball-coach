@@ -500,3 +500,10 @@ header p{flex-basis:auto;order:0;margin:0;font-size:11px;white-space:nowrap;over
 .ficha-top{flex-wrap:wrap}
 .ovr-legend{max-width:52%}
 @media(max-width:430px){.ovr-legend{max-width:48%}.ficha-title h2{font-size:18px}}
+
+/* V1 topo e carta */
+.ficha-top{padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:4px}
+.ficha-card{width:150px}
+.ficha-card-wrap{cursor:zoom-in}
+.ficha-card-wrap.zoom .ficha-card{width:min(280px,80vw)}
+.ficha-card-wrap.zoom{cursor:zoom-out}

@@ -218,7 +218,7 @@ function detailHTML(c) {
     </nav>
     <div class="ficha-body" id="ficha-body">
       <section data-fpanel="geral">
-        <div class="ficha-card-wrap"><span class="hero-card ficha-card">${art}</span></div>
+        <div class="ficha-card-wrap" id="ficha-card-wrap" title="Toque para ampliar"><span class="hero-card ficha-card">${art}</span></div>
         <p class="hint" style="text-align:center;font-size:12px;margin:6px 0 0">Arte da carta no Lv1 (overall base). O máximo confirmado está no topo.</p>
         <p class="ficha-status ${st.ok ? 'micro-ok' : 'micro-pending'}">${esc(st.label)} · ${esc(st.detail)}</p>
         <div class="chip-row">${chips.map(x => `<span class="info-chip">${esc(x)}</span>`).join('')}</div>
@@ -536,6 +536,7 @@ function renderSimulator(c) {
       builds[c.card_id].list.splice(Number(b.dataset.buildDel), 1);
       await persistBuilds(); draw();
     }));
+    const cw=$('#ficha-card-wrap'); if(cw) cw.addEventListener('click',()=>cw.classList.toggle('zoom'));
     $('#sim-reset').addEventListener('click', () => { state.alloc = {}; msg = ''; draw(); });
     const sug = $('#sim-suggest');
     if (sug) sug.addEventListener('click', () => { state.alloc = suggestBuild(c); msg = 'Sugestão por regra aplicada — não é a melhor build do jogo. Salve com nome se quiser guardar.'; draw(); });
