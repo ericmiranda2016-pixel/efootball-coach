@@ -132,7 +132,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v43"));
+  assert.ok(sw.includes("ef-coach-v44"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -440,4 +440,12 @@ test('P6 Claude: ficha densa, capsulas em grade', () => {
   const css = readFileSync(new URL('../css/app.css', import.meta.url), 'utf8');
   assert.ok(css.includes('.prog-capsules{display:grid;grid-template-columns:repeat(7,1fr)'));
   assert.ok(css.includes('.attr-line{min-height:36px}'));
+});
+
+test('P7 Claude: campo proporcional e fora de posicao sinalizado', () => {
+  const css = readFileSync(new URL('../css/app.css', import.meta.url), 'utf8');
+  const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
+  assert.ok(css.includes('.pitch{aspect-ratio:3/3.8}'));
+  assert.ok(css.includes('.pitch-slot.out-of-pos .slot-dot{border-color:var(--warn)}'));
+  assert.ok(!app.includes('🧠 Coach'));
 });

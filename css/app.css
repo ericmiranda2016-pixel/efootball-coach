@@ -436,3 +436,7 @@ body.hero-open .compare-tray{bottom:calc(196px + env(safe-area-inset-bottom))}
 .prog-capsules{display:grid;grid-template-columns:repeat(7,1fr);overflow:visible}
 .capsule{min-height:44px;border-radius:8px;padding:2px 0}
 .capsule strong{font-size:16px}
+
+/* P7: campo proporcional Claude */
+.pitch{aspect-ratio:3/3.8}
+.pitch-slot.out-of-pos .slot-dot{border-color:var(--warn)}

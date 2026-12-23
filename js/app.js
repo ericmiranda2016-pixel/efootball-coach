@@ -716,7 +716,7 @@ function renderLineup() {
       ${assignment.slots.map(slotBtn).join('')}
     </div>
     <section class="coach-panel">
-      <h3>🧠 Coach</h3>
+      <h3>Coach</h3>
       <div class="coach-meter" data-band="${score >= 85 ? 'good' : score >= 65 ? 'mid' : 'low'}" role="region" aria-label="Resumo do encaixe do coach">
         <div class="coach-meter-top">
           <span class="coach-meter-label">Encaixe do time</span>
