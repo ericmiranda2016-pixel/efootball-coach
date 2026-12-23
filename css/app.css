@@ -420,3 +420,13 @@ body.hero-open .compare-tray{bottom:calc(196px + env(safe-area-inset-bottom))}
 /* P4 Claude: tokens, dock 3 areas, movimento reduzido */
 #tabs{grid-template-columns:repeat(3,1fr)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* P5: lista densa */
+.row-list{display:flex;flex-direction:column}
+.row-card{display:flex;align-items:center;gap:12px;min-height:64px;padding:6px 4px;background:none;border:0;border-bottom:1px solid var(--line);color:var(--chalk);font:inherit;text-align:left;cursor:pointer;width:100%}
+.row-card:active{background:var(--raised)}
+.row-art{width:40px;height:52px;object-fit:cover;border-radius:4px;background:var(--raised);flex:none}
+.row-main{flex:1;min-width:0;display:flex;flex-direction:column}
+.row-main strong{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-main small{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-ovr{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}

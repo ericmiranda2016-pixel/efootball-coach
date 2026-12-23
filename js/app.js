@@ -80,6 +80,14 @@ function prettyVersion(c) {
 }
 const pilotByArtId = () => new Map(cards.map(c => [c.external_refs?.efhub_id, c]).filter(([k]) => k));
 function catalogCard(row) { return pilotByArtId().get(row[0]) || rowToCard(row); }
+function rowHTML(c) {
+  const pos = esc(POS_PT[c.position_main] || c.position_main || '');
+  const url = artUrl(c);
+  return `<button type="button" class="row-card" data-card="${esc(c.card_id)}" aria-label="Abrir detalhe de ${esc(c.player_name)}">
+    ${url ? `<img class="row-art" src="${esc(url)}" alt="" loading="lazy">` : '<span class="row-art row-art-empty"></span>'}
+    <span class="row-main"><strong>${esc(c.player_name)}</strong><small>${pos} · ${esc(c.box_origin || c.card_type || '')}</small></span>
+    <span class="row-ovr">${c.overall_max_confirmed ?? '—'}</span></button>`;
+}
 function railHTML(title, sub, cardsHtml, extra = '') {
   return `<section class="rail-section">
     <div class="rail-head"><h2>${title}</h2>${extra}</div>
@@ -93,25 +101,21 @@ function renderDiscovery() {
   const mine = [...cards, ...squadRows.map(row => catalogCard(row))].sort((a, b) => (b.overall_max_confirmed || 0) - (a.overall_max_confirmed || 0));
   const packs = recentPacks(catalogRows, 3, 12);
   host.innerHTML =
-    railHTML('Maiores overalls', 'Maiores overalls do catálogo — toque para abrir a ficha.',
-      trending(catalogRows, 16).map(row => catalogCard(row))
+    `<section class="rail-section"><div class="rail-head"><h2>Maiores overalls</h2></div>
+      <p class="rail-sub">Maiores overalls do catálogo — toque para abrir a ficha.</p>
+      <div class="row-list">${trending(catalogRows, 16).map(row => catalogCard(row))
         .sort((a, b) => (b.overall_max_confirmed || 0) - (a.overall_max_confirmed || 0))
-        .slice(0, 12).map((c, i) => cardHTML(c, i)).join('')) +
+        .slice(0, 8).map(rowHTML).join('')}</div></section>` +
     `<section class="rail-section"><div class="rail-head"><h2>Pacotes recentes</h2></div>
       <p class="rail-sub">Lotes mais recentes do índice, agrupados pela data da fonte.</p>
       ${packs.map((p, pi) => `<div class="pack-head"><h3>Lote de ${formatPackDate(p.date)}</h3><span>${p.total} cartas</span><button type="button" class="rail-link" data-pack="${pi}">Ver lote →</button></div>
         <div class="rail">${p.rows.map((row, i) => cardHTML(catalogCard(row), i)).join('')}</div>`).join('')}
-    </section>` +
-    railHTML('Meu elenco', 'Suas cartas salvas neste aparelho.',
-      mine.map(cardHTML).join(''),
-      '<button type="button" class="rail-link" id="see-squad">Ver tudo →</button>');
+    </section>`;
   host.querySelectorAll('[data-pack]').forEach(b => b.addEventListener('click', () => {
     const p = packs[Number(b.dataset.pack)];
     packView = { label: 'Lote de ' + formatPackDate(p.date), rows: p.allRows };
     catalogShown = 48; render(); window.scrollTo({ top: 0 });
   }));
-  const see = $('#see-squad');
-  if (see) see.addEventListener('click', () => setView('elenco', -1));
 }
 function render() {
   const q = $('#search').value;
