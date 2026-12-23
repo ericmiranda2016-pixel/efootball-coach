@@ -539,3 +539,7 @@ body{background:var(--board-deep);font-variant-numeric:tabular-nums}
 #tabs{backdrop-filter:none;background:#0E1B16}
 .btn,.info-chip,.impeto-chip{border-radius:4px}
 h1,h2,h3,.overall{letter-spacing:.01em;text-transform:uppercase}
+
+*{border-radius:4px!important}
+.pitch-pin,.dot,.dock-ico{border-radius:50%!important}
+body{background:#0E1B16!important}
