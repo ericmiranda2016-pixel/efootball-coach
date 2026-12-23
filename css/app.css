@@ -558,3 +558,9 @@ header{padding:10px 16px 6px;border-bottom:1px solid var(--chalk-line)}
 .ficha-tabs button{background:transparent!important;color:var(--chalk-muted)!important}
 .ficha-tabs button.active{background:transparent!important;color:var(--chalk)!important;border-bottom:2px solid var(--brass)!important}
 .attr-grid .attr-row{border-bottom:1px solid rgba(241,239,230,.35)!important}
+
+/* dock simetrico */
+#tabs{left:16px;right:16px;max-width:560px;margin:auto;padding:6px;height:auto}
+#tabs button{display:flex;align-items:center;justify-content:center;gap:6px}
+.dock-ico{margin-right:0}
+#tab-indicator{border-radius:4px!important}
