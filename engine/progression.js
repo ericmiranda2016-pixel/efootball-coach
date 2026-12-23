@@ -36,6 +36,7 @@ export function effectiveAttributes(card, alloc = {}, opts = {}) {
   for (const b of card?.booster_effects || [])
     for (const a of b.attributes || []) booster[a] = (booster[a] || 0) + b.value;
   if (opts.secondBoosterAttr) booster[opts.secondBoosterAttr] = (booster[opts.secondBoosterAttr] || 0) + 1;
+  for (const a of opts.secondBoosterAttrs || []) booster[a] = (booster[a] || 0) + 1;
   for (const [attr, v] of Object.entries(base)) {
     const pre = v + (prog[attr] || 0) + (booster[attr] || 0);
     const mgr = opts.proficiency ? (managerBonus(pre, opts.proficiency, opts.thresholds || []) || 0) : 0;

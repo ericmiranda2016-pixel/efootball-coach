@@ -132,7 +132,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v102"));
+  assert.ok(sw.includes("ef-coach-v103"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -917,4 +917,25 @@ test('.102 tactical_rules Gemini validado e ligado ao diagnostico', () => {
   for (const item of tr.retired_mechanics_guard.items)
     for (const term of item.forbidden_terms) assert.ok(!txt.toLowerCase().includes(term), term);
   assert.ok(read('js/app.js').includes('tactical_rules.json'));
+});
+
+test('.103 visual padrao conhecido: sheets, campinho cartas, tecnico circulos, ferramentas, registro habilidades', () => {
+  const app = read('js/app.js'), css = read('css/app.css'), html = read('index.html');
+  // Ferramentas + registro de habilidades
+  assert.ok(html.includes('data-view="ferramentas"') && html.includes('id="view-ferramentas"'));
+  assert.ok(app.includes('Registro de habilidades') && app.includes('skill-registry'));
+  assert.ok(app.includes("storage.put('skills:v1'"), 'registro persiste no aparelho');
+  // Campinho com cartas + barra overall/ATAQUE/tecnico
+  assert.ok(app.includes('pitch-card') && app.includes('OVERALL DO TIME') && app.includes('data-phase="com"'));
+  assert.ok(css.includes('.pitch-card{'));
+  // Tecnico grade circulos com MELHOR
+  assert.ok(app.includes('mgr-ring') && app.includes('MELHOR'));
+  assert.ok(css.includes('.mgr-ring{'));
+  // Ficha bottom sheet + impeto selecionavel em sheet
+  assert.ok(css.includes('.ficha-page{') && css.includes('border-radius:28px 28px 0 0'));
+  assert.ok(app.includes('Selecionar ímpeto') && app.includes('impeto-sheet'));
+  // Busca lista com OVR
+  assert.ok(app.includes('row-ovr-pill'));
+  // Sem marca do concorrente
+  assert.ok(!/efootbase/i.test(html));
 });

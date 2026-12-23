@@ -13,7 +13,7 @@ import { TEAM_STYLES, styleNamePt, styleIdFromPt, findManager, managerProficienc
 const $ = s => document.querySelector(s);
 const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-let cards = [], filter = 'all', styleNames = {}, photos = {}, thresholds = [], builds = {}, tacticalRules = null;
+let cards = [], filter = 'all', styleNames = {}, photos = {}, thresholds = [], builds = {}, tacticalRules = null, skillCounts = {}, skillCat = 'todos';
 let catalogRows = null, catalogShown = 24, squadRows = [], packView = null, managers = [], lineup = null, selectedSlot = null, justDragged = false, compareIds = [], settings = { theme: 'prancheta', density: 'confortavel', textSize: 'normal', motion: 'normal', logo: 'completa', pitchPattern: 'vertical', pinStyle: 'overall', ballPhase: 'com', managerId: 'mikel-arteta-2026-11-12', managerStyleId: 'long_ball_counter', managerStyle: 'Contra-ataque com Bola Longa', managerProf: 90 }, favorites = [], savedFormations = []; // packView: {label, rows} // catálogo pesquisável + elenco do usuário (IndexedDB)
 const TYPE_PT = { epic:'Epic', big_time:'Big Time', show_time:'Show Time', highlight:'Highlight', trending:'Trending', standard:'Standard', ballon_dor:'Bola de Ouro', featured:'Featured', legendary:'Legendary' };
 const POS_PT = { GK:'GOL', RB:'LD', LB:'LE', CB:'ZAG', DMF:'VOL', CMF:'MLG', AMF:'MAT', SS:'SA', CF:'CA', RWF:'PD', LWF:'PE', RMF:'MD', LMF:'ME' };
@@ -97,11 +97,15 @@ const pilotByArtId = () => new Map(cards.map(c => [c.external_refs?.efhub_id, c]
 function catalogCard(row) { return pilotByArtId().get(row[0]) || rowToCard(row); }
 function rowHTML(c) {
   const pos = esc(POS_PT[c.position_main] || c.position_main || '');
-  const url = artUrl(c);
+  const url = photos[c.card_id] || artUrl(c);
+  const off = c.offensive_style_id ? styleName(c.offensive_style_id) : null;
+  const def = c.defensive_style_id ? styleName(c.defensive_style_id) : null;
   return `<button type="button" class="row-card" data-card="${esc(c.card_id)}" aria-label="Abrir detalhe de ${esc(c.player_name)}">
-    ${url ? `<img class="row-art" src="${esc(url)}" alt="" loading="lazy">` : '<span class="row-art row-art-empty"></span>'}
-    <span class="row-main"><strong>${esc(c.player_name)}</strong><small>${pos} · ${esc(TYPE_PT[c.card_type] || c.card_type || '')}</small></span>
-    <span class="row-ovr">${c.overall_max_confirmed ?? '—'}</span></button>`;
+    ${url ? `<img class="row-art" src="${esc(url)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : '<span class="row-art row-art-empty"></span>'}
+    <span class="row-main"><strong>${esc(c.player_name)}</strong>
+    <small>${pos} · ${esc(TYPE_PT[c.card_type] || c.card_type || '')}${c.club_or_nation ? ' · ' + esc(c.club_or_nation) : ''}</small>
+    ${off ? `<small class="row-style"><span class="style-off">⚔</span> ${esc(off)}${def ? ` &nbsp;<span class="style-def">🛡</span> ${esc(def)}` : ''}</small>` : ''}</span>
+    <span class="row-ovr-pill">${c.overall_max_confirmed ?? '—'} OVR</span></button>`;
 }
 function railHTML(title, sub, cardsHtml, extra = '') {
   return `<section class="rail-section">
@@ -155,7 +159,9 @@ function render() {
       : packView && !q.trim() && filter === 'all'
         ? `${packView.label} · ${total} cartas — limpe a busca ou toque em Todas para voltar`
         : `${total} carta(s) encontrada(s) — mostrando ${page.length}`;
-    $('#cards').innerHTML = page.map((c, i) => cardHTML(c, i)).join('') || '<p>Nenhuma carta encontrada. Confira a grafia do nome.</p>';
+    const asList = Boolean(q.trim());
+    $('#cards').className = asList ? 'row-list search-list' : 'grid';
+    $('#cards').innerHTML = page.map((c, i) => asList ? rowHTML(c) : cardHTML(c, i)).join('') || '<p>Nenhuma carta encontrada. Confira a grafia do nome.</p>';
     $('#load-more').hidden = page.length >= total;
   }
   const added = squadRows.map(row => catalogCard(row));
@@ -204,6 +210,7 @@ function detailHTML(c) {
     versionUnknown(c) ? 'Versão a confirmar' : (TYPE_PT[c.card_type] || c.card_type)
   ].filter(Boolean);
   return `<div class="ficha-page ${frameClass(c.card_type)}" role="dialog" aria-modal="true" aria-label="Ficha de ${esc(c.player_name)}">
+    <div class="sheet-handle" aria-hidden="true"><span></span></div>
     <header class="ficha-top">
       <button class="icon-btn" id="close-sheet" aria-label="Voltar">←</button>
       <div class="ficha-title">
@@ -416,6 +423,19 @@ function openDetail(cardId) {
   $('#close-sheet').focus();
 }
 
+// Ímpetos básicos +1 selecionáveis: só tipos com definição confirmada
+// (prints do Eric 23/12/2026 + booster_effects do piloto). Sem chute.
+const BASIC_BOOSTERS = [
+  { id:'accuracy', name:'Precisão', attrs:['low_pass','lofted_pass','finishing','kicking_power'] },
+  { id:'aerial_duel', name:'Disputa Aérea', attrs:['finishing','heading','physical_contact','jumping'] },
+  { id:'aerial_block', name:'Bloqueio Aéreo', attrs:['heading','defensive_awareness','physical_contact','jumping'] },
+  { id:'agility', name:'Agilidade', attrs:['speed','acceleration','balance','stamina'] },
+  { id:'shooting', name:'Chute', attrs:['ball_control','finishing','kicking_power','physical_contact'] },
+  { id:'hard_worker', name:'Motor do Time', attrs:['aggression','acceleration','physical_contact','stamina'] },
+  { id:'defending', name:'Defesa', attrs:['defensive_awareness','tackling','acceleration','jumping'] },
+];
+const boosterById = id => BASIC_BOOSTERS.find(b => b.id === id) || null;
+
 // ---- Ficha ajustável no padrão conhecido ----
 function renderSimulator(c) {
   const host = $('#simulator'), fixed = $('#ficha-fixed'), buildsPanel = $('#builds-panel');
@@ -429,21 +449,34 @@ function renderSimulator(c) {
   if (builds[c.card_id] && !builds[c.card_id].list)
     builds[c.card_id] = { list: [{ name: 'Minha build', ...builds[c.card_id] }] };
   const saved = builds[c.card_id]?.list?.[0] || {};
-  const state = { alloc: { ...(pendingAlloc || saved.alloc || {}) }, managerId: saved.managerId || settings.managerId, proficiency: saved.proficiency ?? settings.managerProf ?? 90, secondBoosterAttr: saved.secondBoosterAttr || '' };
+  const state = { alloc: { ...(pendingAlloc || saved.alloc || {}) }, managerId: saved.managerId || settings.managerId, proficiency: saved.proficiency ?? settings.managerProf ?? 90, secondBoosterAttr: saved.secondBoosterAttr || '', secondBoosterId: saved.secondBoosterId || '' };
   pendingAlloc = null;
-  let openCat = null, msg = '';
+  let openCat = null, msg = '', impetoOpen = false, impetoQuery = '';
   const fixedSecond = (c.booster_effects || []).some(b => b.slot === 2 && b.fixed);
   const draw = () => {
     const spent = allocationCost(state.alloc);
     const remaining = c.progression_points_total - spent;
-    const eff = effectiveAttributes(c, state.alloc, { proficiency: state.proficiency, thresholds, secondBoosterAttr: state.secondBoosterAttr || null });
+    const eff = effectiveAttributes(c, state.alloc, { proficiency: state.proficiency, thresholds, secondBoosterAttr: state.secondBoosterId ? null : (state.secondBoosterAttr || null), secondBoosterAttrs: boosterById(state.secondBoosterId)?.attrs || [] });
     const ovr = estimateOverall(c, spent), lvl = estimateLevel(c, spent);
     host.innerHTML = `
       <div class="booster-grid">
-        <span class="impeto-chip">⬡ Ímpeto fixo: <b>${esc(c.fixed_booster ? c.fixed_booster + (boosterGain(c) ? ' · <span class=\"booster-gain\">' + boosterGain(c).label + '</span>' : ' · efeito não somado') : (c.booster_code ? 'a confirmar — efeito não somado' : 'sem ímpeto fixo'))}</b></span>
-        ${c.second_booster_slot && !fixedSecond ? `<label class="impeto-chip">⬡ 2º ímpeto +1
-          <select id="sim-booster2"><option value="">nenhum</option>${Object.keys(c.base_attributes).map(a => `<option value="${a}" ${state.secondBoosterAttr === a ? 'selected' : ''}>${ATTR_PT[a] || a}</option>`).join('')}</select></label>` : ''}
+        <span class="impeto-chip">⬡ <b>${esc(c.fixed_booster ? c.fixed_booster.toUpperCase() + (boosterGain(c) ? ' · ' + boosterGain(c).label : '') : (c.booster_code ? 'ÍMPETO A CONFIRMAR' : 'SEM ÍMPETO FIXO'))}</b></span>
+        ${c.second_booster_slot && !fixedSecond ? `<button type="button" class="impeto-chip impeto-select" id="sim-booster2-btn">⬡ <b>${state.secondBoosterId ? esc(boosterById(state.secondBoosterId).name.toUpperCase()) + ' +1' : 'SELECIONAR ÍMPETO'}</b></button>` : ''}
       </div>
+      ${c.fixed_booster && !boosterGain(c) ? '<p class="hint">Ímpeto fixo identificado; efeito não somado aos atributos (definição a confirmar).</p>' : ''}
+      ${impetoOpen ? `<div class="impeto-sheet" role="dialog" aria-label="Selecionar ímpeto">
+        <div class="sheet-handle" aria-hidden="true"><span></span></div>
+        <h3>SELECIONAR ÍMPETO</h3>
+        <p class="hint">Escolha um ímpeto básico +1 para melhorar os atributos. Toque para selecionar.</p>
+        <input id="impeto-search" type="search" placeholder="Pesquisar" value="${esc(impetoQuery)}" aria-label="Pesquisar ímpeto">
+        <div class="impeto-list">
+          <button type="button" class="impeto-card${!state.secondBoosterId ? ' active' : ''}" data-impeto=""><span class="impeto-hex">⬡</span><span><b>NENHUM</b><small>Sem 2º ímpeto</small></span></button>
+          ${BASIC_BOOSTERS.filter(b => norm(b.name).includes(norm(impetoQuery))).map(b => `<button type="button" class="impeto-card${state.secondBoosterId === b.id ? ' active' : ''}" data-impeto="${b.id}">
+            <span class="impeto-hex">⬡</span><span class="impeto-info"><b>${esc(b.name.toUpperCase())} +1</b>
+            <span class="impeto-attrs">${b.attrs.map(a => `<small>${esc(ATTR_PT[a] || a)} +1</small>`).join('')}</span></span></button>`).join('')}
+        </div>
+        <button type="button" class="btn" id="impeto-close">Fechar</button>
+      </div>` : ''}
       ${c.booster_code && !c.fixed_booster ? '<p class="unverified"><span class="dot"></span>Esta carta tem ímpeto fixo, mas o efeito ainda está em decodificação — não somado aos atributos. Sem número inventado.</p>' : ''}
       <p class="hint" style="font-size:12px">Toque num atributo ou numa cápsula para ajustar a categoria. Overall estimado* ${ovr ?? '—'} · Lv ${lvl ?? '—'}${c.max_level ? '/' + c.max_level : ''} — *proporcional aos pontos, não oficial.</p>
       <div class="attr-grid">
@@ -531,7 +564,10 @@ function renderSimulator(c) {
     fixed.querySelectorAll('[data-inc]').forEach(b => b.addEventListener('click', () => { state.alloc[b.dataset.inc] = (state.alloc[b.dataset.inc] || 0) + 1; msg = ''; draw(); }));
     fixed.querySelectorAll('[data-dec]').forEach(b => b.addEventListener('click', () => { state.alloc[b.dataset.dec] = Math.max(0, (state.alloc[b.dataset.dec] || 0) - 1); msg = ''; draw(); }));
     const cc = $('#cat-close'); if (cc) cc.addEventListener('click', () => { openCat = null; draw(); });
-    const b2 = $('#sim-booster2'); if (b2) b2.addEventListener('change', e => { state.secondBoosterAttr = e.target.value; draw(); });
+    const b2 = $('#sim-booster2-btn'); if (b2) b2.addEventListener('click', () => { impetoOpen = true; draw(); $('#impeto-search')?.focus(); });
+    const ic = $('#impeto-close'); if (ic) ic.addEventListener('click', () => { impetoOpen = false; draw(); });
+    const is = $('#impeto-search'); if (is) is.addEventListener('input', () => { impetoQuery = is.value; const pos = is.selectionStart; draw(); const el = $('#impeto-search'); el.focus(); el.setSelectionRange(pos, pos); });
+    host.querySelectorAll('[data-impeto]').forEach(b => b.addEventListener('click', () => { state.secondBoosterId = b.dataset.impeto; state.secondBoosterAttr = ''; impetoOpen = false; draw(); }));
     const persistBuilds = async () => storage.put('build:' + c.card_id, builds[c.card_id]);
     $('#sim-save').addEventListener('click', async () => {
       if (!builds[c.card_id]) builds[c.card_id] = { list: [] };
@@ -571,7 +607,7 @@ function renderSimulator(c) {
       set('#check-weight',savedCheck.weightKg); set('#check-age',savedCheck.age); }).catch(()=>{});
     const checkBtn = $('#check-run');
     if (checkBtn) checkBtn.addEventListener('click', async () => {
-      const eff2 = effectiveAttributes(c, state.alloc, { proficiency: state.proficiency, thresholds, secondBoosterAttr: state.secondBoosterAttr || null });
+      const eff2 = effectiveAttributes(c, state.alloc, { proficiency: state.proficiency, thresholds, secondBoosterAttr: state.secondBoosterId ? null : (state.secondBoosterAttr || null), secondBoosterAttrs: boosterById(state.secondBoosterId)?.attrs || [] });
       const pairs = [['Overall', Number($('#check-ovr').value), estimateOverall(c, allocationCost(state.alloc))],
         ['Finalização', Number($('#check-fin').value), eff2.finishing?.effective],
         ['Velocidade', Number($('#check-spd').value), eff2.speed?.effective]].filter(([, v]) => v > 0);
@@ -781,24 +817,40 @@ function renderLineup() {
   const alerts = [...diag.alerts.map(a => ({ level: a.severity === 'red' ? 'alerta' : 'dica', text: a.trigger })), ...extraAlerts];
   const mgr = currentManager();
   const disp = displayPositions(assignment.slots, settings.ballPhase);
-  const slotBtn = s => `<button type="button" class="pitch-slot${selectedSlot === s.i ? ' selected' : ''}${s.fit && !s.fit.natural ? ' out-of-pos' : ''}"
+  const slotBtn = s => {
+    const url = s.card ? (photos[s.card.card_id] || artUrl(s.card)) : null;
+    const posPt = esc(POS_PT[s.pos] || s.pos);
+    return `<button type="button" class="pitch-slot${selectedSlot === s.i ? ' selected' : ''}${s.fit && !s.fit.natural ? ' out-of-pos' : ''}"
       style="left:${disp[s.i].x.toFixed(1)}%;top:${disp[s.i].y.toFixed(1)}%" data-slot="${s.i}" data-x="${s.x}" data-y="${s.y}"
-      aria-label="${esc(POS_PT[s.pos] || s.pos)}: ${s.card ? esc(s.card.player_name) : 'vaga vazia'}">
-      <span class="slot-dot">${s.card ? esc(initials(s.card.player_name)) : '＋'}</span>
-      <span class="slot-name">${s.card ? esc(s.card.player_name.length <= 12 ? s.card.player_name : s.card.player_name.split(' ').slice(-1)[0]) : 'vazio'}</span>
-      <span class="slot-meta">${settings.pinStyle==='nome' ? '' : esc(POS_PT[s.pos] || s.pos)}${s.card && settings.pinStyle!=='posicao' && settings.pinStyle!=='nome' ? ' · ' + (s.card.overall_max_confirmed ?? '—') : ''}${s.fit && !s.fit.natural ? ' ⚠' : ''}</span>
+      aria-label="${posPt}: ${s.card ? esc(s.card.player_name) : 'vaga vazia'}">
+      ${s.card ? `<span class="pitch-card">${url ? `<img src="${esc(url)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : `<span class="pitch-card-ph">${esc(initials(s.card.player_name))}</span>`}
+        <span class="pitch-card-ovr">${posPt}<b>${s.card.overall_max_confirmed ?? '—'}</b></span>
+        ${s.fit && !s.fit.natural ? '<span class="pitch-alert">!</span>' : ''}</span>
+      <span class="slot-name">${esc(s.card.player_name.length <= 14 ? s.card.player_name : s.card.player_name.split(' ').slice(-1)[0])}</span>`
+      : `<span class="pitch-empty"><span class="pitch-plus">+</span><span class="pitch-empty-pos">${posPt}</span></span>`}
     </button>`;
+  };
+  const teamOverall = assignment.slots.reduce((sum, x) => sum + (x.card?.overall_max_confirmed || 0), 0);
+  const bestProf = mgr ? Math.max(...TEAM_STYLES.map(st => managerProficiency(mgr, st.id) ?? -1)) : -1;
   host.innerHTML = `
-    <div class="rail-head"><h2>Meu time</h2><span class="team-score" title="Média de encaixe dos titulares">Encaixe ${score}/100</span></div>
-    <p class="rail-sub">Segure e arraste uma peça para montar sua formação livre. Toque num titular e depois num reserva para trocar.</p>
+    <div class="team-head"><div><h2>Meu elenco</h2><p>${lineup.formation === 'custom' ? 'Personalizada' : lineup.formation} · ${esc(settings.managerStyle)} <span aria-hidden="true">⌄</span></p></div>
+    <span class="team-score" title="Média de encaixe dos titulares">Encaixe ${score}/100</span></div>
+    <p class="rail-sub">Segure e arraste uma carta para montar sua formação livre. Toque num titular e depois num reserva para trocar.</p>
     <div class="formation-chips" role="group" aria-label="Formação">
       ${lineup.formation === 'custom' ? '<button type="button" class="active">Personalizada</button>' : ''}
       ${Object.keys(FORMATIONS).map(f => `<button type="button" data-formation="${f}" class="${f === lineup.formation ? 'active' : ''}">${f}</button>`).join('')}
     </div>
-    <div class="formation-chips" role="group" aria-label="Fase"><button type="button" data-phase="com" class="${settings.ballPhase!=='sem'?'active':''}">Com bola</button><button type="button" data-phase="sem" class="${settings.ballPhase==='sem'?'active':''}">Sem bola</button></div>
     <div class="pitch" role="group" aria-label="Escalação ${lineup.formation}">
       <div class="pitch-lines" aria-hidden="true"></div>
       ${assignment.slots.map(slotBtn).join('')}
+    </div>
+    <div class="team-bar">
+      <span class="team-bar-ovr"><b>${teamOverall}</b><small>OVERALL DO TIME</small></span>
+      <span class="phase-toggle" role="group" aria-label="Fase">
+        <button type="button" data-phase="com" class="${settings.ballPhase!=='sem'?'active':''}">⚔ ATAQUE</button>
+        <button type="button" data-phase="sem" class="${settings.ballPhase==='sem'?'active':''}" aria-label="Defesa">🛡</button>
+      </span>
+      <button type="button" class="team-bar-mgr" id="team-bar-mgr" aria-label="Técnico ${esc(mgr?.name || '')}">${managerPhotoHTML(mgr)}</button>
     </div>
     ${(() => { const weak = assignment.slots.filter(x=>x.card).sort((a,b)=>a.fit.total-b.fit.total)[0];
       if (!weak) return '';
@@ -821,13 +873,20 @@ function renderLineup() {
       </div>
       <p><b>Formação recomendada: ${best.formation}</b> (encaixe ${best.score}/100${best.formation === lineup.formation ? ' — é a atual ✓' : `, contra ${score}/100 da atual`}).</p>
       <p class="hint">Encaixe: posição 60 + função 35 + estilo 5. Critério do app.</p>
-      <div class="manager-card">
-        <span class="manager-photo manager-photo-lg">${managerPhotoHTML(mgr)}</span>
-        <div class="manager-picker">
-          <label>Técnico
-            <select id="mgr-select">${managerOptions(settings.managerId)}</select></label>
-          <div class="mgr-grade" role="group" aria-label="Estilo do time">${TEAM_STYLES.map(st => { const pr = managerProficiency(mgr, st.id); return `<button type="button" data-mgr-style="${st.id}" class="${settings.managerStyleId === st.id ? 'active' : ''}" ${pr == null ? 'disabled' : ''}>${st.name_pt}<b>${pr ?? 'a confirmar'}</b></button>`; }).join('')}</div>
-        </div>
+      <div class="manager-sheet" id="manager-sheet">
+        <div class="manager-row"><span class="manager-photo manager-photo-lg">${managerPhotoHTML(mgr)}</span>
+          <span class="manager-info"><b>${esc(mgr?.name || 'Técnico')}</b><small>Trocar técnico</small></span>
+          <select id="mgr-select" aria-label="Selecionar técnico">${managerOptions(settings.managerId)}</select></div>
+        ${mgr?.boosts ? `<h4>BOOSTERS DO TIME</h4><p class="hint">Cada um dá +1 a todos os jogadores do elenco.</p>
+        <div class="mgr-boosts">${mgr.boosts.split('·').map(x => { const m = x.trim().match(/^(.*?)\s*\+(\d+)$/); return m ? `<span>${esc(m[1])}<b>+${m[2]}</b></span>` : `<span>${esc(x.trim())}</span>`; }).join('')}</div>` : ''}
+        <h4>ESTILO DE JOGO DO TIME</h4>
+        <p class="hint">Como seu time joga. Cada técnico tem um overall em cada estilo.</p>
+        <div class="mgr-grade" role="group" aria-label="Estilo do time">${TEAM_STYLES.map(st => { const pr = managerProficiency(mgr, st.id);
+          const ring = pr == null ? 0 : Math.round(pr * 3.6);
+          const tone = pr != null && pr === bestProf ? 'best' : pr >= 75 ? 'good' : 'plain';
+          return `<button type="button" data-mgr-style="${st.id}" class="${settings.managerStyleId === st.id ? 'active' : ''}" ${pr == null ? 'disabled' : ''}>
+            <span class="mgr-ring ${tone}" style="--ring:${ring}deg"><b>${pr ?? '—'}</b>${pr != null && pr === bestProf ? '<small>MELHOR</small>' : ''}</span>
+            <span class="mgr-style-name">${esc(st.name_pt.replace('Jogo de ','').replace('Abertura pelas Laterais','Pelas Laterais').replace('Contra-ataque com Bola Longa','Contra-ataque'))}</span></button>`; }).join('')}</div>
       </div>
       ${mgr ? `<p><b>${esc(mgr.name)}</b> · ${esc(settings.managerStyle)} · prof. <b>${settings.managerProf}</b> · ${esc(mgr.boosts || '')}. Foto e proficiência automáticas — a ficha usa o mesmo técnico.</p>` : ''}
       <div class="actions">
@@ -866,6 +925,7 @@ function renderLineup() {
         <b class="fit-badge ${s.fit && s.fit.total >= 85 ? 'fit-good' : s.fit && s.fit.total >= 65 ? 'fit-mid' : 'fit-low'}">${s.fit ? s.fit.total : '—'}</b>
       </button>`).join('')}
     </div>
+    <div class="bench-head"><h3>Reservas</h3><span>${assignment.bench.length}/12</span></div>
     <details class="bench-sheet" ${selectedSlot != null ? 'open' : ''}><summary>Banco (${assignment.bench.length}) — toque para abrir</summary>
     ${assignment.bench.length ? `<div class="lineup-list">
       ${assignment.bench.map(c => `<button type="button" class="lineup-row" data-bench="${esc(c.card_id)}">
@@ -920,6 +980,7 @@ function renderLineup() {
     await saveLineup(); renderLineup();
   });
   bindPitchDrag(host.querySelector('.pitch'));
+  const tbm = $('#team-bar-mgr'); if (tbm) tbm.addEventListener('click', () => $('#manager-sheet')?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
   const share = $('#lineup-share');
   if (share) share.addEventListener('click', async () => {
     const url = location.origin + location.pathname + '?lineup=' + encodeLineup(lineup);
@@ -943,6 +1004,76 @@ function renderLineup() {
   });
 }
 
+
+// ---- Ferramentas + Registro de habilidades (foto Eric 23/12) ----
+// Vocabulario = habilidades presentes nas fichas locais (LABO PT).
+const SKILL_GROUPS = [
+  ['drible','Drible','▲',['Pedalada','Toque Duplo','Elástico','Roleta','Chapéu','Corte Acrobático','Giro de Corpo','Giro de Borda','Loop Controlado','Controle com a Sola','Truque de Calcanhar','Truque de Toque','Rabona','Malícia']],
+  ['finalizacao','Finalização','◎',['Chute de Longe','Chute de Primeira','Chute Ascendente','Finalização Acrobática','Cabeceio','Especialista em Pênalti','Chute com a Parte Externa','Chute sem Efeito','Efeito Controlado','Chute Rasteiro Potente','Curva Relâmpago','Finalização Fenomenal','Cabeçada Bala','Chute Rápido']],
+  ['passe','Passe','⚽',['Passe de Primeira','Passe em Profundidade','Cruzamento Preciso','Passe Alto com Efeito','Passe Alto Baixo','Passe sem Olhar','Passe Fenomenal','Passe Visionário','Passe Decisivo','Assistência Cirúrgica','Cruzamento de Borda']],
+  ['defesa','Defesa','🛡',['Marcação Individual','Perseguição','Interceptação','Bloqueador','Carrinho','Superioridade Aérea','Desarme de Longo Alcance','Desarme Potente','Fortaleza Aérea']],
+  ['outros','Outros','⇧',['Espírito Guerreiro','Capitão','Super Substituto','Lateral Longo','Drible de Impulso','Explosão de Aceleração','Fortaleza','Pés Ímã','Caça Sombra','Impulso de Ataque','Força de Vontade','Gatilho de Ataque']],
+  ['goleiro','Goleiro','🧤',['Pegador de Pênalti','Tiro de Meta Baixo','Tiro de Meta Alto','Lançamento Longo de Goleiro','Goleiro Organizador','Rugido do Goleiro']],
+];
+function renderTools() {
+  const host = $('#tools'); if (!host) return;
+  const buildsCount = Object.values(builds).reduce((n, b) => n + (b?.list?.length || (b?.alloc ? 1 : 0)), 0);
+  const groups = skillCat === 'todos' ? SKILL_GROUPS : SKILL_GROUPS.filter(g => g[0] === skillCat);
+  const totalOf = names => names.reduce((n, name) => n + (skillCounts[name] || 0), 0);
+  const lineTotal = SKILL_GROUPS.filter(g => g[0] !== 'goleiro').reduce((n, g) => n + totalOf(g[3]), 0);
+  const gkTotal = totalOf(SKILL_GROUPS.find(g => g[0] === 'goleiro')[3]);
+  host.innerHTML = `
+    <h2 class="tools-title">Ferramentas</h2>
+    <button type="button" class="tool-hero" data-tool="time">
+      <span class="tool-ico">▞</span><span><b>Montador de elenco</b>
+      <small>Monte seu time, veja as conexões e compartilhe.</small>
+      <em>${lineup ? 'ELENCO MONTADO' : 'NENHUM ELENCO AINDA'}</em></span>
+      <span class="tool-pitch" aria-hidden="true">${'<i></i>'.repeat(11)}</span>
+    </button>
+    <div class="tool-grid">
+      <button type="button" class="tool-card" data-tool="comparar"><span class="tool-ico blue">👥</span><b>Comparar</b><small>${compareIds.length ? compareIds.length + ' carta(s) pronta(s)' : 'Escolha cartas na ficha'}</small></button>
+      <button type="button" class="tool-card" data-tool="habilidades"><span class="tool-ico amber">👟</span><b>Registro de habilidades</b><small>Habilidades pra treinar</small></button>
+      <button type="button" class="tool-card" data-tool="pacotes"><span class="tool-ico orange">▦</span><b>Pacotes recentes</b><small>Lotes mais novos do catálogo</small></button>
+      <button type="button" class="tool-card" data-tool="elenco"><span class="tool-ico pink">♥</span><b>Meu elenco</b><small>${cards.length + squadRows.length} cartas · ${favorites.length} favorita(s)</small></button>
+    </div>
+    <h3 class="tools-lib">Biblioteca</h3>
+    <div class="tool-list">
+      <button type="button" data-tool="elenco"><span>★ Minhas Builds</span><b>${buildsCount} ›</b></button>
+      <button type="button" data-tool="elenco"><span>♥ Favoritas</span><b>${favorites.length} ›</b></button>
+    </div>
+    <section class="skill-registry" id="skill-registry">
+      <h3>Registro de habilidades</h3>
+      <div class="skill-account"><div><b>Conta 1</b><small>Salvo apenas neste dispositivo</small></div>
+        <div class="skill-totals"><span class="active">Jogadores de linha<b>${lineTotal}</b></span><span>Goleiros<b>${gkTotal}</b></span></div>
+      </div>
+      ${groups.map(([id, name, ico, skills]) => `<div class="skill-group"><h4>${ico} ${name.toUpperCase()}</h4>
+        ${skills.map(name2 => `<div class="skill-row"><span class="skill-thumb" aria-hidden="true">${ico}</span>
+          <span class="skill-name">${esc(name2)}</span>
+          <span class="skill-stepper"><button type="button" data-skill-dec="${esc(name2)}" ${(skillCounts[name2] || 0) === 0 ? 'disabled' : ''} aria-label="Diminuir ${esc(name2)}">−</button>
+          <b>${skillCounts[name2] || 0}</b>
+          <button type="button" data-skill-inc="${esc(name2)}" aria-label="Aumentar ${esc(name2)}">+</button></span></div>`).join('')}
+      </div>`).join('')}
+      <nav class="skill-cats" aria-label="Categorias de habilidade">
+        <button type="button" data-skill-cat="todos" class="${skillCat === 'todos' ? 'active' : ''}">👟 TODOS</button>
+        ${SKILL_GROUPS.map(([id, name, ico]) => `<button type="button" data-skill-cat="${id}" class="${skillCat === id ? 'active' : ''}">${ico} ${name.toUpperCase()}</button>`).join('')}
+      </nav>
+    </section>`;
+  host.querySelectorAll('[data-tool]').forEach(b => b.addEventListener('click', () => {
+    const t = b.dataset.tool;
+    if (t === 'habilidades') { $('#skill-registry')?.scrollIntoView({ behavior: 'smooth' }); return; }
+    if (t === 'comparar') { if (compareIds.length >= 2) openCompare(); else setView('catalogo'); return; }
+    setView(t === 'pacotes' ? 'catalogo' : t);
+  }));
+  host.querySelectorAll('[data-skill-cat]').forEach(b => b.addEventListener('click', () => { skillCat = b.dataset.skillCat; renderTools(); }));
+  const bump = async (name, d) => {
+    skillCounts[name] = Math.max(0, (skillCounts[name] || 0) + d);
+    if (!skillCounts[name]) delete skillCounts[name];
+    await storage.put('skills:v1', skillCounts); renderTools();
+  };
+  host.querySelectorAll('[data-skill-inc]').forEach(b => b.addEventListener('click', () => bump(b.dataset.skillInc, 1)));
+  host.querySelectorAll('[data-skill-dec]').forEach(b => b.addEventListener('click', () => bump(b.dataset.skillDec, -1)));
+}
+
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-card]'); if (b) openDetail(b.dataset.card);
 });
@@ -957,7 +1088,7 @@ async function boot() {
   try { tacticalRules = await (await fetch('data/meta/tactical_rules.json')).json(); } catch {}
   try {
     const all = await storage.exportAll();
-    for (const [k, v] of Object.entries(all || {})) { if (k.startsWith('photo:')) photos[k.slice(6)] = v; if (k.startsWith('build:')) builds[k.slice(6)] = v; if (k === 'squad:added' && Array.isArray(v)) squadRows = v; if (k === 'lineup:v1') lineup = v; if (k === 'settings:v1' && v) settings = { ...settings, ...v }; if (k === 'favorites:v1' && Array.isArray(v)) favorites = v; if (k === 'formations:v1' && Array.isArray(v)) savedFormations = v; }
+    for (const [k, v] of Object.entries(all || {})) { if (k.startsWith('photo:')) photos[k.slice(6)] = v; if (k.startsWith('build:')) builds[k.slice(6)] = v; if (k === 'squad:added' && Array.isArray(v)) squadRows = v; if (k === 'lineup:v1') lineup = v; if (k === 'settings:v1' && v) settings = { ...settings, ...v }; if (k === 'favorites:v1' && Array.isArray(v)) favorites = v; if (k === 'formations:v1' && Array.isArray(v)) savedFormations = v; if (k === 'skills:v1' && v && typeof v === 'object') skillCounts = v; }
   } catch { /* sem IndexedDB: app segue sem foto local */ }
   const types = ['all', 'epic', 'big_time', 'show_time', 'highlight', 'trending', 'featured', 'legendary', 'standard'];
   $('#chips').innerHTML = types.map(t => `<button data-t="${t}" class="${t === 'all' ? 'active' : ''}">${t === 'all' ? 'Todas' : TYPE_PT[t] || t}</button>`).join('');
@@ -978,13 +1109,13 @@ async function boot() {
   const doExport = async () => { const all = await storage.exportAll(); const blob = new Blob([JSON.stringify(all, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'efootball-coach-backup.json'; a.click(); URL.revokeObjectURL(a.href); };
   $('#elenco-export')?.addEventListener('click', doExport);
   $('#elenco-import')?.addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; try { await storage.importAll(JSON.parse(await f.text())); location.reload(); } catch { $('#elenco-msg').textContent = 'Arquivo inválido — nada foi importado.'; } });
-  render(); renderLineup();
+  render(); renderLineup(); renderTools();
   try {
     const cat = await (await fetch('data/catalog_index.json')).json();
     catalogRows = cat.cards || [];
     $('#data-version').textContent = 'base ' + index.data_version + ' · catálogo ' + catalogRows.length.toLocaleString('pt-BR') + ' cartas (' + (cat.generated_at || '') + ')';
   } catch { $('#catalog-status').textContent = 'Catálogo não carregou — mostrando o elenco piloto.'; }
-  render(); renderLineup();
+  render(); renderLineup(); renderTools();
   const sharedLineup = new URLSearchParams(location.search).get('lineup');
   if (sharedLineup) { const decoded = decodeLineup(sharedLineup); if (decoded) { lineup = decoded; renderLineup(); } }
   // Link de build compartilhada: ?card=<id>&CHU=11&PAS=1... abre a ficha pronta.
@@ -1004,12 +1135,13 @@ async function boot() {
 // protegido entre páginas. O gesto só vale dentro de <main> (carta hero e
 // folha da ficha vivem fora, então nunca brigam), fora de campos de texto,
 // longe das bordas (gesto do sistema) e com intenção horizontal clara.
-const VIEWS = ['catalogo', 'elenco', 'time'];
+const VIEWS = ['catalogo', 'elenco', 'time', 'ferramentas'];
 let currentView = 'catalogo';
 function setView(view, dir = 0) {
   if (!VIEWS.includes(view)) return;
   currentView = view;
   window.scrollTo({ top: 0 });
+  if (view === 'ferramentas') renderTools();
   document.querySelectorAll('#tabs button[data-view]').forEach(b => {
     const on = b.dataset.view === view;
     b.classList.toggle('active', on);
@@ -1034,7 +1166,7 @@ const mainEl = document.querySelector('main');
 mainEl.addEventListener('touchstart', e => {
   const t = e.touches[0];
   if (e.touches.length !== 1 || t.clientX < 24 || t.clientX > innerWidth - 24 ||
-      e.target.closest('input,select,textarea,.rail,#chips,.formation-chips,.prog-capsules,.pitch,.compare-scroll')) { swipe = null; return; }
+      e.target.closest('input,select,textarea,.rail,#chips,.formation-chips,.prog-capsules,.pitch,.compare-scroll,.skill-cats,.impeto-sheet')) { swipe = null; return; }
   swipe = { x: t.clientX, y: t.clientY, horizontal: false };
 }, { passive: true });
 mainEl.addEventListener('touchmove', e => {
