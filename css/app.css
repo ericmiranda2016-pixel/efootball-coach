@@ -404,3 +404,10 @@ body[data-theme="giz"]{--bg-app:#07182B;--bg-surface:#0E2742;--text-primary:#EAF
 .manager-picker{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
 .manager-picker label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--text-secondary);flex:1;min-width:140px}
 #formation-name{flex:1;min-width:0;min-height:48px;border-radius:14px;border:1px solid var(--border-subtle);background:rgba(232,226,211,.06);color:var(--text-primary);padding:0 14px;font-size:16px}
+
+/* .34: cabecalho em linha (tema a direita) e fade atras da barra fixa da ficha */
+header{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}
+header h1{flex:1 1 auto}
+header p{flex-basis:100%;order:3}
+.theme-label{margin-left:auto}
+#ficha-fixed{background:linear-gradient(180deg,transparent,rgba(12,18,16,.92) 38%)}
