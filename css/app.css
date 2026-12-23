@@ -572,3 +572,7 @@ header{padding:10px 16px 6px;border-bottom:1px solid var(--chalk-line)}
 /* P5 campinho */
 .pitch{background:repeating-linear-gradient(180deg,#152A21 0 44px,#183025 44px 88px);border:1px solid rgba(241,239,230,.34)}
 .pitch-pin{border:2px solid var(--chalk)}
+
+/* P6 comparador */
+.compare-table td.win{color:var(--brass);font-weight:800}
+.compare-table th,.compare-table td{border-bottom:1px solid var(--chalk-line)}
