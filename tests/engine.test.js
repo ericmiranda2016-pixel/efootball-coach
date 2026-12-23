@@ -132,7 +132,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v80"));
+  assert.ok(sw.includes("ef-coach-v81"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -424,6 +424,10 @@ test('ímpeto fixo: bloco C (1104–1120, 17 regulares +3) e temáticos confirma
   assert.equal(decodeBooster(1143), 'Ball Protection +2');
   assert.equal(decodeBooster(1190), 'Regista +4');
   assert.equal(decodeBooster(1197), 'Aerial Block +4');
+  assert.equal(decodeBooster(990004), 'Off the Ball +4');
+  assert.equal(decodeBooster(990008), 'Stealing +4');
+  assert.equal(decodeBooster(1258), 'Shooting +3');
+  assert.equal(decodeBooster(1148), 'Strength +2');
   assert.equal(decodeBooster(1224), null); // sem confirmação: a confirmar, sem chute
 });
 
