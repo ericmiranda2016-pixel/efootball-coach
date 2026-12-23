@@ -12,6 +12,25 @@ import { squadDiagnosis, boosterGain } from '../engine/diagnosis.js';
 import { prioritize, recordOutcome } from '../engine/coach-ai.js';
 import { TEAM_STYLES, styleNamePt, styleIdFromPt, findManager, managerProficiency, bestManagerStyle } from '../engine/managers.js';
 const $ = s => document.querySelector(s);
+// Trava o fundo com a ficha aberta: iOS ignora overflow:hidden no body,
+// entao fixa o body na posicao atual e restaura ao fechar.
+let lockedScrollY = null;
+function lockBodyScroll() {
+  if (lockedScrollY != null) return;
+  lockedScrollY = window.scrollY;
+  document.body.style.position = 'fixed';
+  document.body.style.top = `-${lockedScrollY}px`;
+  document.body.style.left = '0'; document.body.style.right = '0';
+  document.body.classList.add('hero-open');
+}
+function unlockBodyScroll() {
+  if (lockedScrollY == null) { document.body.classList.remove('hero-open'); return; }
+  const y = lockedScrollY; lockedScrollY = null;
+  document.body.style.position = ''; document.body.style.top = '';
+  document.body.style.left = ''; document.body.style.right = '';
+  document.body.classList.remove('hero-open');
+  window.scrollTo(0, y);
+}
 const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 let cards = [], filter = 'all', styleNames = {}, photos = {}, thresholds = [], builds = {}, tacticalRules = null, skillCounts = {}, coachMemory = {}, skillCat = 'todos';
@@ -273,7 +292,7 @@ function habilidadesHTML(c) {
     ['Orçamento', c.progression_points_total != null ? c.progression_points_total + ' pontos' : 'a confirmar'],
     ['Box', c.box_origin || (c.card_type === 'standard' ? 'sem box — carta base' : 'a confirmar')],
     ...(c.version_label ? [['Versão', c.version_label]] : []),
-    ['Lançamento', c.release_date || 'a confirmar']
+    ...(c.release_date ? [['Lançamento', c.release_date]] : [])
   ];
   return `
     ${c.overall_note ? `<p class="sub">${esc(c.overall_note)}</p>` : ''}
@@ -360,8 +379,8 @@ function openDetail(cardId) {
   }
   const host = $('#sheet-host');
   host.innerHTML = detailHTML(c);
-  document.body.classList.add('hero-open');
-  const closeAll = () => { host.innerHTML = ''; document.body.classList.remove('hero-open'); document.removeEventListener('keydown', onKey); };
+  lockBodyScroll();
+  const closeAll = () => { host.innerHTML = ''; unlockBodyScroll(); document.removeEventListener('keydown', onKey); };
   const onKey = e => { if (e.key === 'Escape') closeAll(); };
   document.addEventListener('keydown', onKey);
   $('#close-sheet').addEventListener('click', closeAll);
@@ -713,10 +732,10 @@ async function openCompare() {
         || '<tr><td colspan="5">Sem atributos confirmados para comparar — sem fonte, sem número inventado.</td></tr>'}</tbody>
     </table></div>
   </div>`;
-  document.body.classList.add('hero-open');
+  lockBodyScroll();
   $('#compare-mode').addEventListener('click', () => { compareDiff = !compareDiff; openCompare(); });
   $('#compare-close').addEventListener('click', () => {
-    document.body.classList.remove('hero-open'); renderCompareTray();
+    unlockBodyScroll(); renderCompareTray();
   });
 }
 
@@ -760,19 +779,20 @@ function bindPitchDrag(pitchEl) {
     drag = { idx, pointerId: e.pointerId, rect: pitchEl.getBoundingClientRect(),
       startX: e.clientX, startY: e.clientY,
       x: Number(slotEl.dataset.x), y: Number(slotEl.dataset.y), active: false,
-      timer: setTimeout(() => {
-        if (!drag || drag.idx !== idx) return;
-        drag.active = true;
-        slotEl.setPointerCapture(e.pointerId);
-        slotEl.classList.add('is-dragging');document.body.classList.add('dragging');
-        slotEl.style.touchAction = 'none';
-        navigator.vibrate?.(10);
-      }, 190) };
+      timer: setTimeout(() => activateDrag(), 190) };
+    function activateDrag() {
+      if (!drag || drag.idx !== idx || drag.active) return;
+      drag.active = true;
+      try { slotEl.setPointerCapture(e.pointerId); } catch {}
+      slotEl.classList.add('is-dragging'); document.body.classList.add('dragging');
+      navigator.vibrate?.(10);
+    }
+    drag.activate = activateDrag;
   });
   pitchEl.addEventListener('pointermove', e => {
     if (!drag || e.pointerId !== drag.pointerId) return;
-    if (!drag.active && Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 10) {
-      clearTimeout(drag.timer); drag = null; return;
+    if (!drag.active && Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 8) {
+      clearTimeout(drag.timer); drag.activate(); // carta nao rola a pagina: mover = arrastar
     }
     if (!drag.active) return;
     e.preventDefault();

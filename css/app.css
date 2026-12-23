@@ -844,3 +844,13 @@ html{scroll-padding-bottom:124px}
 
 .coach-prio{border:1px solid var(--brass,#c9a45c);padding:12px;margin:10px 0;border-radius:8px}
 .coach-prio h4{margin:0 0 6px}
+
+/* .108 prints 20h: ficha travada, barra PTS dentro da tela, arraste sem rolar */
+.ficha-page{overscroll-behavior:contain;touch-action:pan-y}
+.ficha-body{overscroll-behavior:contain;touch-action:pan-y}
+.pts-bar{flex-wrap:wrap;max-width:100%;box-sizing:border-box}
+.pts-bar .btn{flex:1 1 auto;min-width:0;white-space:normal}
+.pts-count{flex:1 1 auto;min-width:0}
+#ficha-fixed{max-width:min(640px,100vw);box-sizing:border-box}
+.pitch{touch-action:pan-y}
+.pitch-slot{touch-action:none!important}

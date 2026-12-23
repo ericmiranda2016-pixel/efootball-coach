@@ -29,7 +29,7 @@ test('Pacote 1: elenco real com 11 cartas e atributo só com fonte', () => {
   assert.equal(pilot.cards.length, 11);
   for (const c of pilot.cards) assert.deepEqual(validateAttributes(c), [], c.card_id);
   const withAttrs = pilot.cards.filter(c => c.base_attributes);
-  assert.equal(withAttrs.length, 6); // 6 com atributo no piloto; as outras 5 resolvem pela ficha completa do catálogo (ID confirmado)
+  assert.equal(withAttrs.length, 11); // .108: 11/11 com atributo confirmado no fragmento LABO local
   for (const c of pilot.cards) assert.ok(c.external_refs.efhub_id, c.player_name); // 11/11 versões confirmadas 22/12
 });
 test('Pacote 1: atributo sem fonte é barrado', () => {
@@ -132,7 +132,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v107"));
+  assert.ok(sw.includes("ef-coach-v108"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -1030,4 +1030,27 @@ test('.107 prioridade: nome proprio, sem Depois duplicado, elo fraco no topo', (
   assert.equal(new Set(depois).size, depois.length, 'Depois duplicado: ' + depois.join(' // '));
   assert.equal(p.filter(x => x.id === 'out_of_position_drop').length, 1);
   assert.equal(p.filter(x => x.id === 'high_line_slow_cb').length, 1);
+});
+
+test('.108 prints 20h: cartas piloto confirmadas, ficha travada, arraste sem rolar', () => {
+  const pilot = JSON.parse(read('data/boxes/pilot_eric_2026_12_22.json'));
+  for (const id of ['schmeichel_a_confirmar_01','lahm_a_confirmar_01','cannavaro_a_confirmar_01','costacurta_a_confirmar_01','rui_costa_a_confirmar_01']) {
+    const c = pilot.cards.find(x => x.card_id === id);
+    assert.ok(c.base_attributes && Object.keys(c.base_attributes).length >= 21, id + ' atributos');
+    assert.ok(c.progression_points_total > 0 && c.max_level > 0, id + ' orcamento');
+    assert.ok(c.fixed_booster, id + ' impeto');
+    assert.ok(c.factory_skills?.length, id + ' habilidades');
+    assert.ok(c.club_or_nation, id + ' clube/nacao');
+    assert.deepEqual(c.unverified_fields, [], id + ' sem a confirmar');
+  }
+  const app = read('js/app.js'), css = read('css/app.css');
+  // ficha: fundo travado (body fixo com scrollY salvo) + sem encadear rolagem
+  assert.ok(app.includes('lockBodyScroll') && app.includes('unlockBodyScroll'));
+  assert.ok(css.includes('.ficha-body{overscroll-behavior:contain') || css.includes('overscroll-behavior:contain'));
+  // barra PTS cabe: quebra em linhas, nada fora da tela
+  assert.ok(css.includes('.pts-bar{flex-wrap:wrap'));
+  // arraste: carta nao rola a pagina (touch-action none na carta), campo vazio rola (pan-y)
+  assert.ok(css.includes('.pitch-slot{touch-action:none!important}'));
+  assert.ok(css.includes('.pitch{touch-action:pan-y}'));
+  assert.ok(app.includes('activateDrag'), 'mover a carta arma o arraste sem esperar');
 });
