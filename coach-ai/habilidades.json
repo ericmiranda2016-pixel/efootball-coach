@@ -1,0 +1,111 @@
+{
+ "schema_version": "1.0.0",
+ "gerado_em": "2026-12-23",
+ "regra": "Sem fonte = a confirmar. IA explica; motor calcula. Nada aqui inventa numero do jogo.",
+ "fonte": "vocabulario LABO PT nas fichas locais (js/app.js SKILL_GROUPS); nome pode diferir da tela",
+ "categorias": [
+  {
+   "id": "drible",
+   "nome_pt": "Drible",
+   "habilidades": [
+    "Pedalada",
+    "Toque Duplo",
+    "Elástico",
+    "Roleta",
+    "Chapéu",
+    "Corte Acrobático",
+    "Giro de Corpo",
+    "Giro de Borda",
+    "Loop Controlado",
+    "Controle com a Sola",
+    "Truque de Calcanhar",
+    "Truque de Toque",
+    "Rabona",
+    "Malícia"
+   ]
+  },
+  {
+   "id": "finalizacao",
+   "nome_pt": "Finalização",
+   "habilidades": [
+    "Chute de Longe",
+    "Chute de Primeira",
+    "Chute Ascendente",
+    "Finalização Acrobática",
+    "Cabeceio",
+    "Especialista em Pênalti",
+    "Chute com a Parte Externa",
+    "Chute sem Efeito",
+    "Efeito Controlado",
+    "Chute Rasteiro Potente",
+    "Curva Relâmpago",
+    "Finalização Fenomenal",
+    "Cabeçada Bala",
+    "Chute Rápido"
+   ]
+  },
+  {
+   "id": "passe",
+   "nome_pt": "Passe",
+   "habilidades": [
+    "Passe de Primeira",
+    "Passe em Profundidade",
+    "Cruzamento Preciso",
+    "Passe Alto com Efeito",
+    "Passe Alto Baixo",
+    "Passe sem Olhar",
+    "Passe Fenomenal",
+    "Passe Visionário",
+    "Passe Decisivo",
+    "Assistência Cirúrgica",
+    "Cruzamento de Borda"
+   ]
+  },
+  {
+   "id": "defesa",
+   "nome_pt": "Defesa",
+   "habilidades": [
+    "Marcação Individual",
+    "Perseguição",
+    "Interceptação",
+    "Bloqueador",
+    "Carrinho",
+    "Superioridade Aérea",
+    "Desarme de Longo Alcance",
+    "Desarme Potente",
+    "Fortaleza Aérea"
+   ]
+  },
+  {
+   "id": "outros",
+   "nome_pt": "Outros",
+   "habilidades": [
+    "Espírito Guerreiro",
+    "Capitão",
+    "Super Substituto",
+    "Lateral Longo",
+    "Drible de Impulso",
+    "Explosão de Aceleração",
+    "Fortaleza",
+    "Pés Ímã",
+    "Caça Sombra",
+    "Impulso de Ataque",
+    "Força de Vontade",
+    "Gatilho de Ataque"
+   ]
+  },
+  {
+   "id": "goleiro",
+   "nome_pt": "Goleiro",
+   "habilidades": [
+    "Pegador de Pênalti",
+    "Tiro de Meta Baixo",
+    "Tiro de Meta Alto",
+    "Lançamento Longo de Goleiro",
+    "Goleiro Organizador",
+    "Rugido do Goleiro"
+   ]
+  }
+ ],
+ "total": 66
+}

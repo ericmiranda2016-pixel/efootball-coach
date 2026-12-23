@@ -1,0 +1,32 @@
+{
+ "schema_version": "1.0.0",
+ "gerado_em": "2026-12-23",
+ "regra": "Sem fonte = a confirmar. IA explica; motor calcula. Nada aqui inventa numero do jogo.",
+ "fontes": [
+  {
+   "nome": "Prints do Eric no jogo/eFootBase",
+   "data": "2026-12-23",
+   "uso": "nomes pt-BR da tela: estilos, atributos, posicoes, impetos basicos"
+  },
+  {
+   "nome": "LABO (fragmentos publicos)",
+   "data": "2026-12-22/23",
+   "uso": "catalogo 15.658 cartas, impetos fixos decodificados, habilidades PT"
+  },
+  {
+   "nome": "eFHUB",
+   "data": "2026-12-23",
+   "uso": "conferencia nomes oficiais estilos e impetos pontuais"
+  },
+  {
+   "nome": "Gemini Ponte de Trabalho (conferido contra codigo)",
+   "data": "2026-12-23",
+   "uso": "tactical_rules, contra-estilos, sugestoes coach; divergencias registradas, nao sobrescreve print"
+  },
+  {
+   "nome": "Deep Research comunitario",
+   "data": "2026-12-22",
+   "uso": "tabela +3 por proficiencia = estimativa comunitaria, nao oficial"
+  }
+ ]
+}

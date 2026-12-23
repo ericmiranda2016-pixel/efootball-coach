@@ -9,11 +9,12 @@ import { deriveZonePosition, clampPct, encodeLineup, decodeLineup, normalizeLine
 import { decodeBooster } from '../engine/boosters.js';
 import { deriveClubNationPack, deriveClubNationSlug, nationFor, nationForCard } from '../engine/club.js';
 import { squadDiagnosis, boosterGain } from '../engine/diagnosis.js';
+import { prioritize, recordOutcome } from '../engine/coach-ai.js';
 import { TEAM_STYLES, styleNamePt, styleIdFromPt, findManager, managerProficiency, bestManagerStyle } from '../engine/managers.js';
 const $ = s => document.querySelector(s);
 const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-let cards = [], filter = 'all', styleNames = {}, photos = {}, thresholds = [], builds = {}, tacticalRules = null, skillCounts = {}, skillCat = 'todos';
+let cards = [], filter = 'all', styleNames = {}, photos = {}, thresholds = [], builds = {}, tacticalRules = null, skillCounts = {}, coachMemory = {}, skillCat = 'todos';
 let catalogRows = null, catalogShown = 24, squadRows = [], packView = null, managers = [], lineup = null, selectedSlot = null, justDragged = false, compareIds = [], settings = { theme: 'prancheta', density: 'confortavel', textSize: 'normal', motion: 'normal', logo: 'completa', pitchPattern: 'vertical', pinStyle: 'overall', ballPhase: 'com', managerId: 'mikel-arteta-2026-11-12', managerStyleId: 'long_ball_counter', managerStyle: 'Contra-ataque', managerProf: 90 }, favorites = [], savedFormations = []; // packView: {label, rows} // catálogo pesquisável + elenco do usuário (IndexedDB)
 const TYPE_PT = { epic:'Epic', big_time:'Big Time', show_time:'Show Time', highlight:'Highlight', trending:'Trending', standard:'Standard', ballon_dor:'Bola de Ouro', featured:'Featured', legendary:'Legendary' };
 const POS_PT = { GK:'GOL', RB:'LD', LB:'LE', CB:'ZC', DMF:'VOL', CMF:'MLG', AMF:'MAT', SS:'SA', CF:'CA', RWF:'PTD', LWF:'PTE', RMF:'MLD', LMF:'MLE' };
@@ -943,7 +944,15 @@ function renderLineup() {
           ${oppGroups.map(g => `<p class="diag-opp-row"><b>${esc(g.name)}</b> — ${g.items.map(o => `${esc(ATTR_PT[o.stat_id] || o.stat_id)} <b>${o.current_base} → ${o.needed_for_plus3}</b>`).join(' · ')}</p>`).join('')}
         </div>` : '';
         const tok = diag.token_recommendations.slice(0, 2).map(t => `<p class="hint">🎓 <b>Habilidade para ensinar:</b> ${esc(t.reason)} Custa 100 Tokens de Habilidade Selecionado.</p>`).join('');
-        return (cards || opp || tok) ? `<h4>Diagnóstico do time</h4><p class="hint">O que o Coach viu no seu time — e o que fazer em cada caso.</p>${cards}${opp}${tok}` : ''; })()}
+        const prio = prioritize(diag, { currentFormation: lineup.formation, bestFormation: best.formation, score, bestScore: best.score, memory: coachMemory });
+        const prioHtml = prio.length ? `<div class="coach-prio"><h4>🎯 Prioridade nº 1 — ${esc(prio[0].title)}</h4>
+          <p>${esc(prio[0].trigger)}</p><p class="diag-why"><span>Por quê:</span> ${esc(prio[0].why)}</p>
+          <p class="diag-adj"><span>Faça:</span> ${esc(prio[0].then)}${prio[0].source_status === 'app_criterion' ? ' <small>(critério do app)</small>' : prio[0].source_status === 'community_estimate' ? ' <small>(estimativa comunitária)</small>' : ''}</p>
+          <div class="actions">${prio[0].action ? `<button class="btn primary" id="coach-apply">${esc(prio[0].action.label)}</button>` : ''}
+          <button class="btn" data-coach-outcome="worked" data-coach-id="${esc(prio[0].id)}">Funcionou ✓</button>
+          <button class="btn" data-coach-outcome="failed" data-coach-id="${esc(prio[0].id)}">Não funcionou</button></div>
+          ${prio.slice(1,3).map(x => `<p class="hint">Depois: <b>${esc(x.title)}</b> — ${esc(x.then)}</p>`).join('')}</div>` : '';
+        return (cards || opp || tok || prioHtml) ? `${prioHtml}<h4>Diagnóstico do time</h4><p class="hint">O que o Coach viu no seu time — e o que fazer em cada caso.</p>${cards}${opp}${tok}` : ''; })()}
       ${extraAlerts.length ? `<ul class="coach-alerts">${extraAlerts.map(a => `<li class="alert-${a.level}">${a.level === 'alerta' ? '⛔ ERRO' : a.level === 'dica' ? '⚠ ATENÇÃO' : 'ℹ INCOMPLETO'} ${esc(a.text)}</li>`).join('')}</ul>`
         : (diag.alerts.length ? '' : '<p class="hint">Nenhum alerta: todos na posição natural com estilo confirmado.</p>')}
       <details class="formation-ranking"><summary>Ranking das formações para seu elenco</summary>
@@ -1013,6 +1022,16 @@ function renderLineup() {
     selectedSlot = null;
     await saveLineup(); renderLineup();
   });
+  const coachApply = $('#coach-apply');
+  if (coachApply) coachApply.addEventListener('click', async () => {
+    const prev = structuredClone({ formation: lineup.formation, slots: lineup.slots });
+    lineup = { ...lineupFromAssignment(best.assignment), prev }; selectedSlot = null;
+    await saveLineup(); renderLineup();
+  });
+  host.querySelectorAll('[data-coach-outcome]').forEach(b => b.addEventListener('click', async () => {
+    coachMemory = recordOutcome(coachMemory, b.dataset.coachId, b.dataset.coachOutcome);
+    await storage.put('coach-memory:v1', coachMemory); renderLineup();
+  }));
   bindPitchDrag(host.querySelector('.pitch'));
   const tbm = $('#team-bar-mgr'); if (tbm) tbm.addEventListener('click', () => $('#manager-sheet')?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
   const share = $('#lineup-share');
@@ -1122,7 +1141,7 @@ async function boot() {
   try { tacticalRules = await (await fetch('data/meta/tactical_rules.json')).json(); } catch {}
   try {
     const all = await storage.exportAll();
-    for (const [k, v] of Object.entries(all || {})) { if (k.startsWith('photo:')) photos[k.slice(6)] = v; if (k.startsWith('build:')) builds[k.slice(6)] = v; if (k === 'squad:added' && Array.isArray(v)) squadRows = v; if (k === 'lineup:v1') lineup = v; if (k === 'settings:v1' && v) settings = { ...settings, ...v }; if (k === 'favorites:v1' && Array.isArray(v)) favorites = v; if (k === 'formations:v1' && Array.isArray(v)) savedFormations = v; if (k === 'skills:v1' && v && typeof v === 'object') skillCounts = v; }
+    for (const [k, v] of Object.entries(all || {})) { if (k.startsWith('photo:')) photos[k.slice(6)] = v; if (k.startsWith('build:')) builds[k.slice(6)] = v; if (k === 'squad:added' && Array.isArray(v)) squadRows = v; if (k === 'lineup:v1') lineup = v; if (k === 'settings:v1' && v) settings = { ...settings, ...v }; if (k === 'favorites:v1' && Array.isArray(v)) favorites = v; if (k === 'formations:v1' && Array.isArray(v)) savedFormations = v; if (k === 'skills:v1' && v && typeof v === 'object') skillCounts = v; if (k === 'coach-memory:v1' && v && typeof v === 'object') coachMemory = v; }
   } catch { /* sem IndexedDB: app segue sem foto local */ }
   const types = ['all', 'epic', 'big_time', 'show_time', 'highlight', 'trending', 'featured', 'legendary', 'standard'];
   $('#chips').innerHTML = types.map(t => `<button data-t="${t}" class="${t === 'all' ? 'active' : ''}">${t === 'all' ? 'Todas' : TYPE_PT[t] || t}</button>`).join('');

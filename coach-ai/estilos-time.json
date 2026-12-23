@@ -1,0 +1,333 @@
+{
+ "schema_version": "1.0.0",
+ "gerado_em": "2026-12-23",
+ "regra": "Sem fonte = a confirmar. IA explica; motor calcula. Nada aqui inventa numero do jogo.",
+ "estilos": [
+  {
+   "id": "possession_game",
+   "order": 1,
+   "label_pt": "Posse de bola",
+   "label_short_pt": "Posse",
+   "label_en": "Possession Game",
+   "introduced_in": "legacy",
+   "tactical_profile": {
+    "defensive_line": "high",
+    "press_intensity": "high",
+    "attacking_tempo": "patient_short_pass",
+    "width_focus": "balanced_triangles"
+   },
+   "priority_stats": {
+    "CB": [
+     "speed",
+     "low_pass",
+     "ball_control",
+     "defensive_awareness"
+    ],
+    "DMF": [
+     "low_pass",
+     "tight_possession",
+     "ball_control",
+     "stamina"
+    ],
+    "CM_AMF": [
+     "low_pass",
+     "tight_possession",
+     "ball_control",
+     "offensive_awareness"
+    ],
+    "CF_SS": [
+     "ball_control",
+     "low_pass",
+     "finishing",
+     "offensive_awareness"
+    ]
+   },
+   "core_traits_pt": "Aproxima os atletas para apoio curto, mantém linha alta e busca controle de jogo pela circulação.",
+   "main_risk_pt": "Exposição a transições rápidas quando perde a bola com laterais e volantes adiantados.",
+   "source_status": "confirmed_v6"
+  },
+  {
+   "id": "quick_counter",
+   "order": 2,
+   "label_pt": "Contra-ataque rápido",
+   "label_short_pt": "CA Rápido",
+   "label_en": "Quick Counter",
+   "introduced_in": "legacy",
+   "tactical_profile": {
+    "defensive_line": "high",
+    "press_intensity": "very_high",
+    "attacking_tempo": "vertical_direct",
+    "width_focus": "central_and_channels"
+   },
+   "priority_stats": {
+    "CB": [
+     "speed",
+     "acceleration",
+     "defensive_awareness",
+     "physical_contact"
+    ],
+    "DMF": [
+     "speed",
+     "stamina",
+     "defensive_engagement",
+     "tackling"
+    ],
+    "CM_AMF": [
+     "acceleration",
+     "stamina",
+     "low_pass",
+     "offensive_awareness"
+    ],
+    "CF_SS": [
+     "speed",
+     "acceleration",
+     "offensive_awareness",
+     "finishing"
+    ]
+   },
+   "core_traits_pt": "Pressão alta agressiva e disparadas verticais imediatas assim que recupera a posse.",
+   "main_risk_pt": "Desgaste físico elevado e espaço grande nas costas da zaga contra bolas longas ou lançamentos.",
+   "source_status": "confirmed_v6"
+  },
+  {
+   "id": "long_ball_counter",
+   "order": 3,
+   "label_pt": "Contra-ataque longo",
+   "label_short_pt": "CA Longo",
+   "label_en": "Long Ball Counter",
+   "introduced_in": "legacy",
+   "tactical_profile": {
+    "defensive_line": "low",
+    "press_intensity": "low_mid",
+    "attacking_tempo": "fast_transition",
+    "width_focus": "compact_central_defense"
+   },
+   "priority_stats": {
+    "CB": [
+     "defensive_awareness",
+     "physical_contact",
+     "heading",
+     "jumping"
+    ],
+    "DMF": [
+     "defensive_awareness",
+     "tackling",
+     "physical_contact",
+     "lofted_pass"
+    ],
+    "CM_AMF": [
+     "low_pass",
+     "lofted_pass",
+     "speed",
+     "stamina"
+    ],
+    "CF_SS": [
+     "speed",
+     "acceleration",
+     "offensive_awareness",
+     "finishing"
+    ]
+   },
+   "core_traits_pt": "Bloco compacto mais baixo que fecha o corredor central e acelera em profundidade após o desarme.",
+   "main_risk_pt": "Cede os corredores laterais e pode ficar recuado demais sem válvula de escape rápida.",
+   "source_status": "confirmed_v6"
+  },
+  {
+   "id": "out_wide",
+   "order": 4,
+   "label_pt": "Pelas laterais",
+   "label_short_pt": "Laterais",
+   "label_en": "Out Wide",
+   "introduced_in": "legacy",
+   "aliases_to_normalize": [
+    "por fora"
+   ],
+   "tactical_profile": {
+    "defensive_line": "medium",
+    "press_intensity": "medium",
+    "attacking_tempo": "balanced_wide_build_up",
+    "width_focus": "flanks_and_crosses"
+   },
+   "priority_stats": {
+    "CB": [
+     "heading",
+     "physical_contact",
+     "defensive_awareness",
+     "speed"
+    ],
+    "FB": [
+     "lofted_pass",
+     "speed",
+     "stamina",
+     "curl"
+    ],
+    "WF_MF": [
+     "lofted_pass",
+     "speed",
+     "dribbling",
+     "curl"
+    ],
+    "CF_SS": [
+     "heading",
+     "jumping",
+     "physical_contact",
+     "finishing"
+    ]
+   },
+   "core_traits_pt": "Amplitude máxima pelos lados para isolar pontas/laterais e atacar a área com cruzamentos.",
+   "main_risk_pt": "Espaço atrás dos laterais que sobem e menor densidade no meio em perdas centrais.",
+   "source_status": "confirmed_v6"
+  },
+  {
+   "id": "long_ball",
+   "order": 5,
+   "label_pt": "Bola longa",
+   "label_short_pt": "Passe Longo",
+   "label_en": "Long Ball",
+   "introduced_in": "legacy",
+   "aliases_to_normalize": [
+    "passe longo"
+   ],
+   "tactical_profile": {
+    "defensive_line": "medium_low",
+    "press_intensity": "low_mid",
+    "attacking_tempo": "direct_aerial",
+    "width_focus": "direct_target_and_second_ball"
+   },
+   "priority_stats": {
+    "CB": [
+     "lofted_pass",
+     "physical_contact",
+     "heading",
+     "defensive_awareness"
+    ],
+    "DMF": [
+     "physical_contact",
+     "heading",
+     "defensive_engagement",
+     "stamina"
+    ],
+    "CM_AMF": [
+     "acceleration",
+     "stamina",
+     "offensive_awareness",
+     "low_pass"
+    ],
+    "CF_SS": [
+     "heading",
+     "physical_contact",
+     "jumping",
+     "finishing"
+    ]
+   },
+   "core_traits_pt": "Quebra a pressão ligando defesa ao ataque rapidamente e disputando a segunda bola.",
+   "main_risk_pt": "Baixa retenção de posse se o centroavante perder os duelos aéreos ou o meio chegar atrasado.",
+   "source_status": "confirmed_v6"
+  },
+  {
+   "id": "overload",
+   "order": 6,
+   "label_pt": "Sobreposição",
+   "label_short_pt": "Sobreposição",
+   "label_en": "Overload",
+   "introduced_in": "v6.0.0",
+   "tactical_profile": {
+    "defensive_line": "high",
+    "press_intensity": "very_high",
+    "attacking_tempo": "combined_short_overload",
+    "width_focus": "ball_side_concentration"
+   },
+   "priority_stats": {
+    "CB": [
+     "speed",
+     "acceleration",
+     "defensive_awareness",
+     "low_pass"
+    ],
+    "DMF": [
+     "defensive_awareness",
+     "stamina",
+     "low_pass",
+     "speed"
+    ],
+    "FB": [
+     "stamina",
+     "speed",
+     "low_pass",
+     "tight_possession"
+    ],
+    "WF_MF": [
+     "tight_possession",
+     "low_pass",
+     "speed",
+     "dribbling"
+    ]
+   },
+   "core_traits_pt": "Concentra atletas no setor da bola para superioridade numérica, tabelas curtas e pressão pós-perda.",
+   "main_risk_pt": "Lado oposto (lado fraco) exposto a inversões rápidas caso o volante também saia para a lateral.",
+   "source_status": "confirmed_v6"
+  }
+ ],
+ "contra_estilos": [
+  {
+   "opponent_style_id": "possession_game",
+   "recommended_style_ids": [
+    "quick_counter"
+   ],
+   "rationale_pt": "Pressão alta quebra a saída curta e ataca a defesa adiantada em transição.",
+   "formation_adjustment_pt": "Mantenha atacantes atacando a última linha e encurte a distância entre meio e ataque.",
+   "source_status": "community_guide_2026"
+  },
+  {
+   "opponent_style_id": "quick_counter",
+   "recommended_style_ids": [
+    "long_ball_counter",
+    "long_ball"
+   ],
+   "rationale_pt": "Linha defensiva mais baixa nega espaço nas costas para arrancadas rápidas.",
+   "formation_adjustment_pt": "Recue a linha na fase defensiva da Formação fluída e evite subir os dois laterais juntos.",
+   "source_status": "community_guide_2026"
+  },
+  {
+   "opponent_style_id": "long_ball_counter",
+   "recommended_style_ids": [
+    "possession_game",
+    "out_wide"
+   ],
+   "rationale_pt": "Bloco compacto central cede corredores externos e permite circulação paciente até abrir espaço.",
+   "formation_adjustment_pt": "Abra pontas ou meias externos para esticar a zaga e garanta ao menos um infiltrador central.",
+   "source_status": "community_guide_2026"
+  },
+  {
+   "opponent_style_id": "out_wide",
+   "recommended_style_ids": [
+    "quick_counter",
+    "possession_game"
+   ],
+   "rationale_pt": "Explora o espaço deixado pelas subidas laterais ou retém a posse para cortar cruzamentos.",
+   "formation_adjustment_pt": "Ataque os corredores externos na transição e proteja a segunda trave com zagueiro forte no alto.",
+   "source_status": "community_guide_2026"
+  },
+  {
+   "opponent_style_id": "long_ball",
+   "recommended_style_ids": [
+    "possession_game",
+    "out_wide",
+    "long_ball_counter"
+   ],
+   "rationale_pt": "Evita duelos diretos desnecessários no alto ou controla melhor a segunda bola.",
+   "formation_adjustment_pt": "Mantenha um volante com cobertura próxima aos zagueiros para recolher desvios aéreos.",
+   "source_status": "community_guide_2026"
+  },
+  {
+   "opponent_style_id": "overload",
+   "recommended_style_ids": [
+    "possession_game",
+    "out_wide"
+   ],
+   "rationale_pt": "Sai rápido do setor congestionado e ataca o lado fraco/oposto que ficou desprotegido.",
+   "formation_adjustment_pt": "Deixe um ponta ou lateral aberto no lado oposto pronto para virada de jogo em 1–2 passes.",
+   "source_status": "community_guide_2026"
+  }
+ ]
+}

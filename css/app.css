@@ -841,3 +841,6 @@ html{scroll-padding-bottom:124px}
 .diag-opp{border:1px solid var(--chalk-line);border-left:3px solid var(--sem-ok);padding:10px 12px;margin:8px 0}
 .diag-opp h5{margin:0 0 4px;font-size:15px}
 .diag-opp-row{margin:6px 0;font-size:14px}
+
+.coach-prio{border:1px solid var(--brass,#c9a45c);padding:12px;margin:10px 0;border-radius:8px}
+.coach-prio h4{margin:0 0 6px}

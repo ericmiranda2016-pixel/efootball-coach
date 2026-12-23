@@ -1,0 +1,103 @@
+{
+ "schema_version": "1.0.0",
+ "gerado_em": "2026-12-23",
+ "regra": "Sem fonte = a confirmar. IA explica; motor calcula. Nada aqui inventa numero do jogo.",
+ "impetos_basicos_selecionaveis": {
+  "fonte": "prints Eric 23/12/2026, 7 tipos confirmados",
+  "tipos": [
+   {
+    "id": "accuracy",
+    "nome_pt": "Precisão",
+    "atributos": [
+     "low_pass",
+     "lofted_pass",
+     "finishing",
+     "kicking_power"
+    ]
+   },
+   {
+    "id": "aerial_duel",
+    "nome_pt": "Disputa Aérea",
+    "atributos": [
+     "finishing",
+     "heading",
+     "physical_contact",
+     "jumping"
+    ]
+   },
+   {
+    "id": "aerial_block",
+    "nome_pt": "Bloqueio Aéreo",
+    "atributos": [
+     "heading",
+     "defensive_awareness",
+     "physical_contact",
+     "jumping"
+    ]
+   },
+   {
+    "id": "agility",
+    "nome_pt": "Agilidade",
+    "atributos": [
+     "speed",
+     "acceleration",
+     "balance",
+     "stamina"
+    ]
+   },
+   {
+    "id": "shooting",
+    "nome_pt": "Chute",
+    "atributos": [
+     "ball_control",
+     "finishing",
+     "kicking_power",
+     "physical_contact"
+    ]
+   },
+   {
+    "id": "hard_worker",
+    "nome_pt": "Motor do Time",
+    "atributos": [
+     "aggression",
+     "acceleration",
+     "physical_contact",
+     "stamina"
+    ]
+   },
+   {
+    "id": "defending",
+    "nome_pt": "Defesa",
+    "atributos": [
+     "defensive_awareness",
+     "tackling",
+     "acceleration",
+     "jumping"
+    ]
+   }
+  ]
+ },
+ "bonus_tecnico_mais3": {
+  "fonte": "estimativa comunitaria Deep Research 22/12/2026",
+  "thresholds": [
+   {
+    "base_for_plus3": 93,
+    "proficiency": 85
+   },
+   {
+    "base_for_plus3": 85,
+    "proficiency": 88
+   },
+   {
+    "base_for_plus3": 84,
+    "proficiency": 89
+   },
+   {
+    "base_for_plus3": 83,
+    "proficiency": 90
+   }
+  ],
+  "nota": "Piso de atributo base para bônus +3 do técnico, teto +3. Fonte: pesquisa comunitária via Deep Research 22/12/2026; calibrar se a Konami mudar a fórmula."
+ },
+ "impeto_fixo": "decodificado LABO em engine/boosters.js; efeito nao somado onde nao confirmado"
+}

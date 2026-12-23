@@ -991,3 +991,27 @@ test('.105 coach linguagem clara: nome do jogador, agrupado, sem ID tecnico na t
   const coach = read('engine/coach.js');
   assert.ok(coach.includes('estilo individual ainda não confirmado'));
 });
+
+import { prioritize, recordOutcome } from '../engine/coach-ai.js';
+test('.106 coach-ai: pasta contexto + prioridade gatilho aplicar memoria', () => {
+  for (const f of ['README.md','fontes.json','estilos-time.json','formacoes.json','funcoes.json','habilidades.json','impetos.json','regras.json'])
+    assert.ok(read('coach-ai/' + f).length > 100, f);
+  const fontes = JSON.parse(read('coach-ai/fontes.json'));
+  assert.ok(fontes.fontes.every(s => s.nome && s.data && s.uso));
+  const diag = { alerts: [
+    { id:'stamina_press_mismatch', severity:'yellow', trigger:'Tevez pressiona alto.', consequence:'Cansa.', adjustment:'Reserve a troca.', source_status:'app_criterion' },
+    { id:'out_of_position_drop', severity:'red', trigger:'Rodri adaptado em ZC.', consequence:'Perde encaixe.', adjustment:'Mova para VOL.', source_status:'confirmed_v6' }],
+    build_opportunities: [{ player_name:'Tevez', stat_id:'dribbling', current_base:82, needed_for_plus3:83 }],
+    token_recommendations: [] };
+  const p = prioritize(diag, { currentFormation:'4-3-3', bestFormation:'4-2-2-2', score:81, bestScore:85 });
+  assert.equal(p[0].id, 'out_of_position_drop');
+  assert.ok(p[0].trigger.startsWith('Se ') && p[0].then);
+  const form = p.find(x => x.id === 'apply_best_formation');
+  assert.equal(form.action.type, 'apply_formation'); assert.equal(form.action.params.formation, '4-2-2-2');
+  const mem = recordOutcome({}, 'out_of_position_drop', 'failed');
+  assert.equal(mem.out_of_position_drop.failed, 1);
+  const p2 = prioritize(diag, { memory: mem });
+  assert.ok(p2.find(x=>x.id==='out_of_position_drop').score < p[0].score);
+  const app = read('js/app.js');
+  assert.ok(app.includes('Prioridade nº 1') && app.includes('coach-memory:v1'));
+});

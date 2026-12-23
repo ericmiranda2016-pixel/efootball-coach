@@ -1,0 +1,7 @@
+{
+ "schema_version": "1.0.0",
+ "gerado_em": "2026-12-23",
+ "regra": "Sem fonte = a confirmar. IA explica; motor calcula. Nada aqui inventa numero do jogo.",
+ "fonte": "engine/coach.js FORMATIONS (posicoes do app)",
+ "formacoes": {}
+}
