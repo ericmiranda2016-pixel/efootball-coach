@@ -579,3 +579,6 @@ header{padding:10px 16px 6px;border-bottom:1px solid var(--chalk-line)}
 
 .compare-table td.cmp-best{color:var(--brass)}
 .cmp-delta.up{color:var(--brass)}
+
+.compare-table td.cmp-best{background:rgba(198,161,91,.22)!important;color:var(--brass)!important}
+.compare-table td.cmp-best b{color:var(--brass)!important;background:transparent!important}
