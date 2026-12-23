@@ -5,7 +5,7 @@ import { searchCatalog, rowToCard, addToSquad, removeFromSquad, inSquad } from '
 import { trending, recentPacks, formatPackDate } from '../engine/discovery.js';
 import { suggestBuild } from '../engine/roles.js';
 import { FORMATIONS, fitScore, assignBest, formationScore, evaluateFormations, coachAlerts } from '../engine/coach.js';
-import { deriveZonePosition, clampPct, encodeLineup, decodeLineup, normalizeLineup } from '../engine/lineup.js';
+import { deriveZonePosition, clampPct, encodeLineup, decodeLineup, normalizeLineup, displayPositions } from '../engine/lineup.js';
 import { decodeBooster } from '../engine/boosters.js';
 import { deriveClubNationPack, deriveClubNationSlug, nationFor, nationForCard } from '../engine/club.js';
 import { TEAM_STYLES, styleNamePt, styleIdFromPt, findManager, managerProficiency, bestManagerStyle } from '../engine/managers.js';
@@ -776,8 +776,9 @@ function renderLineup() {
   const best = ranked[0];
   const alerts = coachAlerts(assignment, pool);
   const mgr = currentManager();
+  const disp = displayPositions(assignment.slots, settings.ballPhase);
   const slotBtn = s => `<button type="button" class="pitch-slot${selectedSlot === s.i ? ' selected' : ''}${s.fit && !s.fit.natural ? ' out-of-pos' : ''}"
-      style="left:${s.x}%;top:${Math.min(88,Math.max(10,s.y + (settings.ballPhase==='sem' && s.pos!=='GK' ? 6 : settings.ballPhase==='com' && s.pos!=='GK' ? -4 : 0)))}%" data-slot="${s.i}" data-x="${s.x}" data-y="${s.y}"
+      style="left:${disp[s.i].x.toFixed(1)}%;top:${disp[s.i].y.toFixed(1)}%" data-slot="${s.i}" data-x="${s.x}" data-y="${s.y}"
       aria-label="${esc(POS_PT[s.pos] || s.pos)}: ${s.card ? esc(s.card.player_name) : 'vaga vazia'}">
       <span class="slot-dot">${s.card ? esc(initials(s.card.player_name)) : '＋'}</span>
       <span class="slot-name">${s.card ? esc(s.card.player_name.length <= 12 ? s.card.player_name : s.card.player_name.split(' ').slice(-1)[0]) : 'vazio'}</span>

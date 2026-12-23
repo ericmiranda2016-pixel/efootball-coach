@@ -132,7 +132,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v97"));
+  assert.ok(sw.includes("ef-coach-v98"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -826,4 +826,20 @@ test('kit gemini logo temas personalizacao', () => {
   assert.ok(html.includes('eFutCoach') && html.includes('efutcoach-crest'));
   assert.ok(html.includes('Prancheta') && html.includes('Ardósia') && html.includes('density-picker') && html.includes('motion-picker'));
   assert.ok(css.includes('data-density') && css.includes('data-motion="reduzido"'));
+});
+
+import { displayPositions } from '../engine/lineup.js';
+test('.98 aparencia acima da busca e pinos sem sobreposicao com/sem bola', () => {
+  const css = read('css/app.css');
+  // header cria stacking context acima do main: sheet nao fica atras da busca
+  assert.ok(css.includes('header{position:relative;z-index:35;overflow:visible}'));
+  assert.ok(css.includes('.aparencia-sheet{position:absolute;z-index:36;background:#152A21'));
+  // Rodri/Vieira colados (custom) afastam no render, nas duas fases, sem mutar salvo
+  const slots = [{pos:'DMF',x:46,y:56},{pos:'DMF',x:54,y:56},{pos:'GK',x:50,y:87}];
+  for (const phase of ['com','sem']) {
+    const d = displayPositions(slots, phase);
+    assert.ok(Math.abs(d[0].x - d[1].x) >= 17.5 || Math.abs(d[0].y - d[1].y) >= 13.5, phase);
+    assert.equal(d[2].y, 87);
+  }
+  assert.deepEqual(slots[0], {pos:'DMF',x:46,y:56});
 });

@@ -638,3 +638,10 @@ header p{min-width:0;flex:1 1 auto}
 .aparencia-sheet select{max-width:150px;min-width:0}
 img,select,input{max-width:100%}
 .grid,.pitch,.coach-panel,.weak-link{max-width:100%;overflow-x:clip}
+
+/* .98 defeitos verificacao: Aparencia opaco acima da busca; pinos afastados no render */
+header{position:relative;z-index:35;overflow:visible}
+main{position:relative;z-index:1}
+.aparencia-sheet{position:absolute;z-index:36;background:#152A21;box-shadow:0 16px 40px rgba(0,0,0,.55)}
+body[data-theme="noturno"] .aparencia-sheet{background:#121A16}
+body[data-theme="ardosia"] .aparencia-sheet{background:#262D31}

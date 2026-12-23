@@ -52,3 +52,35 @@ export function normalizeLineup(saved, formations) {
   return { formation: saved.formation, prev: null,
     slots: base.map(([pos, x, y], i) => ({ pos, x, y, cardId: saved.slots[i] || null })) };
 }
+// Posições de exibição no campinho: fase com/sem bola + afastamento de pinos
+// próximos (ex.: Rodri/Vieira colados numa formação livre). Só render:
+// não muta nem salva as posições do usuário. Pino ~64px de largura e ~70px
+// de altura num campo de ~358px => centros precisam de >=17,5% em x ou >=13,5% em y.
+export function displayPositions(slots, phase) {
+  const out = slots.map(s => ({ gk: s.pos === 'GK', x: clampPct(s.x, 10, 90),
+    y: clampPct(s.y + (s.pos === 'GK' ? 0 : phase === 'sem' ? 6 : phase === 'com' ? -4 : 0), 10, 88) }));
+  for (let iter = 0; iter < 80; iter++) {
+    let moved = false;
+    for (let i = 0; i < out.length; i++) for (let j = i + 1; j < out.length; j++) {
+      const a = out[i], b = out[j];
+      const dx = b.x - a.x, dy = b.y - a.y;
+      if (Math.abs(dx) >= 17.5 || Math.abs(dy) >= 13.5) continue;
+      moved = true;
+      const wa = a.gk ? 0 : b.gk ? 1 : 0.5, wb = b.gk ? 0 : a.gk ? 1 : 0.5;
+      // separa pelo eixo mais barato: dupla lado a lado abre em x,
+      // zagueiro sobre o goleiro sobe em y sem atravessar o campo
+      const sepX = () => { const push = 17.5 - Math.abs(b.x - a.x), dir = b.x >= a.x ? 1 : -1;
+        a.x = clampPct(a.x - dir * push * wa, 10, 90); b.x = clampPct(b.x + dir * push * wb, 10, 90); };
+      const sepY = () => { const py = 13.5 - Math.abs(b.y - a.y), dir = b.y >= a.y ? 1 : -1;
+        a.y = clampPct(a.y - dir * py * wa, 10, 88); b.y = clampPct(b.y + dir * py * wb, 10, 88); };
+      // eixo mais barato primeiro; se o clamp da borda travar, tenta o outro
+      if ((17.5 - Math.abs(dx)) / 17.5 <= (13.5 - Math.abs(dy)) / 13.5) { sepX();
+        if (Math.abs(b.x - a.x) < 17.5 && Math.abs(b.y - a.y) < 13.5) sepY();
+      } else { sepY();
+        if (Math.abs(b.x - a.x) < 17.5 && Math.abs(b.y - a.y) < 13.5) sepX();
+      }
+    }
+    if (!moved) break;
+  }
+  return out.map(({x,y}) => ({x,y}));
+}
