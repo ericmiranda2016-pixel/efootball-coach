@@ -215,6 +215,7 @@ function detailHTML(c) {
         <p class="hint" style="text-align:center;font-size:12px;margin:6px 0 0">Arte da carta no Lv1 (overall base). O máximo confirmado está no topo.</p>
         <p class="ficha-status ${st.ok ? 'micro-ok' : 'micro-pending'}">${esc(st.label)} · ${esc(st.detail)}</p>
         <div class="chip-row">${chips.map(x => `<span class="info-chip">${esc(x)}</span>`).join('')}</div>
+        <div id="simulator"></div>
         <div class="actions" id="squad-actions"></div>
         <div class="actions"><button class="btn" id="compare-toggle">Comparar carta</button><button class="btn" id="fav-toggle">☆ Favoritar</button></div>
         <div class="actions">
@@ -222,7 +223,6 @@ function detailHTML(c) {
           <input id="photo-input" type="file" accept="image/*" hidden>
           ${photo ? '<button class="btn" id="remove-photo">Remover foto</button>' : ''}
         </div>
-        <div id="simulator"></div>
       </section>
       <section data-fpanel="habilidades" hidden>${habilidadesHTML(c)}</section>
       <section data-fpanel="builds" hidden><div id="builds-panel"></div></section>

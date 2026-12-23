@@ -461,3 +461,8 @@ header p{flex-basis:auto;order:0;margin:0;font-size:11px;white-space:nowrap;over
 .ficha-status{margin:8px 0 4px}
 [data-fpanel="geral"] .actions{margin:6px 0}
 [data-fpanel="geral"] .actions .btn{min-height:40px}
+
+.ficha-card{width:92px}
+[data-fpanel="geral"]>p.hint{display:none}
+.chip-row{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
+.info-chip{white-space:nowrap}
