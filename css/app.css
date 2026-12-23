@@ -564,3 +564,7 @@ header{padding:10px 16px 6px;border-bottom:1px solid var(--chalk-line)}
 #tabs button{display:flex;align-items:center;justify-content:center;gap:6px}
 .dock-ico{margin-right:0}
 #tab-indicator{border-radius:4px!important}
+
+/* P4 treino */
+.prog-capsules button{min-height:44px;border:1px solid var(--chalk-line)}
+.skill-chip,.skill-row{border-bottom:1px solid var(--chalk-line);min-height:36px}
