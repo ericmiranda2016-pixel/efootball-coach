@@ -132,7 +132,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v77"));
+  assert.ok(sw.includes("ef-coach-v78"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -626,4 +626,9 @@ test('bug arraste: sem zoom toque duplo e sem rolagem', () => {
 test('coach selo acima recomendacao', () => {
   const js = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
   assert.ok(js.includes('acima da recomendação'));
+});
+
+test('backup importa check gameovr', () => {
+  const js = readFileSync(new URL('../engine/storage.js', import.meta.url), 'utf8');
+  assert.ok(js.includes('check:|gameovr:'));
 });
