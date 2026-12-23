@@ -132,7 +132,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v94"));
+  assert.ok(sw.includes("ef-coach-v95"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -818,4 +818,12 @@ test('gemini .94 campinho semaforo backup inicio', () => {
   assert.ok(!coach.includes("'GK',50,92"));
   assert.ok(app.includes("alerts.some(a => a.level === 'alerta')"));
   assert.ok(idx.includes('elenco-export') && idx.includes('Carregando maiores overalls'));
+});
+
+test('kit gemini logo temas personalizacao', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../css/app.css', import.meta.url), 'utf8');
+  assert.ok(html.includes('eFutCoach') && html.includes('efutcoach-crest'));
+  assert.ok(html.includes('Prancheta') && html.includes('Ardósia') && html.includes('density-picker') && html.includes('motion-picker'));
+  assert.ok(css.includes('data-density') && css.includes('data-motion="reduzido"'));
 });

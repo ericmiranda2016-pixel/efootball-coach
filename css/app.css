@@ -608,3 +608,12 @@ body.dragging{overflow:hidden;overscroll-behavior:none}
 .manager-photo{position:relative}
 .manager-photo .mgr-initials{position:absolute;inset:0;display:grid;place-items:center}
 .manager-photo img{position:relative;z-index:1}
+
+/* Kit Gemini .95: logo, temas, personalização, anti cara IA */
+.brand-crest{width:40px;height:40px;border-radius:4px;vertical-align:middle}
+body[data-theme="noturno"]{--board-deep:#0A0F0D;--board-surface:#121A16;--board-raised:#1A2620;--bg-app:#0A0F0D;--bg-surface:#121A16;--bg-elevated:#1A2620}
+body[data-theme="ardosia"]{--board-deep:#1C2124;--board-surface:#262D31;--board-raised:#313A3F;--bg-app:#1C2124;--bg-surface:#262D31;--bg-elevated:#313A3F;--brass:#C8A24A}
+body[data-density="compacta"] .grid{gap:6px} body[data-density="compacta"] .card{padding:6px}
+body[data-text="grande"]{font-size:17px}
+body[data-motion="reduzido"] *,body[data-motion="reduzido"] *::before,body[data-motion="reduzido"] *::after{transition-duration:.01ms!important;animation-duration:.01ms!important}
+.pitch .slot,.slot{border-radius:50%}

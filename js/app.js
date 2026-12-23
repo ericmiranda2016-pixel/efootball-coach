@@ -13,7 +13,7 @@ const $ = s => document.querySelector(s);
 const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 let cards = [], filter = 'all', styleNames = {}, photos = {}, thresholds = [], builds = {};
-let catalogRows = null, catalogShown = 24, squadRows = [], packView = null, managers = [], lineup = null, selectedSlot = null, justDragged = false, compareIds = [], settings = { theme: 'gramado', managerId: 'mikel-arteta-2026-11-12', managerStyleId: 'long_ball_counter', managerStyle: 'Contra-ataque com Bola Longa', managerProf: 90 }, favorites = [], savedFormations = []; // packView: {label, rows} // catálogo pesquisável + elenco do usuário (IndexedDB)
+let catalogRows = null, catalogShown = 24, squadRows = [], packView = null, managers = [], lineup = null, selectedSlot = null, justDragged = false, compareIds = [], settings = { theme: 'prancheta', density: 'confortavel', textSize: 'normal', motion: 'normal', managerId: 'mikel-arteta-2026-11-12', managerStyleId: 'long_ball_counter', managerStyle: 'Contra-ataque com Bola Longa', managerProf: 90 }, favorites = [], savedFormations = []; // packView: {label, rows} // catálogo pesquisável + elenco do usuário (IndexedDB)
 const TYPE_PT = { epic:'Epic', big_time:'Big Time', show_time:'Show Time', highlight:'Highlight', trending:'Trending', standard:'Standard', ballon_dor:'Bola de Ouro', featured:'Featured', legendary:'Legendary' };
 const POS_PT = { GK:'GOL', RB:'LD', LB:'LE', CB:'ZAG', DMF:'VOL', CMF:'MLG', AMF:'MAT', SS:'SA', CF:'CA', RWF:'PD', LWF:'PE', RMF:'MD', LMF:'ME' };
 const ATTR_PT = { attacking_awareness:'Consciência Ofensiva', ball_control:'Controle de Bola', dribbling:'Drible', tight_possession:'Condução Firme', low_pass:'Passe Rasteiro', lofted_pass:'Passe Alto', finishing:'Finalização', heading:'Cabeçada', set_piece_taking:'Bola Parada', curl:'Efeito', speed:'Velocidade', acceleration:'Aceleração', kicking_power:'Força do Chute', jumping:'Impulsão', physical_contact:'Contato Físico', balance:'Equilíbrio', stamina:'Resistência', defensive_awareness:'Consciência Defensiva', tackling:'Desarme', aggression:'Agressividade', defensive_engagement:'Engajamento Defensivo', gk_awareness:'Consciência de Goleiro', gk_catching:'Defesa de Goleiro', gk_clearing:'Espalma de Goleiro', gk_reflexes:'Reflexos de Goleiro', gk_reach:'Alcance de Goleiro' };
@@ -761,7 +761,7 @@ function bindPitchDrag(pitchEl) {
   pitchEl.addEventListener('pointerup', () => finish(true));
   pitchEl.addEventListener('pointercancel', () => finish(false));
 }
-function applyTheme(theme) { document.body.dataset.theme = theme || 'gramado'; }
+function applyTheme(theme) { document.body.dataset.theme = ({gramado:'prancheta',giz:'ardosia'})[theme] || theme || 'prancheta'; document.body.dataset.density = settings.density || 'confortavel'; document.body.dataset.text = settings.textSize || 'normal'; document.body.dataset.motion = settings.motion || 'normal'; }
 let squadDetailsLoaded = false;
 function renderLineup() {
   if (!squadDetailsLoaded && squadRows.length) {
@@ -959,8 +959,12 @@ async function boot() {
     if (pr != null) { settings.managerProf = pr; settings.managerStyle = styleNamePt(settings.managerStyleId); settings.managerId = currentManager().manager_id; } }
   applyTheme(settings.theme);
   const themeSel = $('#theme-picker');
-  if (themeSel) { themeSel.value = settings.theme;
+  if (themeSel) { themeSel.value = ({gramado:'prancheta',giz:'ardosia'})[settings.theme] || settings.theme;
     themeSel.addEventListener('change', async () => { settings.theme = themeSel.value; applyTheme(settings.theme); await storage.put('settings:v1', settings); }); }
+  for (const [id, key] of [['density-picker','density'],['text-picker','textSize'],['motion-picker','motion']]) {
+    const el = $('#'+id); if (!el) continue; el.value = settings[key] || el.value;
+    el.addEventListener('change', async () => { settings[key] = el.value; applyTheme(settings.theme); await storage.put('settings:v1', settings); });
+  }
   const doExport = async () => { const all = await storage.exportAll(); const blob = new Blob([JSON.stringify(all, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'efootball-coach-backup.json'; a.click(); URL.revokeObjectURL(a.href); };
   $('#elenco-export')?.addEventListener('click', doExport);
   $('#elenco-import')?.addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; try { await storage.importAll(JSON.parse(await f.text())); location.reload(); } catch { $('#elenco-msg').textContent = 'Arquivo inválido — nada foi importado.'; } });

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="eFutCoach crest">
+  <rect width="48" height="48" rx="4" fill="#0E1B16"/>
+  <rect x="17" y="4" width="14" height="6" rx="1" fill="#C8A24A"/>
+  <path d="M9 10 H39 L42 25 C40 35 32 41 24 44 C16 41 8 35 6 25 Z" fill="#0E1B16" stroke="#F1EFE6" stroke-width="2.4" stroke-linejoin="miter"/>
+  <line x1="9" y1="25" x2="39" y2="25" stroke="#F1EFE6" stroke-width="1.5"/>
+  <circle cx="24" cy="25" r="6.5" fill="none" stroke="#F1EFE6" stroke-width="1.5"/>
+  <line x1="16" y1="33" x2="31" y2="17" stroke="#C8A24A" stroke-width="2.5"/>
+  <polygon points="33,15 26,16.5 31.5,22" fill="#C8A24A"/>
+</svg>
