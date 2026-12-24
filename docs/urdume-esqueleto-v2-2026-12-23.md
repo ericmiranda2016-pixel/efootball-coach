@@ -1,0 +1,79 @@
+# Urdume — Esqueleto v2 (revisão Claude) — 2026-12-23
+
+**Documento de contexto** (fonte da verdade) + **prompt executor** no fim.
+Fonte analisada: `esqueleto-efutcoach-v2.pdf` (Claude, base .112 `3d1a12a`).
+**Trava: nada publica sem prova + informe + "pode subir" do Eric.** Exceção
+histórica de codificar/subir sem pedir permissão fica suspensa neste pacote
+pelo portão do Urdume que o próprio Eric pediu em 23/12 21:26.
+
+## Conferência afirmação × código (23/12, base .112 local)
+
+| Afirmação do PDF | Veredito | Evidência |
+|---|---|---|
+| app.js 1.797 linhas, engine 15 módulos | Confere (17 arquivos em engine/) | `wc -l`: app.js 1797 |
+| **Crítico: backup adulterado executa código** (`photo:<id>` sem escape no `src`) | **Confere** | `cardArt` e `detailHTML` interpolam `photos[id]` direto em `src="${...}"` sem `esc()`; `storage.importAll` valida só a chave e tamanho ≤2 MB, não o valor. Foto legítima é `data:image/...` (canvas) |
+| Posição lida 1 vez, 1 limiar; vaga descartada se falhar | **Confere** | `scanBadges`: `posText` lido uma vez fora do loop de limiares; `parseBadgeOcr` retorna null sem posição válida → `if (!resolved) continue` descarta mesmo com overall certo. PDF mediu 23 achados / 16 lidos no print do Eric (medição dele, não reproduzi) |
+| Testes conferem texto do código-fonte | Confere em parte | 41 `readFileSync` em tests/engine.test.js; suíte 96/96 verde (rodei). Não contei 206 linhas — ordem de grandeza plausível, número exato **não verifiquei** |
+| boot() sem proteção deixa app vazio | Confere em parte | `boot()` sem catch: `data/index.json`, `individual_styles.json` e boxes sem try; thresholds/managers/tactical/catalog têm try. Falha nos 3 primeiros = tela vazia sem aviso |
+| importAll grava chave a chave | Confere | loop com `await storage.put` por chave; erro no meio = parcial. Agravante: mensagem diz "nada foi importado" mesmo se parte gravou |
+| migrations.js 6 linhas, só carimba | Confere | arquivo inteiro lido |
+| renderLineup 242 / renderSimulator 222 / ocrPrint 152 linhas | Confere aprox. | ocrPrint 1227–~1378; funções grandes, fato |
+| scanBadges: 2º break cobre o 1º | Confere | os dois `if` de break no loop de limiares; o segundo é redundante |
+| Passo "nomes imagem inteira" roda sempre | Confere | após scanBadges/scanLandscape, sempre lê nomes na imagem inteira — tempo gasto à toa quando o selo já leu |
+| Tesseract de CDN fora do cache | Confere | jsDelivr em app.js:1149; sw.js não cacheia cross-origin (só boooost.jp). 1ª leitura exige internet; offline completo não existe |
+| ADR-001 opção B (módulos ES sem build) | **Decisão do Eric** | Recomendação coerente com custo zero/sem framework; não executar sem OK dele |
+| Limites: não revisou ficha/simulador/ímpetos/dados; nada em iPhone | Honesto | registrado; prova no aparelho continua pendente |
+
+Divergência de prioridade com o estado atual: o PDF põe a falha do backup
+(passo 1) antes do leitor (passo 2). Concordo — é defeito de segurança
+provado no código, correção pequena, e não depende de prova no aparelho.
+O leitor continua travado no portão P2 do pacote
+`urdume-leitor-print-2026-12-23.md` (prova .112 no iPhone + 2 prints).
+
+## Pacotes de execução (um por vez, portão entre eles)
+
+| # | Pacote | Pronto quando | Portão |
+|---|---|---|---|
+| E1 ✅ .113 | Fechar XSS do backup: foto só `data:image/`, validar formato por chave no importAll, `esc()` nos dois `src` | Backup malicioso de teste não executa nem grava; teste que falha antes; suíte verde | Informe + OK Eric p/ publicar |
+| E2 | Leitor: votar posição entre limiares + manter vaga com overall sem posição ("escolha a posição") | ≥21/23 sem posição errada no print conhecido + 2 prints (aceite do pacote do leitor) | **Bloqueado**: prova .112 no iPhone primeiro (P2) |
+| E3 | Testes de tela 390px (4 abas, sem rolagem lateral, sem undefined/NaN) | Roteiro executável repetível; apagar teste de texto só quando coberto | Ferramenta nova = veto+OK Eric (sem instalar nada sem ele) |
+| E4 ✅ .114 | boot com tela "não carregou, tentar de novo" + importAll tudo-ou-nada (validar antes, 1 transação) | Simular falha de rede e arquivo ruim; elenco intacto | Informe + OK |
+| E5 | Dividir app.js em módulos ES (ADR B), 1 arquivo por publicação, sem mudar comportamento | Testes iguais antes/depois; sw.js atualizado junto | **Decisão Eric** (ADR-001) antes |
+| E6 | Glossário/textos.js → tokens/componentes → telas (passos 6–8 do PDF) | Eric aprova lista; ação principal sem rolar | Prévia visual + OK por tela |
+| E7 | Banco 1 toque (C1), Coach time inteiro (C2), versão por rosto/fundo, offline completo (Tesseract no cache) | Critérios dos pacotes C1/C2 e do leitor | Depois de E1–E4 |
+
+Fora de escopo até decisão: framework/build (opção C), servidor, login.
+
+## Prompt executor (gerado deste documento — passo atual: E1)
+```
+PAPEL: revisor sênior — achar onde quebra, não aprovar.
+CONTEXTO: leia ~/workspace/efootball-coach/docs/urdume-esqueleto-v2-2026-12-23.md
+inteiro; baseline base 2026-12-23.112, suíte 96/96.
+TAREFA (uma só): pacote E1 — fechar a falha do backup. Antes de mudar,
+diga o que o código faz hoje (cardArt/detailHTML src sem esc, importAll
+sem validar valor) e o que vai mudar, em até 5 linhas + o que NÃO mexe.
+PASSOS: 1 reproduzir com backup malicioso de teste (photo: com payload)
+2 teste que falha antes 3 menor mudança na causa: foto só data:image/,
+validar formato por chave, esc() nos src 4 mesmo erro em outros pontos
+(build:/settings:/lineup: vindos de backup) 5 suíte verde + validate-data
+NÃO TOCAR: leitor de print (portão P2), dados salvos do Eric, nomes do
+jogo, motor coach/encaixe, visual.
+PARAR E PERGUNTAR se: a correção exigir mudar formato salvo ou publicar.
+PROIBIDO: publicar sem informe + "pode subir" do Eric; número inventado;
+declarar seguro sem o teste malicioso rodando.
+SAÍDA: testado (saída) / lido no código / hipótese; riscos e como
+desfazer (revert); próximo portão.
+```
+
+
+## Estado 23/12 22:26 (Eric: "Pode continuar o processo")
+- E1 publicado .113 e verificado no publicado. E4 executado e publicado .114:
+  importAll tudo-ou-nada (planImport valida antes, 1 transação, recusadas
+  contadas e avisadas; arquivo sem chave válida grava nada), boot().catch com
+  tela "Não carregou / Tentar de novo". Suíte 98/98, validate-data válido.
+- E2 segue **bloqueado**: prova do leitor no iPhone + 2 prints (portão P2).
+- E3 bloqueado: ferramenta de teste de tela = veto+OK do Eric.
+- E5 bloqueado: decisão ADR-001 opção B. E6: prévia+OK por tela. E7 depois.
+- Próximo passo destravável sem aparelho: nenhum pacote inteiro; aguardar
+  prova/prints ou decisão ADR/ferramenta. Prompt executor do próximo passo
+  = E2, gerado no pacote do leitor (P2).

@@ -678,8 +678,8 @@ function renderSimulator(c) {
       const f = e.target.files[0]; if (!f) return;
       try {
         const obj = JSON.parse(await f.text());
-        await storage.importAll(obj);
-        for (const [k, v] of Object.entries(obj)) {
+        const res = await storage.importAll(obj);
+        for (const [k, v] of res.entries) {
           if (k.startsWith('photo:')) photos[k.slice(6)] = v;
           if (k.startsWith('build:')) builds[k.slice(6)] = v;
         }
@@ -1672,7 +1672,7 @@ async function boot() {
   const doExport = async () => { const all = await storage.exportAll(); const blob = new Blob([JSON.stringify(all, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'efootball-coach-backup.json'; a.click(); URL.revokeObjectURL(a.href); };
   $('#elenco-export')?.addEventListener('click', doExport);
   $('#print-import')?.addEventListener('change', e => { startPrintImport(e.target.files[0]); e.target.value = ''; });
-  $('#elenco-import')?.addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; try { await storage.importAll(JSON.parse(await f.text())); location.reload(); } catch { $('#elenco-msg').textContent = 'Arquivo inválido — nada foi importado.'; } });
+  $('#elenco-import')?.addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; try { const res = await storage.importAll(JSON.parse(await f.text())); if (res.skipped) { $('#elenco-msg').textContent = res.imported + ' item(ns) importado(s); ' + res.skipped + ' recusado(s) por formato inválido. Recarregando…'; setTimeout(() => location.reload(), 1800); } else location.reload(); } catch (err) { $('#elenco-msg').textContent = err?.message || 'Arquivo inválido — nada foi importado.'; } });
   render(); renderLineup(); renderTools();
   try {
     const cat = await (await fetch('data/catalog_index.json')).json();
@@ -1794,4 +1794,9 @@ if ('serviceWorker' in navigator) {
     setInterval(checkUpdate, 5 * 60 * 1000);
   }).catch(() => {});
 }
-boot();
+// E4 (.114): falha de rede/dado no boot mostra saída, nunca tela vazia muda.
+boot().catch(() => {
+  const host = $('#discovery') || document.querySelector('main');
+  if (host) host.innerHTML = '<p class="hint" role="alert">Não carregou — pode ser a conexão. Seu elenco salvo neste aparelho não foi apagado.</p><button class="btn primary" type="button" onclick="location.reload()">Tentar de novo</button>';
+  const dv = $('#data-version'); if (dv) dv.textContent = 'não carregou';
+});

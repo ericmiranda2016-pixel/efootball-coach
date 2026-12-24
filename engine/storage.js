@@ -15,6 +15,7 @@ async function tx(mode, fn) {
     const out = fn(t.objectStore(STORE));
     t.oncomplete = () => res(out?.result);
     t.onerror = () => rej(t.error);
+    t.onabort = () => rej(t.error || new Error('transação abortada'));
   });
 }
 // E1 (.113): backup e entrada externa — validar formato por chave antes de gravar.
@@ -29,6 +30,15 @@ export function validBackupEntry(k, v) {
   if (/^(lineup:v1|settings:v1|skills:v1|coach-memory:v1)$/.test(k)) return isObj(v);
   return false;
 }
+export function planImport(obj) {
+  if (!isObj(obj)) throw new Error('Arquivo inválido — nada foi importado.');
+  const entries = [], skippedKeys = [];
+  for (const [k, v] of Object.entries(obj)) {
+    if (validBackupEntry(k, v)) entries.push([k, v]); else skippedKeys.push(k);
+  }
+  if (!entries.length) throw new Error('Arquivo inválido — nenhuma chave reconhecida, nada foi importado.');
+  return { entries, skipped: skippedKeys.length, skippedKeys };
+}
 export const storage = {
   get: (key) => tx('readonly', s => s.get(key)),
   put: (key, value) => tx('readwrite', s => s.put(value, key)),
@@ -41,10 +51,11 @@ export const storage = {
       cur.onerror = () => rej(cur.error);
     });
   },
+  // E4 (.114): tudo-ou-nada — valida tudo antes, grava numa transação só.
+  // Arquivo sem nenhuma chave válida = erro e nada grava; recusadas são contadas.
   async importAll(obj) {
-    for (const [k, v] of Object.entries(obj || {})) {
-      if (!validBackupEntry(k, v)) continue;
-      await storage.put(k, v);
-    }
+    const plan = planImport(obj);
+    await tx('readwrite', s => { for (const [k, v] of plan.entries) s.put(v, k); });
+    return { imported: plan.entries.length, skipped: plan.skipped, entries: plan.entries };
   }
 };
