@@ -165,3 +165,14 @@ desfazer (revert); próximo portão.
   e aceite do leitor (≥21/23 + 2 prints) seguem pendentes.
 - Próxima fatia (.122): E5 próxima extração pura (VIEWS) ou E6/E7
   com defeito provado — uma por publicação, sem esperar pedido.
+
+## Estado 23/12 23:19 (sequência sem pedir) — base .122
+- E5 (8ª fatia): `VIEWS` saiu do app.js (1745→1744 linhas) para
+  `js/textos.js`, valores e ordem idênticos, testado direto: ordem
+  do dock travada e conferida contra abas/seções do index.html
+  (índice = dock, deslize lateral e --tab-i).
+- Suíte 106/106 (teste .122 falhou antes), validate-data válido,
+  screen-check verde. Visual/comportamento iguais; prova no iPhone
+  e aceite do leitor (≥21/23 + 2 prints) seguem pendentes.
+- Próxima fatia (.123): E5 derivação pura `ATTR_CAT` (de CATEGORIES)
+  para util testável, ou E6/E7 com defeito provado — uma por publicação.

@@ -13,7 +13,7 @@ import { prioritize, recordOutcome } from '../engine/coach-ai.js';
 import { matchPrintText, planPrintImport, pruneLineup, visiblePilotCards, parsePosOverallPairs, matchPosOverallSlots, pairOcrWords, formatOcrDiagnostic } from '../engine/squad-import.js';
 import { findBadgeGroups, voteBadgeGroups, badgeCropRects, yellowMask, whiteMask, WHITE_THRESHOLDS, YELLOW_THRESHOLDS, parseBadgeOcr, resolveBadgeVotes, missingStarterSlot, signatureFromPixels, matchPrintMemory } from '../engine/print-reader.js';
 import { TEAM_STYLES, styleNamePt, styleIdFromPt, findManager, managerProficiency, bestManagerStyle } from '../engine/managers.js';
-import { TYPE_PT, POS_PT, ATTR_PT, GROUPS, MINI, CAT_SHORT, SKILL_GROUPS, BASIC_BOOSTERS, DETAIL_ATTRS } from './textos.js';
+import { TYPE_PT, POS_PT, ATTR_PT, GROUPS, MINI, CAT_SHORT, SKILL_GROUPS, BASIC_BOOSTERS, DETAIL_ATTRS, VIEWS } from './textos.js';
 import { norm, esc, tier, initials, prettyVersion, fichaStatus, groupDiagAlerts, groupOpportunities } from './util.js';
 const $ = s => document.querySelector(s);
 // Trava o fundo com a ficha aberta: iOS ignora overflow:hidden no body,
@@ -1642,7 +1642,6 @@ async function boot() {
 // protegido entre páginas. O gesto só vale dentro de <main> (carta hero e
 // folha da ficha vivem fora, então nunca brigam), fora de campos de texto,
 // longe das bordas (gesto do sistema) e com intenção horizontal clara.
-const VIEWS = ['catalogo', 'elenco', 'time', 'ferramentas'];
 let currentView = 'catalogo';
 function setView(view, dir = 0) {
   if (!VIEWS.includes(view)) return;

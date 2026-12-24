@@ -44,3 +44,9 @@ export const BASIC_BOOSTERS = [
 // saiu do app.js, valores e ordem iguais). A ordem e o contrato:
 // indice i do fragmento = DETAIL_ATTRS[i]; nao reordenar.
 export const DETAIL_ATTRS = ['attacking_awareness','ball_control','dribbling','tight_possession','low_pass','lofted_pass','finishing','heading','set_piece_taking','curl','speed','acceleration','kicking_power','jumping','physical_contact','balance','stamina','defensive_awareness','tackling','defensive_engagement','aggression','gk_awareness','gk_catching','gk_clearing','gk_reflexes','gk_reach'];
+
+// Areas do app na ordem do dock (E5 .122: saiu do app.js, valores e
+// ordem iguais). A ordem e o contrato: indice = posicao no dock,
+// direcao do deslize lateral e --tab-i do indicador; nao reordenar
+// sem mudar index.html junto.
+export const VIEWS = ['catalogo', 'elenco', 'time', 'ferramentas'];
