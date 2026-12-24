@@ -39,10 +39,26 @@ export function planImport(obj) {
   if (!entries.length) throw new Error('Arquivo inválido — nenhuma chave reconhecida, nada foi importado.');
   return { entries, skipped: skippedKeys.length, skippedKeys };
 }
+// E7 (.127): falha ao salvar avisa — nunca some em silêncio. Antes, um
+// put recusado (armazenamento cheio) virava rejeição sem dono ou era
+// engolido por catch {} do chamador: a tela dizia "salva ✓" e o dado
+// sumia ao recarregar. O gancho mora na causa (toda escrita passa aqui);
+// o erro continua sendo lançado para quem chamou não afirmar sucesso.
+let writeErrorHandler = null;
+export function setStorageErrorHandler(fn) { writeErrorHandler = typeof fn === 'function' ? fn : null; }
+export function storageErrorMessage(err) {
+  if (err?.name === 'QuotaExceededError')
+    return 'Armazenamento cheio neste aparelho — não salvou. Exporte um backup (Elenco), libere espaço e tente de novo.';
+  return 'Não salvou neste aparelho. Exporte um backup (Elenco) e tente de novo.';
+}
+function notifyWriteError(err) {
+  try { writeErrorHandler?.(storageErrorMessage(err)); } catch { /* aviso nunca quebra a escrita */ }
+  throw err;
+}
 export const storage = {
   get: (key) => tx('readonly', s => s.get(key)),
-  put: (key, value) => tx('readwrite', s => s.put(value, key)),
-  remove: (key) => tx('readwrite', s => s.delete(key)),
+  put: (key, value) => tx('readwrite', s => s.put(value, key)).catch(notifyWriteError),
+  remove: (key) => tx('readwrite', s => s.delete(key)).catch(notifyWriteError),
   async exportAll() {
     const db = await open();
     return new Promise((res, rej) => {
@@ -55,7 +71,7 @@ export const storage = {
   // Arquivo sem nenhuma chave válida = erro e nada grava; recusadas são contadas.
   async importAll(obj) {
     const plan = planImport(obj);
-    await tx('readwrite', s => { for (const [k, v] of plan.entries) s.put(v, k); });
+    await tx('readwrite', s => { for (const [k, v] of plan.entries) s.put(v, k); }).catch(notifyWriteError);
     return { imported: plan.entries.length, skipped: plan.skipped, entries: plan.entries };
   }
 };

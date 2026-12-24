@@ -1,6 +1,6 @@
 import { frameClass, artUrl } from '../engine/media.js';
 import { CATEGORIES, CATEGORY_MAX, allocationCost, categoryCost, levelCost, effectiveAttributes, estimateOverall, estimateLevel } from '../engine/progression.js';
-import { storage } from '../engine/storage.js';
+import { storage, setStorageErrorHandler } from '../engine/storage.js';
 import { searchCatalog, rowToCard, addToSquad, removeFromSquad, inSquad } from '../engine/catalog.js';
 import { trending, recentPacks, formatPackDate } from '../engine/discovery.js';
 import { suggestBuild } from '../engine/roles.js';
@@ -16,6 +16,13 @@ import { TEAM_STYLES, styleNamePt, styleIdFromPt, findManager, managerProficienc
 import { TYPE_PT, POS_PT, ATTR_PT, GROUPS, MINI, CAT_SHORT, SKILL_GROUPS, BASIC_BOOSTERS, DETAIL_ATTRS, VIEWS } from './textos.js';
 import { norm, esc, tier, initials, prettyVersion, fichaStatus, groupDiagAlerts, groupOpportunities, attrCategoryMap, defaultSettings } from './util.js';
 const $ = s => document.querySelector(s);
+// E7 (.127): salvar que falha aparece na tela, em qualquer aba/ficha.
+setStorageErrorHandler(text => {
+  const box = $('#storage-alert'), label = $('#storage-alert-text');
+  if (!box || !label) return;
+  label.textContent = text; box.hidden = false;
+});
+$('#storage-alert-close')?.addEventListener('click', () => { $('#storage-alert').hidden = true; });
 // Trava o fundo com a ficha aberta: iOS ignora overflow:hidden no body,
 // entao fixa o body na posicao atual e restaura ao fechar.
 let lockedScrollY = null;

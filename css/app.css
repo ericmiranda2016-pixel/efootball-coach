@@ -888,3 +888,8 @@ html{scroll-padding-bottom:124px}
 /* .112 leitor por selo: trocar posicao lida sem estourar a linha */
 .print-pos-label{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:.85rem}
 .print-pos-label select{min-height:44px;font-size:16px;max-width:100%}
+
+/* .127 E7: aviso de falha ao salvar (acima do dock, sem cobrir a acao) */
+#storage-alert{position:fixed;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:61;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#2A1710;border:1px solid var(--sem-err,#F07E6F);border-radius:14px;padding:10px 12px;box-shadow:0 12px 32px rgba(0,0,0,.5);font-size:14px;font-weight:700}
+#storage-alert[hidden]{display:none}
+#storage-alert button{min-height:44px;flex:0 0 auto}

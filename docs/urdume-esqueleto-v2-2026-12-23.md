@@ -220,3 +220,17 @@ desfazer (revert); próximo portão.
 - Suíte 110/110 (teste .126 falhou antes), validate-data válido,
   screen-check verde. Prova no iPhone e aceite do leitor pendentes.
 - Próxima: E7 próxima fatia com defeito provado ou E6 próxima tela.
+
+## Estado 23/12 23:32 (sequência E6/E7) — base .127
+- E7 (salvar sem silêncio): falha de escrita no IndexedDB (ex.:
+  armazenamento cheio) agora avisa na tela em qualquer aba/ficha
+  ("não salvou" + exportar backup/liberar espaço), ligada na causa
+  em `engine/storage.js` (put/remove/importAll), inclusive onde o
+  chamador engolia o erro com `catch {}`. O erro continua lançado:
+  ninguém afirma "salva ✓" depois de falhar. Antes a tela podia
+  dizer salva e o dado sumia ao recarregar.
+- Suíte 111/111 (teste .127 falhou antes; escrita que falha dispara
+  o aviso e rejeita), validate-data válido, screen-check verde.
+  Prova no iPhone e aceite do leitor (≥21/23 + 2 prints) pendentes.
+- Próxima: E6 próxima tela ou E7 com defeito provado (ex.: apagar
+  build/formação sem confirmação; toque duplo salva duplicado).
