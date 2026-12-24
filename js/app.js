@@ -14,7 +14,7 @@ import { matchPrintText, planPrintImport, pruneLineup, visiblePilotCards, parseP
 import { findBadgeGroups, voteBadgeGroups, badgeCropRects, yellowMask, whiteMask, WHITE_THRESHOLDS, YELLOW_THRESHOLDS, parseBadgeOcr, resolveBadgeVotes, missingStarterSlot, signatureFromPixels, matchPrintMemory } from '../engine/print-reader.js';
 import { TEAM_STYLES, styleNamePt, styleIdFromPt, findManager, managerProficiency, bestManagerStyle } from '../engine/managers.js';
 import { TYPE_PT, POS_PT, ATTR_PT, GROUPS, MINI, CAT_SHORT, SKILL_GROUPS, BASIC_BOOSTERS, DETAIL_ATTRS, VIEWS } from './textos.js';
-import { norm, esc, tier, initials, prettyVersion, fichaStatus, groupDiagAlerts, groupOpportunities, attrCategoryMap } from './util.js';
+import { norm, esc, tier, initials, prettyVersion, fichaStatus, groupDiagAlerts, groupOpportunities, attrCategoryMap, defaultSettings } from './util.js';
 const $ = s => document.querySelector(s);
 // Trava o fundo com a ficha aberta: iOS ignora overflow:hidden no body,
 // entao fixa o body na posicao atual e restaura ao fechar.
@@ -36,7 +36,7 @@ function unlockBodyScroll() {
   window.scrollTo(0, y);
 }
 let cards = [], filter = 'all', styleNames = {}, photos = {}, thresholds = [], builds = {}, tacticalRules = null, skillCounts = {}, coachMemory = {}, printMemory = [], skillCat = 'todos';
-let catalogRows = null, catalogShown = 24, squadRows = [], removedPilot = [], printDraft = null, packView = null, managers = [], lineup = null, selectedSlot = null, justDragged = false, compareIds = [], settings = { theme: 'prancheta', density: 'confortavel', textSize: 'normal', motion: 'normal', logo: 'completa', pitchPattern: 'vertical', pinStyle: 'overall', ballPhase: 'com', managerId: 'mikel-arteta-2026-11-12', managerStyleId: 'long_ball_counter', managerStyle: 'Contra-ataque', managerProf: 90 }, favorites = [], savedFormations = []; // packView: {label, rows} // catálogo pesquisável + elenco do usuário (IndexedDB)
+let catalogRows = null, catalogShown = 24, squadRows = [], removedPilot = [], printDraft = null, packView = null, managers = [], lineup = null, selectedSlot = null, justDragged = false, compareIds = [], settings = defaultSettings(), favorites = [], savedFormations = []; // packView: {label, rows} // catálogo pesquisável + elenco do usuário (IndexedDB)
 const styleName = id => id ? (styleNames[id] || id) : 'a confirmar';
 const currentManager = () => findManager(managers, settings.managerId) || managers[0] || null;
 const managerOptions = sel => managers.map(m => { const b = bestManagerStyle(m); return `<option value="${esc(m.manager_id)}" ${sel === m.manager_id ? 'selected' : ''}>${esc(m.name)} · ${esc(b?.name_pt || '')} ${b?.proficiency ?? 'a confirmar'}</option>`; }).join('');

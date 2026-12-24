@@ -48,3 +48,10 @@ export function attrCategoryMap(categories) {
   for (const cat of categories || []) for (const a of cat.attrs || []) map[a] = cat.id;
   return map;
 }
+// E5 .124: padroes de settings (aparencia + tecnico). Copia nova a
+// cada chamada: o app muta settings, o padrao nao pode ser poluido.
+// Valores identicos aos que viviam inline no app.js; settings salvo
+// continua vencendo no merge do boot (formato intacto).
+export function defaultSettings() {
+  return { theme: 'prancheta', density: 'confortavel', textSize: 'normal', motion: 'normal', logo: 'completa', pitchPattern: 'vertical', pinStyle: 'overall', ballPhase: 'com', managerId: 'mikel-arteta-2026-11-12', managerStyleId: 'long_ball_counter', managerStyle: 'Contra-ataque', managerProf: 90 };
+}

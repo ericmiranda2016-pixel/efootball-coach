@@ -187,3 +187,14 @@ desfazer (revert); próximo portão.
   e aceite do leitor (≥21/23 + 2 prints) seguem pendentes.
 - Próxima fatia (.124): E5 próxima extração pura ou E6/E7 com
   defeito provado — uma por publicação, sem esperar pedido.
+
+## Estado 23/12 23:25 (sequência sem pedir) — base .124
+- E5 (10ª fatia): padrões de `settings` saíram do app.js para
+  `defaultSettings()` puro em `js/util.js`, valores idênticos,
+  testado direto: cópia nova a cada chamada (mutar settings no app
+  não polui o padrão), merge do settings salvo intacto.
+- Suíte 108/108 (teste .124 falhou antes), validate-data válido,
+  screen-check verde. Visual/comportamento iguais; prova no iPhone
+  e aceite do leitor (≥21/23 + 2 prints) seguem pendentes.
+- Próxima fatia (.125): E5 próxima extração pura (ex.: mapa de tema
+  legado duplicado) ou E6/E7 com defeito provado — uma por publicação.
