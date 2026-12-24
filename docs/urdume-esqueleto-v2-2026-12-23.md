@@ -176,3 +176,14 @@ desfazer (revert); próximo portão.
   e aceite do leitor (≥21/23 + 2 prints) seguem pendentes.
 - Próxima fatia (.123): E5 derivação pura `ATTR_CAT` (de CATEGORIES)
   para util testável, ou E6/E7 com defeito provado — uma por publicação.
+
+## Estado 23/12 23:22 (sequência sem pedir) — base .123
+- E5 (9ª fatia): derivação `ATTR_CAT` saiu do app.js (1744→1743
+  linhas) para `attrCategoryMap` puro em `js/util.js`, testado
+  direto: todo atributo aponta p/ sua categoria, entrada vazia
+  não quebra, sem derivação duplicada no app.
+- Suíte 107/107 (teste .123 falhou antes), validate-data válido,
+  screen-check verde. Visual/comportamento iguais; prova no iPhone
+  e aceite do leitor (≥21/23 + 2 prints) seguem pendentes.
+- Próxima fatia (.124): E5 próxima extração pura ou E6/E7 com
+  defeito provado — uma por publicação, sem esperar pedido.

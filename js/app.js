@@ -14,7 +14,7 @@ import { matchPrintText, planPrintImport, pruneLineup, visiblePilotCards, parseP
 import { findBadgeGroups, voteBadgeGroups, badgeCropRects, yellowMask, whiteMask, WHITE_THRESHOLDS, YELLOW_THRESHOLDS, parseBadgeOcr, resolveBadgeVotes, missingStarterSlot, signatureFromPixels, matchPrintMemory } from '../engine/print-reader.js';
 import { TEAM_STYLES, styleNamePt, styleIdFromPt, findManager, managerProficiency, bestManagerStyle } from '../engine/managers.js';
 import { TYPE_PT, POS_PT, ATTR_PT, GROUPS, MINI, CAT_SHORT, SKILL_GROUPS, BASIC_BOOSTERS, DETAIL_ATTRS, VIEWS } from './textos.js';
-import { norm, esc, tier, initials, prettyVersion, fichaStatus, groupDiagAlerts, groupOpportunities } from './util.js';
+import { norm, esc, tier, initials, prettyVersion, fichaStatus, groupDiagAlerts, groupOpportunities, attrCategoryMap } from './util.js';
 const $ = s => document.querySelector(s);
 // Trava o fundo com a ficha aberta: iOS ignora overflow:hidden no body,
 // entao fixa o body na posicao atual e restaura ao fechar.
@@ -188,8 +188,7 @@ function attrRows(c, keys) {
 // Visão geral/Habilidades/Builds, atributos em 2 colunas coloridos por faixa,
 // cápsulas de progressão + barra PTS fixa, ajuste tocando no atributo.
 // Identidade própria (verde-gramado/giz/latão); método adotado, marca não.
-const ATTR_CAT = {};
-for (const cat of CATEGORIES) for (const a of cat.attrs) ATTR_CAT[a] = cat.id;
+const ATTR_CAT = attrCategoryMap(CATEGORIES);
 function detailHTML(c) {
   const photo = photos[c.card_id];
   const pos = esc(POS_PT[c.position_main] || c.position_main || '');

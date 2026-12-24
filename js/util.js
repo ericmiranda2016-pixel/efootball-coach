@@ -41,3 +41,10 @@ export function groupOpportunities(opps) {
   }
   return [...groups.entries()].map(([name, items]) => ({ name, items }));
 }
+// E5 .123: atributo -> categoria de progressao (toque no atributo da
+// ficha abre a capsula certa). Puro, sem DOM.
+export function attrCategoryMap(categories) {
+  const map = {};
+  for (const cat of categories || []) for (const a of cat.attrs || []) map[a] = cat.id;
+  return map;
+}
