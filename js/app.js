@@ -73,7 +73,7 @@ function miniHTML(c) {
   return `<div class="mini">${items.map(([k,label]) => `<span>${label} <b class="t${tier(a[k])}">${a[k]}</b></span>`).join('')}</div>`;
 }
 function cardArt(c) {
-  if (photos[c.card_id]) return `<img class="card-art" src="${photos[c.card_id]}" alt="" loading="lazy">`;
+  if (photos[c.card_id]) return `<img class="card-art" src="${esc(photos[c.card_id])}" alt="" loading="lazy">`;
   const url = artUrl(c);
   return url ? `<img class="card-art" src="${url}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : '';
 }
@@ -225,7 +225,7 @@ function detailHTML(c) {
   const pos = esc(POS_PT[c.position_main] || c.position_main || '');
   const st = fichaStatus(c);
   const art = placeholderHTML(c, pos, true) + (photo
-    ? `<img class="hero-card-art" src="${photo}" alt="Foto local de ${esc(c.player_name)}">`
+    ? `<img class="hero-card-art" src="${esc(photo)}" alt="Foto local de ${esc(c.player_name)}">`
     : (artUrl(c)
       ? `<img class="hero-card-art" src="${artUrl(c)}" alt="Carta completa de ${esc(c.player_name)}" referrerpolicy="no-referrer" onerror="this.remove()">`
       : ''));

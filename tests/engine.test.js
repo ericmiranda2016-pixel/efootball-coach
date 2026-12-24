@@ -132,7 +132,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v112"));
+  assert.ok(sw.includes("ef-coach-v113"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -1096,7 +1096,7 @@ test('.109 remover do elenco + importar print do time (titulares e reservas)', (
   assert.ok(app.includes('squad:removed') && app.includes('data-remove-squad'));
   assert.ok(app.includes('matchPrintText') && app.includes('planPrintImport'));
   assert.ok(storage.includes('squad:removed'), 'backup aceita removidos');
-  assert.ok(sw.includes('ef-coach-v112') && sw.includes('engine/squad-import.js'));
+  assert.ok(sw.includes('ef-coach-v113') && sw.includes('engine/squad-import.js'));
 });
 
 import { parsePosOverallPairs, matchPosOverallSlots } from '../engine/squad-import.js';
@@ -1130,7 +1130,7 @@ test('.110 print real sem nomes: recorte posicao+overall vira vagas com candidat
   assert.ok(app.includes('parsePosOverallPairs') && app.includes('matchPosOverallSlots'));
   assert.ok(app.includes('tessedit_pageseg_mode'), 'OCR esparso nos recortes');
   assert.ok(!app.includes('1600 / bmp.width'), 'nao reduz mais o print');
-  assert.ok(sw.includes('ef-coach-v112'));
+  assert.ok(sw.includes('ef-coach-v113'));
 });
 
 import { pairOcrWords, formatOcrDiagnostic } from '../engine/squad-import.js';
@@ -1158,7 +1158,7 @@ test('.111 OCR aparelho zero: parser tolera colado/invertido e diagnostico visiv
   assert.ok(app.includes('badgeMaskCanvas'), 'mascara branco/amarelo do selo');
   assert.ok(app.includes('benchCellCrops'), 'recorte por carta das reservas');
   assert.ok(app.includes('print-diagnostic'), 'diagnostico visivel na tela');
-  assert.ok(sw.includes('ef-coach-v112'));
+  assert.ok(sw.includes('ef-coach-v113'));
 });
 
 import { findBadgeGroups, voteBadgeGroups, parseBadgeOcr, resolveBadgeVotes,
@@ -1213,5 +1213,25 @@ test('.112 leitor por selo: deteccao, votacao, duvida, memoria de confirmacoes',
   assert.ok(app.includes('findBadgeGroups') && app.includes('print-memory:v1'));
   assert.ok(app.includes('data-print-pos'), 'trocar posicao lida com um toque');
   assert.ok(storage.includes('print-memory:v1'), 'backup aceita memoria do print');
-  assert.ok(sw.includes('ef-coach-v112') && sw.includes('engine/print-reader.js'));
+  assert.ok(sw.includes('ef-coach-v113') && sw.includes('engine/print-reader.js'));
+});
+
+import { validBackupEntry } from '../engine/storage.js';
+test('.113 E1: backup malicioso nao grava nem executa', () => {
+  const payload = 'x" onerror="alert(1)';
+  assert.equal(validBackupEntry('photo:abc', payload), false);
+  assert.equal(validBackupEntry('photo:abc', 'javascript:alert(1)'), false);
+  assert.equal(validBackupEntry('photo:abc', 'data:image/svg+xml;base64,PHN2Zz48L3N2Zz4='), false);
+  assert.equal(validBackupEntry('photo:abc', 'data:image/jpeg;base64,/9j/4AAQ'), true);
+  assert.equal(validBackupEntry('build:abc', { list: [{ name: payload }] }), true);
+  assert.equal(validBackupEntry('build:abc', payload), false);
+  assert.equal(validBackupEntry('settings:v1', payload), false);
+  assert.equal(validBackupEntry('lineup:v1', payload), false);
+  assert.equal(validBackupEntry('squad:added', payload), false);
+  assert.equal(validBackupEntry('favorites:v1', ['a']), true);
+  assert.equal(validBackupEntry('evil', {}), false);
+  const app = read('js/app.js');
+  assert.ok(app.includes('src="${esc(photos[c.card_id])}"'), 'cardArt escapa src');
+  assert.ok(app.includes('src="${esc(photo)}"'), 'detailHTML escapa src');
+  assert.ok(read('sw.js').includes('ef-coach-v113'));
 });

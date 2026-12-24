@@ -17,6 +17,18 @@ async function tx(mode, fn) {
     t.onerror = () => rej(t.error);
   });
 }
+// E1 (.113): backup e entrada externa — validar formato por chave antes de gravar.
+// Foto legitima nasce no canvas: data:image/(jpeg|png|webp|gif);base64,... SVG fora (script).
+const PHOTO_OK = /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=\s]+$/;
+const isObj = v => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
+export function validBackupEntry(k, v) {
+  if (typeof k !== 'string' || JSON.stringify(v)?.length > 2_000_000) return false;
+  if (k.startsWith('photo:')) return typeof v === 'string' && PHOTO_OK.test(v);
+  if (/^(build:|check:|gameovr:)/.test(k)) return isObj(v);
+  if (/^(squad:added|squad:removed|favorites:v1|formations:v1|print-memory:v1)$/.test(k)) return Array.isArray(v);
+  if (/^(lineup:v1|settings:v1|skills:v1|coach-memory:v1)$/.test(k)) return isObj(v);
+  return false;
+}
 export const storage = {
   get: (key) => tx('readonly', s => s.get(key)),
   put: (key, value) => tx('readwrite', s => s.put(value, key)),
@@ -30,10 +42,8 @@ export const storage = {
     });
   },
   async importAll(obj) {
-    const allowed = /^(photo:|build:|check:|gameovr:|squad:added$|squad:removed$|lineup:v1$|settings:v1$|favorites:v1$|formations:v1$|skills:v1$|coach-memory:v1$|print-memory:v1$)/;
     for (const [k, v] of Object.entries(obj || {})) {
-      if (!allowed.test(k)) continue;
-      if (JSON.stringify(v)?.length > 2_000_000) continue;
+      if (!validBackupEntry(k, v)) continue;
       await storage.put(k, v);
     }
   }
