@@ -244,3 +244,36 @@ desfazer (revert); próximo portão.
   screen-check verde. Prova no iPhone e aceite do leitor pendentes.
 - Próxima: E6 próxima tela ou E7 toque duplo salva duplicado
   (Salvar como nova / Salvar formação).
+
+## Estado 23/12 23:42 (crítica Eric, pacote consolidado) — base .129
+- Eric: sheet suspensa tirava a visão completa da tabela (prints
+  Messi/Tevez: cápsulas CHU/PAS… + barra PTS/Salvar sobre os
+  atributos), habilidades sem imagem, leitura de print com
+  carregamento genérico e falhas. Um pacote só, sem fatiar.
+- Ficha: respiro do fim da tabela = altura REAL da barra suspensa
+  medida na tela (`syncFichaClearance`/`fichaClearance`, +24px),
+  recalculado ao desenhar, trocar de aba e girar/redimensionar.
+  Antes era 220/330px fixo e a fonte grande dele (barra em 2
+  linhas) estourava — últimos atributos atrás da barra. Marcador
+  "Fim da tabela" nos atributos e nas habilidades; aba
+  Habilidades/Builds sem barra = respiro curto (32px).
+- Habilidades: hexágono CSS puro + ícone/cor por categoria
+  (drible/finalização/passe/defesa/outros/goleiro) na ficha
+  (fábrica, especiais, slots livres) e no Registro; lista completa
+  com contagem. Sem arte externa nova, sem copiar concorrente.
+  Medido nas fichas locais: 68 habilidades distintas, 66 com
+  categoria no registro; "Chute em Queda" e "Toque no Pé de Apoio"
+  aparecem como categoria a confirmar (sem fonte local, sem chute).
+- Print: progresso nomeado por etapa e por vaga (preparando →
+  carregando leitor → achando selos N → lendo vaga i/N com o que
+  leu/duvidou/falhou → nomes → casando com o catálogo), barra +
+  lista das etapas, resumo claro (escolhidas × esperando escolha,
+  dúvida de posição/overall, sem candidato, vaga não lida),
+  diagnóstico aberto quando há pendência e erro nomeando a etapa
+  que falhou. Cancelar durante a leitura não quebra mais ao voltar
+  do OCR. Aceite do leitor NÃO fechado: falta prova no iPhone
+  (≥21/23, zero posição errada, +2 prints).
+- Suíte 113/113 (teste .129 falhou antes), validate-data válido,
+  screen-check 8/8. Motores coach/encaixe, formato salvo e nomes
+  do jogo intactos. Prova no aparelho pendente: ficha até o fim
+  com fonte grande, hexágonos, importação do print etapa a etapa.

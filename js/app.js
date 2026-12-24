@@ -10,11 +10,11 @@ import { decodeBooster } from '../engine/boosters.js';
 import { deriveClubNationPack, deriveClubNationSlug, nationFor, nationForCard } from '../engine/club.js';
 import { squadDiagnosis, boosterGain } from '../engine/diagnosis.js';
 import { prioritize, recordOutcome } from '../engine/coach-ai.js';
-import { matchPrintText, planPrintImport, pruneLineup, visiblePilotCards, parsePosOverallPairs, matchPosOverallSlots, pairOcrWords, formatOcrDiagnostic } from '../engine/squad-import.js';
+import { matchPrintText, planPrintImport, pruneLineup, visiblePilotCards, parsePosOverallPairs, matchPosOverallSlots, pairOcrWords, formatOcrDiagnostic, summarizePrintItems } from '../engine/squad-import.js';
 import { findBadgeGroups, voteBadgeGroups, badgeCropRects, yellowMask, whiteMask, WHITE_THRESHOLDS, YELLOW_THRESHOLDS, parseBadgeOcr, resolveBadgeVotes, missingStarterSlot, signatureFromPixels, matchPrintMemory } from '../engine/print-reader.js';
 import { TEAM_STYLES, styleNamePt, styleIdFromPt, findManager, managerProficiency, bestManagerStyle } from '../engine/managers.js';
 import { TYPE_PT, POS_PT, ATTR_PT, GROUPS, MINI, CAT_SHORT, SKILL_GROUPS, BASIC_BOOSTERS, DETAIL_ATTRS, VIEWS } from './textos.js';
-import { norm, esc, tier, initials, prettyVersion, fichaStatus, groupDiagAlerts, groupOpportunities, attrCategoryMap, defaultSettings, armConfirm } from './util.js';
+import { norm, esc, tier, initials, prettyVersion, fichaStatus, groupDiagAlerts, groupOpportunities, attrCategoryMap, defaultSettings, armConfirm, fichaClearance, skillCategory } from './util.js';
 const $ = s => document.querySelector(s);
 // E7 (.127): salvar que falha aparece na tela, em qualquer aba/ficha.
 setStorageErrorHandler(text => {
@@ -259,12 +259,19 @@ function detailHTML(c) {
     <div id="ficha-fixed"></div>
   </div>`;
 }
+// .129: habilidade com imagem propria (hexagono + icone da categoria,
+// CSS puro, nenhuma arte externa/concorrente). Categoria fora do
+// vocabulario local aparece como "a confirmar", nunca chutada.
+function skillBadgeHTML(name, special = false) {
+  const cat = skillCategory(name, SKILL_GROUPS);
+  return `<span class="skill-chip${special ? ' special' : ''}"><span class="skill-hex" data-cat="${cat?.id || 'desconhecida'}" aria-hidden="true">${cat?.icon || '⬡'}</span><span class="skill-chip-main"><b>${special ? '★ ' : ''}${esc(name)}</b><small>${cat ? esc(cat.label) : 'categoria a confirmar'}</small></span></span>`;
+}
 function habilidadesHTML(c) {
   const factory = c.factory_skills?.length
-    ? `<div class="skill-list">${c.factory_skills.map(s => `<span>${esc(s)}</span>`).join('')}</div>`
+    ? `<div class="skill-list">${c.factory_skills.map(s => skillBadgeHTML(s)).join('')}</div>`
     : Array.isArray(c.factory_skills) ? '<p class="hint">sem habilidades de fábrica (fonte LABO)</p>' : '<p class="hint">Habilidades de fábrica a confirmar.</p>';
   const special = c.special_skills?.length
-    ? `<div class="skill-list">${c.special_skills.map(s => `<span class="special">★ ${esc(s)}</span>`).join('')}</div>` : '';
+    ? `<div class="skill-list">${c.special_skills.map(s => skillBadgeHTML(s, true)).join('')}</div>` : '';
   const SRC_PT = { print_usuario:'Print do Eric', pesquisa_comunitaria:'Pesquisa comunitária', fonte_comunitaria:'Fonte comunitária', fonte_publica:'Fonte pública', fonte_anterior_registrada:'Fonte registrada anteriormente', 'ID da carta e arte automática conferidos':'Arte da carta conferida' };
   const sources = (c.sources || []).map(s =>
     `${esc(SRC_PT[s.name] || SRC_PT[s.type] || s.name || s.type)}${s.checked_at ? ' · conferido em ' + esc(s.checked_at) : ''}`).join('<br>');
@@ -279,10 +286,11 @@ function habilidadesHTML(c) {
   return `
     ${c.overall_note ? `<p class="sub">${esc(c.overall_note)}</p>` : ''}
     <div class="meta-grid">${meta.map(([k,v]) => `<div><small>${k}</small><strong>${esc(v)}</strong></div>`).join('')}</div>
-    ${special ? `<h4>Habilidades especiais</h4>${special}` : ''}
-    <h4>Habilidades de fábrica</h4>${factory}
+    ${special ? `<h4>Habilidades especiais (${c.special_skills.length})</h4>${special}` : ''}
+    <h4>Habilidades de fábrica (${c.factory_skills?.length || 0}) — lista completa</h4>${factory}
     <h4>Slots ensinados (5)</h4>
-    <div class="slots">${[1,2,3,4,5].map(n => `<div>slot ${n}<br>livre</div>`).join('')}</div>
+    <div class="slots">${[1,2,3,4,5].map(n => `<div class="slot-empty"><span class="skill-hex" data-cat="desconhecida" aria-hidden="true">⬡</span>slot ${n}<br>livre</div>`).join('')}</div>
+    <p class="ficha-end">Fim da tabela de habilidades — nada escondido atrás da barra.</p>
     ${c.unverified_fields?.length ? `<h4>A confirmar</h4><p class="unverified"><span class="dot"></span>${esc(c.unverified_fields.join(', '))}</p>` : ''}
     <h4>Fontes</h4><p class="sources">${sources || '—'}</p>`;
 }
@@ -373,6 +381,7 @@ function openDetail(cardId) {
     document.querySelectorAll('[data-fpanel]').forEach(p => { p.hidden = p.dataset.fpanel !== b.dataset.ftab; });
     $('#ficha-fixed').style.display = b.dataset.ftab === 'geral' ? '' : 'none';
     $('#ficha-body').scrollTop = 0;
+    syncFichaClearance();
     const cc = $('#cat-close'); if (cc && b.dataset.ftab !== 'geral') cc.click();
   }));
   $('#photo-input').addEventListener('change', async e => {
@@ -433,6 +442,23 @@ function openDetail(cardId) {
 }
 
 const boosterById = id => BASIC_BOOSTERS.find(b => b.id === id) || null;
+// .129 (prints Eric): respiro do fim da ficha = altura REAL da barra
+// suspensa (capsulas+PTS+Salvar, que quebra em 2 linhas na fonte
+// grande) + folga. Antes era 220/330px fixo e os ultimos atributos
+// ficavam atras da barra, sem rolagem que alcancasse.
+function syncFichaClearance() {
+  const fb = $('#ficha-body'), fixed = $('#ficha-fixed');
+  if (!fb) return;
+  const apply = () => {
+    const visible = fixed && fixed.style.display !== 'none' && fixed.innerHTML.trim();
+    const clear = fichaClearance(visible ? fixed.offsetHeight : 0);
+    fb.style.paddingBottom = clear + 'px';
+    fb.style.scrollPaddingBottom = clear + 'px';
+  };
+  apply();
+  requestAnimationFrame(apply);
+}
+window.addEventListener('resize', () => syncFichaClearance());
 
 // ---- Ficha ajustável no padrão conhecido ----
 function renderSimulator(c) {
@@ -501,9 +527,9 @@ function renderSimulator(c) {
           <label>Lesão<input id="check-injury" type="text" placeholder="a confirmar"></label>
           <label>Peso kg<input id="check-weight" type="number" inputmode="numeric"></label>
           <label>Idade<input id="check-age" type="number" inputmode="numeric"></label>
-        </div><p class="check-result" id="check-result" role="status"></p></section>`;
+        </div><p class="check-result" id="check-result" role="status"></p></section>
+      <p class="ficha-end">Fim da tabela de atributos — role até aqui para conferir a build inteira antes de salvar. Nada fica atrás das cápsulas/PTS.</p>`;
     const cat = CATEGORIES.find(x => x.id === openCat);
-    const fb = $('#ficha-body'); if (fb) fb.style.paddingBottom = cat ? '330px' : '220px';
     fixed.innerHTML = `
       ${cat ? `<div class="cat-pop" role="group" aria-label="Ajustar ${cat.name_pt}">
         <div class="cat-pop-info"><strong>${cat.name_pt}</strong><small>${cat.attrs.map(a => `${ATTR_PT[a] || a} ${eff[a]?.effective ?? '—'}`).join(' · ')}</small></div>
@@ -526,6 +552,7 @@ function renderSimulator(c) {
         <button class="btn primary" id="sim-save">Salvar ficha</button>
       </div>
       ${msg ? `<p class="pts-msg">${esc(msg)}</p>` : ''}`;
+    syncFichaClearance();
     const savedList = builds[c.card_id]?.list || [];
     buildsPanel.innerHTML = `
       <h4>Minhas builds (${savedList.length})</h4>
@@ -1178,14 +1205,19 @@ function rotateCanvas(src, deg) {
   return canvas;
 }
 async function ocrPrint(file, onProgress) {
+  const emit = (stage, pct, detail = '') => { try { onProgress?.({ stage, pct, detail }); } catch {} };
+  emit('Preparando a imagem do print', 4, 'abrindo a foto neste aparelho');
   const src = await loadPrintImage(file);
+  emit('Carregando o leitor de print', 8, `imagem ${src.width}×${src.height} · primeira vez baixa o leitor, depois fica no aparelho`);
   const Tesseract = await loadTesseract();
   let worker = null, workerError = '';
   try {
     worker = await Tesseract.createWorker('eng');
   } catch (e) { worker = null; workerError = String(e?.message || e || 'worker'); }
+  emit('Leitor pronto', 12, worker ? 'lendo selo por selo (posição + overall)' : 'leitor avançado falhou — usando o simples, pode ler menos');
   const passes = [];
   const read = async (label, canvas, psm = '11', whitelist = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789') => {
+    emit(`Lendo ${label}`, 55, 'passada extra de conferência');
     let data;
     if (worker) {
       await worker.setParameters({ tessedit_pageseg_mode: psm, tessedit_char_whitelist: whitelist });
@@ -1197,6 +1229,7 @@ async function ocrPrint(file, onProgress) {
     const byText = parsePosOverallPairs(data.text || '');
     const pairs = byWords.length >= byText.length ? byWords : byText;
     passes.push({ label, pairs: pairs.length, raw: data.text || '' });
+    emit(`Lendo ${label}`, 60, `${pairs.length} vaga(s) nesta passada`);
     return { text: data.text || '', pairs };
   };
   const scanLandscape = async (img, tag) => {
@@ -1261,9 +1294,13 @@ async function ocrPrint(file, onProgress) {
     return data.text || '';
   };
   const scanBadges = async () => {
+    emit('Achando os selos das cartas', 16, 'procurando posição + overall amarelo de cada carta');
     const pixels = src.getContext('2d').getImageData(0, 0, src.width, src.height).data;
     const vagas = voteBadgeGroups(findBadgeGroups(pixels, src.width, src.height), src.width, src.height);
     passes.push({ label: 'selos achados (votacao)', pairs: vagas.length, raw: vagas.map(v => v.role[0] + v.votes).join(' ') });
+    emit('Achando os selos das cartas', 20, vagas.length >= 5
+      ? `${vagas.length} selo(s) achado(s) — agora leio um por um`
+      : `só ${vagas.length} selo(s) achado(s) — vou tentar o campo inteiro`);
     if (vagas.length < 5) return null;
     const whiteByThr = WHITE_THRESHOLDS.map(t => whiteMask(pixels, src.width, src.height, t));
     const yellowByThr = new Map();
@@ -1274,6 +1311,8 @@ async function ocrPrint(file, onProgress) {
     const pairs = [];
     for (let i = 0; i < vagas.length; i++) {
       const vaga = vagas[i], rects = badgeCropRects(vaga.box);
+      emit(`Lendo vaga ${i + 1} de ${vagas.length}`, 20 + Math.round(65 * i / vagas.length),
+        `${vaga.role === 'reserva' ? 'reserva' : 'titular'} — posição e overall do selo`);
       let posText = '';
       // Vota entre limiares sem estourar o tempo no aparelho: le de novo
       // com outro limiar se a 1a leitura falhar, se a vaga teve poucos
@@ -1295,16 +1334,19 @@ async function ocrPrint(file, onProgress) {
       const resolved = resolveBadgeVotes(readings);
       passes.push({ label: `selo ${i + 1} ${vaga.role}`, pairs: resolved ? 1 : 0,
         raw: resolved ? `${resolved.pos} ${resolved.overall ?? 'a confirmar'}` : `pos="${posText.trim()}" sem leitura valida` });
+      emit(`Lendo vaga ${i + 1} de ${vagas.length}`, 20 + Math.round(65 * (i + 1) / vagas.length),
+        resolved
+          ? `li ${resolved.pos ? (POS_PT[resolved.pos] || resolved.pos) : 'posição a confirmar'} ${resolved.overall ?? 'overall a confirmar'}${resolved.posDoubt.length ? ' · posição em dúvida' : ''}${resolved.overallDoubt.length ? ' · overall em dúvida' : ''}`
+          : 'não li esta vaga — ela vai para você escolher na conferência');
       if (!resolved) continue;
       pairs.push({ ...resolved, role: vaga.role, x: vaga.x, y: vaga.y,
         sig: signatureFromPixels(pixels, src.width, src.height, rects.face) });
-      onProgress(10 + Math.round(70 * (i + 1) / vagas.length));
     }
     return pairs.length >= 5 ? { text: '', pairs } : null;
   };
   let result = { text: '', pairs: [] };
   try {
-    onProgress(10);
+    emit('Conferindo o formato do print', 14, src.width > src.height * 1.3 ? 'print deitado (tela do time)' : 'print em pé — lendo a imagem inteira');
     if (src.width > src.height * 1.3) {
       result = await scanBadges() || await scanLandscape(src, 'deitado');
     } else {
@@ -1319,21 +1361,31 @@ async function ocrPrint(file, onProgress) {
         }
       }
     }
-    onProgress(90);
     if (result.pairs.length < 11) {
+      emit('Procurando nomes das cartas', 90, `li ${result.pairs.length} vaga(s) — passada extra pelos nomes`);
       const names = await read('nomes imagem inteira', cropCanvas(src, 0, 0, 1, 1, 2400, 'color'), '11', '');
       result.text += '\n' + names.text;
     }
   } finally {
     if (worker) await worker.terminate().catch(() => {});
   }
-  onProgress(100);
+  emit('Leitura terminada', 100, `${result.pairs.length} vaga(s) lida(s) — casando com o catálogo`);
   const diagnostic = formatOcrDiagnostic({
     version: window.__efBaseVersion || '', width: src.width, height: src.height,
     passes, pairs: result.pairs.length,
     error: workerError ? 'leitor avancado falhou (' + workerError + '), usei o simples' : '',
   });
   return { ...result, diagnostic };
+}
+// .129: resumo em linguagem clara do que a leitura entregou/falhou.
+function printSummaryText(sum) {
+  if (!sum) return '';
+  const parts = [`${sum.chosen} carta(s) já escolhida(s)`, `${sum.pending} vaga(s) esperando sua escolha`];
+  if (sum.posDoubt) parts.push(`${sum.posDoubt} com posição em dúvida`);
+  if (sum.overallDoubt) parts.push(`${sum.overallDoubt} com overall em dúvida/ausente`);
+  if (sum.noCandidate) parts.push(`${sum.noCandidate} sem candidato no catálogo (busque pelo nome)`);
+  if (sum.missing) parts.push(`${sum.missing} vaga(s) que não li no print`);
+  return 'Resumo da leitura: ' + parts.join(' · ') + '. Nada é salvo antes de você confirmar.';
 }
 function renderPrintDraft() {
   const host = $('#print-host'); if (!host) return;
@@ -1347,7 +1399,15 @@ function renderPrintDraft() {
     <h3>📷 Time do print — confira antes de salvar</h3>
     ${d.previewUrl ? `<img class="print-preview" src="${d.previewUrl}" alt="Print do time enviado">` : ''}
     <p class="hint" role="status">${esc(d.status)}</p>
-    ${d.diagnostic ? `<details class="print-diagnostic" ${d.items.length ? '' : 'open'}><summary>Diagnóstico da leitura</summary><pre>${esc(d.diagnostic)}</pre></details>` : ''}
+    ${d.reading && d.progress ? `<div class="print-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${d.progress.pct}" aria-label="Progresso da leitura do print">
+      <div class="print-progress-head"><b>${esc(d.progress.stage)}</b><span>${d.progress.pct}%</span></div>
+      <div class="print-progress-track"><i style="width:${d.progress.pct}%"></i></div>
+      ${d.progress.detail ? `<p class="hint">${esc(d.progress.detail)}</p>` : ''}
+      ${d.progress.log?.length ? `<ol class="print-progress-log">${d.progress.log.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}
+      <p class="hint">A leitura roda neste aparelho — a imagem não sai do celular. Se travar numa etapa, é essa etapa que falhou.</p>
+    </div>` : ''}
+    ${!d.reading && d.summary ? `<p class="print-summary" role="status">${esc(printSummaryText(d.summary))}</p>` : ''}
+    ${d.diagnostic ? `<details class="print-diagnostic" ${d.summary?.pending || !d.items.length ? 'open' : ''}><summary>Diagnóstico da leitura${d.summary?.pending ? ` — ${d.summary.pending} vaga(s) esperando escolha` : ' — detalhe por passada'}</summary><pre>${esc(d.diagnostic)}</pre></details>` : ''}
     <div class="print-list">
       ${d.items.map((x, i) => x.row ? `<div class="print-row">
         <img src="https://boooost.jp/img/p/${esc(x.row[0])}.webp" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
@@ -1380,7 +1440,7 @@ function renderPrintDraft() {
       </div>`).join('') || '<p class="hint">Nenhuma carta reconhecida ainda — busque abaixo para montar manualmente.</p>'}
     </div>
     <label class="print-search-label">${d.swapIndex != null ? 'Trocar por qual carta?' : 'Adicionar carta (busca no catálogo)'}
-      <input id="print-search" type="search" placeholder="Nome do jogador…" value="${esc(d.query)}" aria-label="Buscar carta para o time do print"></label>
+      <input id="print-search" type="search" placeholder="Nome do jogador…" value="${esc(d.query)}" aria-label="Buscar carta para o time do print" ${d.reading ? 'disabled' : ''}></label>
     <div class="print-results">${results.map(r => `<button type="button" class="row-card" data-print-add="${esc(r[0])}">
       <img class="row-art" src="https://boooost.jp/img/p/${esc(r[0])}.webp" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
       <span class="row-main"><strong>${esc(r[1])}</strong><small>${esc(POS_PT[r[2]] || r[2])} · ${esc(TYPE_PT[r[3]] || r[3])}</small></span>
@@ -1487,27 +1547,40 @@ async function confirmPrintImport() {
 async function startPrintImport(file) {
   if (!file) return;
   printDraft = { items: [], previewUrl: URL.createObjectURL(file), query: '', swapIndex: null,
-    formation: null, diagnostic: '', status: 'Lendo o print no aparelho… (primeira vez baixa o leitor)' };
+    formation: null, diagnostic: '', reading: true, summary: null,
+    progress: { stage: 'Preparando a imagem do print', pct: 2, detail: '', log: ['Preparando a imagem do print'] },
+    status: 'Lendo o print neste aparelho, etapa por etapa…' };
+  const draft = printDraft;
   renderPrintDraft();
   $('#print-host')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   try {
     if (!catalogRows) throw new Error('catalogo');
-    const { text, pairs, diagnostic } = await ocrPrint(file, pct => {
-      if (printDraft) { printDraft.status = `Lendo o print… ${pct}%`; renderPrintDraft(); }
+    const { text, pairs, diagnostic } = await ocrPrint(file, prog => {
+      if (printDraft !== draft) return;
+      const log = draft.progress?.log || [];
+      if (prog.stage && log[log.length - 1] !== prog.stage) log.push(prog.stage);
+      draft.progress = { ...prog, log: log.slice(-8) };
+      draft.status = prog.stage + (prog.detail ? ' — ' + prog.detail : '');
+      renderPrintDraft();
     });
-    printDraft.diagnostic = diagnostic;
+    if (printDraft !== draft) return; // cancelou durante a leitura
+    draft.diagnostic = diagnostic;
+    draft.progress = { stage: 'Casando com o catálogo', pct: 100,
+      detail: 'posição + overall × cartas do catálogo', log: [...(draft.progress?.log || []), 'Casando com o catálogo'].slice(-8) };
+    draft.status = 'Casando com o catálogo — posição + overall de cada vaga…';
+    renderPrintDraft();
     const hits = matchPrintText(catalogRows, text);
     const formationMatch = text.match(/\b[3-5]-\d-\d(?:-\d)?\b/);
-    printDraft.formation = formationMatch && FORMATIONS[formationMatch[0]] ? formationMatch[0] : null;
+    draft.formation = formationMatch && FORMATIONS[formationMatch[0]] ? formationMatch[0] : null;
     if (hits.length >= 5) {
-      printDraft.items = hits.map((h, i) => ({ row: h.row, printedOverall: h.printedOverall,
+      draft.items = hits.map((h, i) => ({ row: h.row, printedOverall: h.printedOverall,
         role: i < 11 ? 'titular' : 'reserva' }));
-      printDraft.status = `${hits.length} carta(s) reconhecida(s)${printDraft.formation ? ' · formação ' + printDraft.formation : ''}. Confira nome, versão e papel — a leitura pode errar.`;
+      draft.status = `${hits.length} carta(s) reconhecida(s) pelo nome${draft.formation ? ' · formação ' + draft.formation : ''}. Confira nome, versão e papel — a leitura pode errar.`;
     } else if (pairs.length) {
       const missing = missingStarterSlot(pairs);
       const allPairs = missing ? [...pairs, missing] : pairs;
       const slots = matchPosOverallSlots(catalogRows, allPairs);
-      printDraft.items = slots.map((slot, i) => {
+      draft.items = slots.map((slot, i) => {
         const sig = allPairs[i].sig || null;
         const remembered = sig ? matchPrintMemory(sig, printMemory) : null;
         const row = remembered ? (catalogRows || []).find(r => r[0] === remembered.cardId) : null;
@@ -1515,16 +1588,26 @@ async function startPrintImport(file) {
           printedOverall: slot.overall, role: allPairs[i].role };
       });
       const tit = pairs.filter(p2 => p2.role !== 'reserva').length;
-      printDraft.status = `Li ${pairs.length} vaga(s) do print (${tit} titulares + ${pairs.length - tit} reservas) pela posição e overall — nesse print a carta não tem nome, então toque na carta com o mesmo rosto em cada vaga.`;
+      draft.status = `Li ${pairs.length} vaga(s) do print (${tit} titulares + ${pairs.length - tit} reservas) pela posição e overall — nesse print a carta não tem nome, então toque na carta com o mesmo rosto em cada vaga.`;
     } else {
-      printDraft.items = [];
-      printDraft.status = 'Não reconheci cartas neste print. Veja o diagnóstico da leitura abaixo e me mande print dele — ou busque manualmente.';
+      draft.items = [];
+      draft.status = 'Não reconheci nenhuma vaga neste print. O diagnóstico abaixo mostra o que cada passada leu — me mande print dele, ou monte pela busca manual.';
     }
+    draft.summary = summarizePrintItems(draft.items);
   } catch (e) {
-    printDraft.diagnostic = formatOcrDiagnostic({ version: window.__efBaseVersion || '', pairs: 0,
-      passes: [], error: String(e?.message || e || 'desconhecido') });
-    printDraft.status = 'Não consegui ler o print (sem internet para baixar o leitor, ou imagem inválida). Veja o diagnóstico abaixo — busca manual funciona igual.';
+    if (printDraft !== draft) return;
+    const stage = draft.progress?.stage || 'leitura do print';
+    const reason = e?.message === 'catalogo'
+      ? 'o catálogo ainda não carregou — espere a tela inicial terminar e tente de novo'
+      : e?.message === 'ocr'
+        ? 'não consegui baixar o leitor (sem internet na primeira leitura?) — conecte uma vez e tente de novo'
+        : 'a imagem não abriu ou o leitor falhou neste aparelho';
+    draft.diagnostic = formatOcrDiagnostic({ version: window.__efBaseVersion || '', pairs: 0,
+      passes: [], error: `etapa "${stage}": ${String(e?.message || e || 'desconhecido')}` });
+    draft.status = `Falhou na etapa “${stage}”: ${reason}. Nada foi salvo — a busca manual abaixo funciona igual.`;
+    draft.summary = summarizePrintItems(draft.items);
   }
+  draft.reading = false;
   renderPrintDraft();
 }
 
@@ -1561,7 +1644,7 @@ function renderTools() {
         <div class="skill-totals"><span class="active">Jogadores de linha<b>${lineTotal}</b></span><span>Goleiros<b>${gkTotal}</b></span></div>
       </div>
       ${groups.map(([id, name, ico, skills]) => `<div class="skill-group"><h4>${ico} ${name.toUpperCase()}</h4>
-        ${skills.map(name2 => `<div class="skill-row"><span class="skill-thumb" aria-hidden="true">${ico}</span>
+        ${skills.map(name2 => `<div class="skill-row"><span class="skill-hex skill-hex-lg" data-cat="${id}" aria-hidden="true">${ico}</span>
           <span class="skill-name">${esc(name2)}</span>
           <span class="skill-stepper"><button type="button" data-skill-dec="${esc(name2)}" ${(skillCounts[name2] || 0) === 0 ? 'disabled' : ''} aria-label="Diminuir ${esc(name2)}">−</button>
           <b>${skillCounts[name2] || 0}</b>

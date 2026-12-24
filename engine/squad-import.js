@@ -267,3 +267,22 @@ export function pruneLineup(lineup, removedCardIds) {
   } : l;
   return prune(lineup);
 }
+
+// .129: resumo honesto da leitura do print para a conferencia —
+// quantas vagas entraram, quantas esperam escolha e ONDE a leitura
+// falhou/duvidou (posicao, overall, sem candidato, vaga nao lida).
+// Nao promete aceite: quem fecha e a prova no aparelho do Eric.
+export function summarizePrintItems(items) {
+  const sum = { total: 0, chosen: 0, pending: 0, posDoubt: 0, overallDoubt: 0, noCandidate: 0, missing: 0 };
+  for (const item of items || []) {
+    sum.total++;
+    if (item?.row) { sum.chosen++; continue; }
+    sum.pending++;
+    const slot = item?.slot || {};
+    if (slot.posDoubt?.length) sum.posDoubt++;
+    if (slot.overallDoubt?.length || slot.overall == null) sum.overallDoubt++;
+    if (!slot.candidates?.length) sum.noCandidate++;
+    if (slot.missing) sum.missing++;
+  }
+  return sum;
+}

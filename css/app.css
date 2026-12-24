@@ -896,3 +896,32 @@ html{scroll-padding-bottom:124px}
 
 /* .128 E7: excluir armado (2o toque confirma) */
 .btn.danger.armed{background:#B02A1E;color:#fff;border-color:transparent}
+
+/* .129 pacote Eric: ficha completa visivel, habilidade com hexagono,
+   print com progresso por etapa. Sem arte externa nova. */
+.ficha-body{scroll-padding-bottom:220px}
+.ficha-end{margin:18px 0 4px;padding:12px;border:1px dashed var(--sheet-line,rgba(255,255,255,.18));border-radius:var(--radius-control);color:var(--text-secondary);font-size:13.5px;text-align:center}
+.skill-list{display:grid;grid-template-columns:1fr;gap:8px}
+@media(min-width:520px){.skill-list{grid-template-columns:1fr 1fr}}
+.skill-list .skill-chip{display:flex;align-items:center;gap:10px;background:var(--sheet-2,#2A2A2C);border:1px solid var(--sheet-line,rgba(255,255,255,.09));border-radius:var(--radius-control)!important;padding:8px 12px;min-height:52px}
+.skill-list .skill-chip.special{border-color:#F5D77A}
+.skill-chip-main{display:grid;gap:1px;min-width:0}
+.skill-chip-main b{font-size:15px;overflow-wrap:anywhere}
+.skill-chip-main small{color:var(--text-secondary);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.skill-hex{flex:none;width:38px;height:42px;display:grid;place-items:center;font-size:17px;color:#0C1210;background:#9BE15D;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.skill-hex-lg{width:46px;height:50px;font-size:20px}
+.skill-hex[data-cat="drible"]{background:#2FD4C4}
+.skill-hex[data-cat="finalizacao"]{background:#F0766B}
+.skill-hex[data-cat="passe"]{background:#7FBF8A}
+.skill-hex[data-cat="defesa"]{background:#6FA8DC}
+.skill-hex[data-cat="outros"]{background:#E0C36A}
+.skill-hex[data-cat="goleiro"]{background:#C9A86A}
+.skill-hex[data-cat="desconhecida"]{background:rgba(255,255,255,.22);color:var(--text-secondary)}
+.slots .slot-empty{display:grid;justify-items:center;gap:4px;padding:8px 2px}
+.print-progress{border:1px solid var(--sheet-line,rgba(255,255,255,.12));border-radius:var(--radius-control);padding:12px;margin:10px 0;background:rgba(255,255,255,.03)}
+.print-progress-head{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.print-progress-head span{font-weight:900;font-variant-numeric:tabular-nums}
+.print-progress-track{height:12px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden;margin:8px 0}
+.print-progress-track i{display:block;height:100%;background:var(--lime,#9BE15D);border-radius:999px;transition:width .25s ease}
+.print-progress-log{margin:8px 0;padding-left:22px;color:var(--text-secondary);font-size:13.5px;display:grid;gap:3px}
+.print-summary{border-left:3px solid var(--lime,#9BE15D);padding:10px 12px;margin:10px 0;background:rgba(155,225,93,.07);font-size:14.5px;line-height:1.45}

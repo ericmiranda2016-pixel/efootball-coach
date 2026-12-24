@@ -65,3 +65,23 @@ export function armConfirm(btn, label = 'Excluir?') {
   setTimeout(() => { if (btn.isConnected) { delete btn.dataset.armed; btn.textContent = original; btn.classList.remove('armed'); } }, 3000);
   return false;
 }
+// .129 (prints Eric 23:37): a barra suspensa da ficha (capsulas +
+// PTS + Salvar) cresce com a fonte grande dele e estourava o respiro
+// fixo de 220px — ultimos atributos ficavam atras dela sem rolagem
+// que alcancasse. Respiro = altura REAL da barra + folga; sem barra
+// (aba Habilidades/Builds) respiro curto de fim de pagina.
+export function fichaClearance(fixedHeight) {
+  const h = Number(fixedHeight);
+  if (!Number.isFinite(h) || h <= 0) return 32;
+  return Math.ceil(h) + 24;
+}
+// .129: habilidade -> categoria do registro (hexagono/icone na ficha).
+// Nome fora do vocabulario local = null: nao inventa categoria.
+export function skillCategory(name, groups) {
+  const target = norm(name).trim();
+  if (!target) return null;
+  for (const [id, label, icon, skills] of groups || [])
+    if ((skills || []).some(s => norm(s).trim() === target))
+      return { id, label, icon };
+  return null;
+}
