@@ -448,3 +448,28 @@ desfazer (revert); próximo portão.
   screen-check 9/9. Nao verificado: iPhone do Eric (trocar
   tecnico e ver a ficha recalcular, Sugerir fechando os PTS,
   rotulo novo na barra do Time).
+
+## Estado 24/12 (redesign Eric) — base .137
+- Topo sem texto de base/atualizacao; menu Aparencia enxuto (so
+  icone, ajustes intactos). Busca vira botao liquid glass
+  transparente que expande suave p/ largura toda (mesmo #search;
+  fechar limpa e recolhe; reduced-motion para a expansao).
+- Ficha so dado/tecnico: tecnico so rostinho no topo, toque abre
+  camada SELECIONAR TREINADOR (cartoes foto/nome/estilo/prof./
+  boosts, sem select/lista suspensa — tambem no Time). Linha do
+  tecnico e abas sairam do congelado (abas rolam com o corpo;
+  skill-cats sem sticky). Salvar segue alcancavel na barra glass
+  compacta com clearance medido (nao cobre o fim). Carta centro,
+  specs embaixo, zoom menor (220px/64vw). Coach enxuto com
+  numero/origem; "Bateu com o jogo?" recolhido; fim decorativo
+  fora. Checklist anti-perda da ficha no teste .137.
+- Previa comparavel p/ escolher antes de trocar o CSS inteiro:
+  preview/temas-ficha.html (A Prancheta refinada x B Liquid
+  escuro, mesmo conteudo Rodri da base, 390px). Tema do app NAO
+  trocado nesta base — aguarda escolha do Eric.
+- Nao mexido: motores, formato de dado salvo, nomes do jogo,
+  calibracao C1-C5/H0-H1. Suite 121/121 (teste .137 falhou
+  antes), validate-data valido, screen-check 9/9.
+- Nao verificado: iPhone do Eric 390px fonte grande (busca
+  expandindo sem pular, rostinho/camada do tecnico, Salvar sem
+  cobrir, zoom menor) e escolha do tema na previa.

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>eFutCoach — Prévia temas da ficha (escolher antes de trocar o CSS)</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0a0f0c;color:#f4f1e8;font-family:system-ui,-apple-system,sans-serif;padding:20px 14px 60px}
+h1{font-size:22px;margin:0 0 6px}
+.sub{color:#a9b3a6;font-size:14.5px;line-height:1.55;max-width:760px;margin:0}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.bar button{min-height:48px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:#1d1d1f;color:#f4f1e8;font-weight:800;font-size:15px;cursor:pointer}
+.bar button.on{background:#c9a86a;color:#201600;border-color:transparent}
+.phones{display:flex;gap:22px;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+.phone{width:390px;max-width:94vw;border-radius:36px;padding:18px 16px 20px;position:relative;overflow:hidden;border:2px solid transparent;transition:border-color .25s ease,opacity .25s ease}
+.phone.dim{opacity:.45}
+.phone.chosen{border-color:#9be15d}
+.phone h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase;margin:0 0 4px}
+.phone .why{font-size:13.5px;line-height:1.5;margin:0 0 14px}
+.top{display:flex;align-items:center;gap:10px}
+.back{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:18px}
+.title{flex:1;min-width:0}
+.title b{font-size:24px;letter-spacing:.02em;text-transform:uppercase;display:block;line-height:1.1}
+.title small{font-size:13px}
+.ovr{text-align:center;line-height:1.1}
+.ovr small{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em}
+.ovr strong{font-size:20px}
+.face{width:52px;height:52px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:15px;cursor:pointer}
+.tabs{display:flex;gap:4px;padding:4px;border-radius:999px;margin:14px 0}
+.tabs span{flex:1;min-height:44px;display:grid;place-items:center;border-radius:999px;font-size:14px;font-weight:700}
+.cardwrap{display:flex;justify-content:center}
+.card{width:128px;aspect-ratio:5/7;border-radius:16px;display:grid;place-items:center;text-align:center;padding:10px}
+.card b{font-size:34px;display:block;line-height:1}
+.card small{display:block;margin-top:6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.specs{text-align:center;margin-top:10px}
+.status{font-weight:700;font-size:13.5px;margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{padding:7px 12px;border-radius:999px;font-size:13px;font-weight:700}
+.impeto{margin:14px 0 0;padding:12px;border-radius:14px;text-align:center;font-weight:800;font-size:13.5px}
+.coach{margin:12px 0;padding:12px 14px;border-radius:16px;font-size:14.5px;line-height:1.5}
+.coach b{display:block;margin-bottom:4px}
+.caps{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:12px 0 4px}
+.caps span{min-height:52px;border-radius:14px;display:grid;place-items:center;font-size:11px;font-weight:800;text-align:center;padding:4px 0}
+.caps strong{display:block;font-size:17px}
+.attrs{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;margin-top:8px}
+.attrs h3{grid-column:1/-1;font-size:15px;margin:12px 0 4px;text-transform:uppercase;letter-spacing:.05em}
+.attr{display:flex;justify-content:space-between;align-items:center;min-height:44px;font-size:14.5px}
+.attr b{min-width:40px;text-align:center;padding:4px 0;border-radius:8px;font-variant-numeric:tabular-nums}
+.savebar{display:flex;align-items:center;gap:10px;margin-top:16px;padding:8px 10px 8px 14px;border-radius:999px}
+.savebar .pts{flex:1;font-weight:800;white-space:nowrap}
+.savebar button{min-height:48px;border:0;border-radius:999px;padding:0 18px;font-weight:900;font-size:15px;cursor:pointer}
+.note{max-width:760px;margin:22px auto 0;color:#a9b3a6;font-size:14px;line-height:1.6}
+/* A — Prancheta refinada: verde-escuro/giz/latao, raios contidos */
+.a{background:linear-gradient(180deg,#14301f 0,#101613 300px);color:#f0ead8}
+.a h2{color:#c9a86a}.a .why,.a .title small,.a .ovr small{color:#a9b3a6}
+.a .back,.a .face{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.20);color:#f0ead8}
+.a .face{color:#c9a86a}
+.a .tabs{background:rgba(12,18,16,.65);border:1px solid rgba(232,226,211,.16)}
+.a .tabs span{color:#a9b3a6}.a .tabs span.on{background:#c9a86a;color:#1a1408}
+.a .card{background:linear-gradient(160deg,#3a2c10,#14100a);border:1.5px solid #c9a86a;color:#e8c85a}
+.a .chip{background:#232b26;border:1px solid rgba(232,226,211,.14)}
+.a .impeto{background:rgba(79,195,217,.10);border:1px solid rgba(79,195,217,.4)}
+.a .coach{border:1px solid rgba(201,168,106,.45);border-left:3px solid #c9a86a;background:rgba(201,168,106,.06)}
+.a .caps span{background:rgba(42,42,44,.92)}
+.a .attr{border-bottom:1px solid rgba(232,226,211,.10)}
+.a .attr b{background:#2e4a38;color:#cdeacb}
+.a .savebar{background:rgba(24,32,28,.88);border:1px solid rgba(255,255,255,.16)}
+.a .savebar button{background:linear-gradient(180deg,#d8bc7e,#b8934f);color:#1d1608;box-shadow:0 5px 0 #8a6d12}
+/* B — Liquid escuro: vidro transparente sobre preto, raios grandes */
+.b{background:radial-gradient(520px 300px at 50% -6%,rgba(53,214,168,.20),transparent),#0b0d10;color:#f5f7f8}
+.b h2{color:#35d6a8}.b .why,.b .title small,.b .ovr small{color:#9aa7ad}
+.b .back,.b .face{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);color:#f5f7f8;backdrop-filter:blur(12px) saturate(1.4);-webkit-backdrop-filter:blur(12px) saturate(1.4)}
+.b .tabs{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.b .tabs span{color:#9aa7ad}.b .tabs span.on{background:rgba(255,255,255,.92);color:#0b0d10}
+.b .card{background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.30);color:#fff;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+.b .chip{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16)}
+.b .impeto{background:rgba(53,214,168,.12);border:1px solid rgba(53,214,168,.45)}
+.b .coach{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.b .caps span{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}
+.b .attr{border-bottom:1px solid rgba(255,255,255,.09)}
+.b .attr b{background:rgba(155,225,93,.18);color:#c9f2a8}
+.b .savebar{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4)}
+.b .savebar button{background:linear-gradient(135deg,#35d6a8,#128c7e);color:#04211c}
+@media (prefers-reduced-motion:reduce){.phone{transition:none}}
+</style>
+</head>
+<body>
+<h1>Ficha — 2 temas para escolher</h1>
+<p class="sub">Mesmo conteúdo nos dois (carta real da base: Rodri), mesma largura de 390px, só o tema muda. Toque num tema para marcar a escolha — nada entra no app até você dizer qual. Nos dois: técnico só rostinho, carta no centro, specs embaixo, Salvar alcançável sem cobrir.</p>
+<div class="bar" role="group" aria-label="Escolher tema">
+  <button type="button" data-theme-choice="a">A · Prancheta refinada</button>
+  <button type="button" data-theme-choice="b">B · Liquid escuro</button>
+  <button type="button" data-theme-choice="">Ver os dois</button>
+</div>
+<div class="phones">
+  <section class="phone a" data-phone="a" aria-label="Tema A Prancheta refinada">
+    <h2>A · Prancheta refinada</h2>
+    <p class="why">Identidade atual organizada: verde-escuro, giz e latão só na ação. Menor risco, leitura conhecida.</p>
+    <div class="top"><span class="back">←</span><div class="title"><b>Rodri</b><small>VOL · Espanha</small></div>
+      <div class="ovr"><small>Base → Máx</small><strong>85 → 101</strong></div><span class="face" title="Selecionar treinador">PG</span></div>
+    <div class="tabs"><span class="on">Visão geral</span><span>Habilidades</span><span>Builds</span></div>
+    <div class="cardwrap"><div class="card"><div><b>101</b><small>VOL · Rodri</small></div></div></div>
+    <div class="specs"><p class="status">Dados conferidos</p>
+      <div class="chips"><span class="chip">Espanha</span><span class="chip">190 cm</span><span class="chip">Pé Direito</span><span class="chip">Lv máx 30</span><span class="chip">Destaque</span></div></div>
+    <p class="impeto">⬡ TÉCNICA (ÍMPETO DO ERIC)</p>
+    <div class="coach"><b>O que fazer com ele</b>VOL · Overall estimado* 101 · Lv 30/30 · Build fechada: 58/58 PTS</div>
+    <div class="caps"><span>CHU<strong>0</strong></span><span>PAS<strong>7</strong></span><span>DRI<strong>0</strong></span><span>DES<strong>0</strong></span><span>INF<strong>9</strong></span><span>AER<strong>4</strong></span><span>DEF<strong>11</strong></span></div>
+    <div class="attrs"><h3>Passe</h3>
+      <div class="attr"><span>Controle de bola</span><b>77</b></div><div class="attr"><span>Passe rasteiro</span><b>79</b></div>
+      <div class="attr"><span>Passe alto</span><b>75</b></div><div class="attr"><span>Finalização</span><b>66</b></div></div>
+    <div class="savebar"><span class="pts">PTS 58/58</span><button type="button">Sugerir</button><button type="button">Salvar ficha</button></div>
+  </section>
+  <section class="phone b" data-phone="b" aria-label="Tema B Liquid escuro">
+    <h2>B · Liquid escuro</h2>
+    <p class="why">Vidro transparente sobre preto, como a busca nova. Mais moderno; contraste depende do fundo.</p>
+    <div class="top"><span class="back">←</span><div class="title"><b>Rodri</b><small>VOL · Espanha</small></div>
+      <div class="ovr"><small>Base → Máx</small><strong>85 → 101</strong></div><span class="face" title="Selecionar treinador">PG</span></div>
+    <div class="tabs"><span class="on">Visão geral</span><span>Habilidades</span><span>Builds</span></div>
+    <div class="cardwrap"><div class="card"><div><b>101</b><small>VOL · Rodri</small></div></div></div>
+    <div class="specs"><p class="status">Dados conferidos</p>
+      <div class="chips"><span class="chip">Espanha</span><span class="chip">190 cm</span><span class="chip">Pé Direito</span><span class="chip">Lv máx 30</span><span class="chip">Destaque</span></div></div>
+    <p class="impeto">⬡ TÉCNICA (ÍMPETO DO ERIC)</p>
+    <div class="coach"><b>O que fazer com ele</b>VOL · Overall estimado* 101 · Lv 30/30 · Build fechada: 58/58 PTS</div>
+    <div class="caps"><span>CHU<strong>0</strong></span><span>PAS<strong>7</strong></span><span>DRI<strong>0</strong></span><span>DES<strong>0</strong></span><span>INF<strong>9</strong></span><span>AER<strong>4</strong></span><span>DEF<strong>11</strong></span></div>
+    <div class="attrs"><h3>Passe</h3>
+      <div class="attr"><span>Controle de bola</span><b>77</b></div><div class="attr"><span>Passe rasteiro</span><b>79</b></div>
+      <div class="attr"><span>Passe alto</span><b>85</b></div><div class="attr"><span>Curva</span><b>72</strong></div></div>
+    <div class="savebar"><span class="pts">PTS 58/58</span><button type="button">Sugerir</button><button type="button">Salvar ficha</button></div>
+  </section>
+</div>
+<p class="note">Prévia estática (não é o app): atributos mostrados são os base da carta na base do app, sem build aplicada. A escolha vale para a ficha inteira; o CSS do app só troca depois do seu OK no tema.</p>
+<script>
+document.querySelectorAll('[data-theme-choice]').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var choice = btn.getAttribute('data-theme-choice');
+    document.querySelectorAll('[data-theme-choice]').forEach(function (b) { b.classList.toggle('on', b === btn); });
+    document.querySelectorAll('[data-phone]').forEach(function (p) {
+      var mine = p.getAttribute('data-phone') === choice;
+      p.classList.toggle('chosen', !!choice && mine);
+      p.classList.toggle('dim', !!choice && !mine);
+    });
+  });
+});
+</script>
+</body>
+</html>

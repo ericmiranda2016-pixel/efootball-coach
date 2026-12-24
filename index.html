@@ -10,8 +10,8 @@
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-<header><img class="brand-crest" src="icons/efutcoach-crest.svg" alt="eFutCoach" width="40" height="40"><h1>eFutCoach</h1><p id="data-version">carregando base…</p>
-<details class="aparencia"><summary aria-label="Aparência">Aparência</summary><div class="aparencia-sheet">
+<header><img class="brand-crest" src="icons/efutcoach-crest.svg" alt="eFutCoach" width="40" height="40"><h1>eFutCoach</h1>
+<details class="aparencia"><summary class="aparencia-btn" aria-label="Aparência" title="Aparência">⚙</summary><div class="aparencia-sheet">
 <label class="theme-label">Tema <select id="theme-picker" aria-label="Tema do app">
 <option value="prancheta">Prancheta escura</option><option value="noturno">Noturno</option><option value="ardosia">Ardósia</option>
 </select></label>
@@ -24,7 +24,11 @@
 </div></details></header>
 <main>
   <section id="view-catalogo">
-    <input id="search" type="search" placeholder="Pesquisar jogador — ex.: Messi, Neymar, Schmeichel…" aria-label="Pesquisar jogador no catálogo">
+    <div class="search-shell" id="search-shell">
+      <button type="button" id="search-toggle" aria-label="Pesquisar jogador" aria-expanded="false" aria-controls="search">⌕</button>
+      <input id="search" type="search" tabindex="-1" placeholder="Pesquisar jogador…" aria-label="Pesquisar jogador no catálogo">
+      <button type="button" id="search-clear" aria-label="Fechar busca" tabindex="-1">✕</button>
+    </div>
     <div id="discovery"><p class="hint">Carregando maiores overalls…</p></div>
     <div id="chips" role="group" aria-label="Filtrar por tipo"></div>
     <p id="catalog-status" role="status"></p>
@@ -53,6 +57,7 @@
 </div>
 <div id="sheet-host"></div>
 <div id="compare-host"></div>
+<div id="manager-host"></div>
 <nav id="tabs" aria-label="Áreas do app">
   <span id="tab-indicator" aria-hidden="true"></span>
   <button data-view="catalogo" class="active"><span class="dock-ico">⌂</span>Início</button>

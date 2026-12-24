@@ -78,7 +78,36 @@ let cards = [], filter = 'all', styleNames = {}, photos = {}, thresholds = [], b
 let catalogRows = null, catalogShown = 24, squadRows = [], removedPilot = [], printDraft = null, packView = null, managers = [], lineup = null, selectedSlot = null, justDragged = false, compareIds = [], settings = defaultSettings(), favorites = [], savedFormations = []; // packView: {label, rows} // catálogo pesquisável + elenco do usuário (IndexedDB)
 const styleName = id => id ? (styleNames[id] || id) : 'a confirmar';
 const currentManager = () => findManager(managers, settings.managerId) || managers[0] || null;
-const managerOptions = sel => managers.map(m => { const b = bestManagerStyle(m); const cur = sel === m.manager_id; return `<option value="${esc(m.manager_id)}" ${cur ? 'selected' : ''}>${esc(m.name)} · ${esc(cur ? settings.managerStyle : (b?.name_pt || ''))} ${cur ? settings.managerProf : (b?.proficiency ?? 'a confirmar')}</option>`; }).join('');
+// .137: tecnico so rostinho; toque abre camada SELECIONAR TREINADOR
+// (lista de cartoes, sem select/lista suspensa). Mesmo tecnico na
+// ficha e no Time; applyManager e o formato salvo nao mudam.
+let managerPickCb = null;
+function closeManagerLayer() { const h = $('#manager-host'); if (h) h.innerHTML = ''; managerPickCb = null; }
+function openManagerLayer(onPick) {
+  const host = $('#manager-host'); if (!host) return;
+  managerPickCb = onPick || null;
+  const cur0 = currentManager();
+  host.innerHTML = `<div class="manager-layer" role="dialog" aria-modal="true" aria-label="Selecionar treinador">
+    <div class="manager-layer-backdrop" data-manager-close></div>
+    <div class="manager-layer-sheet">
+      <div class="sheet-handle" aria-hidden="true"><span></span></div>
+      <h3>SELECIONAR TREINADOR</h3>
+      ${cur0 ? `<p class="manager-current"><b>${esc(cur0.name)}</b> · ${esc(settings.managerStyle)} · prof. <b>${settings.managerProf}</b>${cur0.boosts ? ` · <span class="manager-boosts">${esc(cur0.boosts)}</span>` : ''}</p>` : ''}
+      <div class="manager-list">${managers.map(m => { const b = bestManagerStyle(m); const cur = settings.managerId === m.manager_id;
+        return `<button type="button" class="manager-pick-card${cur ? ' active' : ''}" data-manager-pick="${esc(m.manager_id)}" aria-pressed="${cur}">
+          <span class="manager-photo">${managerPhotoHTML(m)}</span>
+          <span class="manager-card-main"><b>${esc(m.name)}</b><small>${esc(cur ? settings.managerStyle : (b?.name_pt || ''))} · prof. ${cur ? settings.managerProf : (b?.proficiency ?? 'a confirmar')}</small>${m.boosts ? `<small class="manager-boosts">${esc(m.boosts)}</small>` : ''}</span>
+          ${cur ? '<span class="manager-check" aria-hidden="true">✓</span>' : ''}</button>`; }).join('')}</div>
+      <button type="button" class="btn" data-manager-close>Fechar</button>
+    </div></div>`;
+  host.querySelectorAll('[data-manager-close]').forEach(el => el.addEventListener('click', closeManagerLayer));
+  host.querySelectorAll('[data-manager-pick]').forEach(b => b.addEventListener('click', async () => {
+    const cb = managerPickCb; closeManagerLayer();
+    await applyManager(b.dataset.managerPick); if (cb) cb();
+  }));
+  host.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); closeManagerLayer(); } });
+  host.querySelector('.manager-pick-card.active')?.scrollIntoView({ block: 'center' });
+}
 const managerPhotoHTML = m => m?.photo_url ? `<span class="mgr-initials">${esc(initials(m.name))}</span><img src="${esc(m.photo_url)}" alt="Foto de ${esc(m.name)}" loading="eager" referrerpolicy="no-referrer" data-retry="1" onerror="if(this.dataset.retry){this.dataset.retry='';this.src=this.src.split('?')[0]+'?r=1'}else{this.remove()}">` : esc(initials(m?.name || 'Técnico'));
 async function applyManager(id, styleId) {
   const m = findManager(managers, id); if (!m) return null;
@@ -261,22 +290,20 @@ function detailHTML(c) {
         <span class="ovr-arrow">→</span>
         <span><small>Máx · referência LABO</small><strong>${c.overall_max_confirmed ?? '—'}</strong></span><span id="game-ovr"></span>
       </div>
+      <button type="button" class="manager-face" id="ficha-mgr-face" aria-label="Técnico ${esc(currentManager()?.name || '')} — toque para selecionar treinador" title="Selecionar treinador"><span class="manager-photo">${managerPhotoHTML(currentManager())}</span></button>
     </header>
-    <div class="manager-strip" id="manager-strip">
-      <span class="manager-photo" id="manager-photo">${managerPhotoHTML(currentManager())}</span>
-      <label class="manager-select-label">Técnico<select id="ficha-mgr-select" aria-label="Selecionar técnico">${managerOptions(settings.managerId)}</select></label>
-      ${currentManager()?.boosts ? `<span class="manager-boosts">${esc(currentManager().boosts)}</span>` : ''}
-    </div>
-    <nav class="ficha-tabs" role="tablist" aria-label="Seções da ficha">
-      <button role="tab" data-ftab="geral" class="active" aria-selected="true">Visão geral</button>
-      <button role="tab" data-ftab="habilidades" aria-selected="false">Habilidades</button>
-      <button role="tab" data-ftab="builds" aria-selected="false">Builds</button>
-    </nav>
     <div class="ficha-body" id="ficha-body">
+      <nav class="ficha-tabs" role="tablist" aria-label="Seções da ficha">
+        <button role="tab" data-ftab="geral" class="active" aria-selected="true">Visão geral</button>
+        <button role="tab" data-ftab="habilidades" aria-selected="false">Habilidades</button>
+        <button role="tab" data-ftab="builds" aria-selected="false">Builds</button>
+      </nav>
       <section data-fpanel="geral">
         <div class="ficha-card-wrap" id="ficha-card-wrap" title="Toque para ampliar"><span class="hero-card ficha-card">${art}</span></div>
-        <p class="ficha-status ${st.ok ? 'micro-ok' : 'micro-pending'}" title="${esc(st.detail)}">${esc(st.label)}</p>
-        <div class="chip-row">${chips.map(x => `<span class="info-chip">${esc(x)}</span>`).join('')}</div>
+        <div class="ficha-specs">
+          <p class="ficha-status ${st.ok ? 'micro-ok' : 'micro-pending'}" title="${esc(st.detail)}">${esc(st.label)}</p>
+          <div class="chip-row">${chips.map(x => `<span class="info-chip">${esc(x)}</span>`).join('')}</div>
+        </div>
         <div id="simulator"></div>
         <div class="actions" id="squad-actions"></div>
         <div class="actions"><button class="btn" id="compare-toggle">Comparar carta</button><button class="btn" id="fav-toggle">☆ Favoritar</button></div>
@@ -323,7 +350,6 @@ function habilidadesHTML(c) {
     <h4>De fábrica · ${c.factory_skills?.length || 0}</h4>${factory}
     <h4>Slots ensinados (5)</h4>
     <div class="slots">${[1,2,3,4,5].map(n => `<div class="slot-empty"><span class="skill-hex" data-cat="desconhecida" aria-hidden="true">⬡</span>slot ${n}<br>livre</div>`).join('')}</div>
-    <p class="ficha-end">— fim —</p>
     ${c.unverified_fields?.length ? `<h4>A confirmar</h4><p class="unverified"><span class="dot"></span>${esc(c.unverified_fields.join(', '))}</p>` : ''}
     <h4>Fontes</h4><p class="sources">${sources || '—'}</p>`;
 }
@@ -429,8 +455,7 @@ function openDetail(cardId) {
     photos[c.card_id] = dataUrl; render(); openDetail(c.card_id);
   });
   renderSimulator(c);
-  const fms = $('#ficha-mgr-select');
-  if (fms) fms.addEventListener('change', async () => { await applyManager(fms.value); openDetail(c.card_id); });
+  $('#ficha-mgr-face')?.addEventListener('click', () => openManagerLayer(() => openDetail(c.card_id)));
   storage.get('gameovr:' + c.card_id).then(v => { const el = $('#game-ovr'); if (el && v?.value) el.innerHTML = `<small>No seu jogo</small><strong>${Number(v.value)}</strong>`; }).catch(() => {});
   const sa = $('#squad-actions');
   const artIdC = c.external_refs?.efhub_id;
@@ -547,7 +572,7 @@ function renderSimulator(c) {
         <h4>O que fazer com ele</h4>
         <ul>
           <li><b>${posCoach}</b> · ${esc(styleName(c.offensive_style_id))} · Overall estimado* <b>${ovr ?? '—'}</b> · Lv ${lvl ?? '—'}${c.max_level ? '/' + c.max_level : ''} <span class="coach-src">*proporcional, não oficial</span></li>
-          ${remaining > 0 ? `<li>Faltam <b>${remaining} PTS</b> de ${c.progression_points_total} — ajuste nas cápsulas ou Sugerir build <span class="coach-src">regra do app</span></li>` : `<li>Build fechada: <b>${spent}/${c.progression_points_total} PTS</b></li>`}
+          ${remaining > 0 ? `<li>Faltam <b>${remaining} PTS</b> de ${c.progression_points_total}</li>` : `<li>Build fechada: <b>${spent}/${c.progression_points_total} PTS</b></li>`}
           ${oneAway.length ? `<li>A 1 ponto do +3: ${oneAway.slice(0,3).map(([k,e]) => `<b>${esc(ATTR_PT[k] || k)} ${e.effective - e.manager}→${e.effective - e.manager + 1}</b>`).join(' · ')}${oneAway.length > 3 ? ` +${oneAway.length - 3}` : ''} <span class="coach-src">estimativa comunidade · prof. ${state.proficiency}</span></li>` : ''}
           ${c.second_booster_slot && !fixedSecond && !state.secondBoosterId ? '<li>2º ímpeto livre: <b>+1 em 4 atributos</b> ao selecionar</li>' : ''}
         </ul>
@@ -564,7 +589,7 @@ function renderSimulator(c) {
           <b class="attr-val bg${t}">${e.effective}</b></button>`;
       }).join('')}</div>`).join('')}
       </div>
-      <section class="check-panel"><h4>Bateu com o jogo?</h4>
+      <details class="check-panel"><summary>Bateu com o jogo?</summary>
         <div class="check-row">
           <label>Overall<input id="check-ovr" type="number" inputmode="numeric" min="40" max="120"></label>
           <label>Finalização<input id="check-fin" type="number" inputmode="numeric" min="40" max="110"></label>
@@ -579,8 +604,7 @@ function renderSimulator(c) {
           <label>Lesão<input id="check-injury" type="text" placeholder="a confirmar"></label>
           <label>Peso kg<input id="check-weight" type="number" inputmode="numeric"></label>
           <label>Idade<input id="check-age" type="number" inputmode="numeric"></label>
-        </div><p class="check-result" id="check-result" role="status"></p></section>
-      <p class="ficha-end">— fim da tabela —</p>`;
+        </div><p class="check-result" id="check-result" role="status"></p></details>`;
     const cat = CATEGORIES.find(x => x.id === openCat);
     fixed.innerHTML = `
       ${cat ? `<div class="cat-pop" role="group" aria-label="Ajustar ${cat.name_pt}">
@@ -959,8 +983,8 @@ function renderLineup() {
       <p class="hint">Encaixe: posição 60 + função 35 + estilo 5. Critério do app.</p>
       <div class="manager-sheet" id="manager-sheet">
         <div class="manager-row"><span class="manager-photo manager-photo-lg">${managerPhotoHTML(mgr)}</span>
-          <span class="manager-info"><b>${esc(mgr?.name || 'Técnico')}</b><small>Trocar técnico</small></span>
-          <select id="mgr-select" aria-label="Selecionar técnico">${managerOptions(settings.managerId)}</select></div>
+          <span class="manager-info"><b>${esc(mgr?.name || 'Técnico')}</b><small>${esc(settings.managerStyle)} · prof. ${settings.managerProf}</small></span>
+          <button type="button" class="btn" id="mgr-change">Trocar</button></div>
         ${mgr?.boosts ? `<h4>BOOSTERS DO TIME</h4><p class="hint">Cada um dá +1 a todos os jogadores do elenco.</p>
         <div class="mgr-boosts">${mgr.boosts.split('·').map(x => { const m = x.trim().match(/^(.*?)\s*\+(\d+)$/); return m ? `<span>${esc(m[1])}<b>+${m[2]}</b></span>` : `<span>${esc(x.trim())}</span>`; }).join('')}</div>` : ''}
         <h4>ESTILO DE JOGO DO TIME</h4>
@@ -972,7 +996,6 @@ function renderLineup() {
             <span class="mgr-ring ${tone}" style="--ring:${ring}deg"><b>${pr ?? '—'}</b>${pr != null && pr === bestProf ? '<small>MELHOR</small>' : ''}</span>
             <span class="mgr-style-name">${esc(st.name_pt)}</span></button>`; }).join('')}</div>
       </div>
-      ${mgr ? `<p><b>${esc(mgr.name)}</b> · ${esc(settings.managerStyle)} · prof. <b>${settings.managerProf}</b> · ${esc(mgr.boosts || '')}. Foto e proficiência automáticas — a ficha usa o mesmo técnico.</p>` : ''}
       <div class="actions">
         ${best.formation !== lineup.formation ? '<button class="btn primary" id="apply-best">Aplicar recomendação</button>' : ''}
         ${lineup.prev ? '<button class="btn" id="lineup-undo">↺ Desfazer</button>' : ''}
@@ -1056,8 +1079,7 @@ function renderLineup() {
     savedFormations.splice(Number(b.dataset.formationDel), 1);
     await storage.put('formations:v1', savedFormations); renderLineup();
   }));
-  const msel = $('#mgr-select'); host.querySelectorAll('[data-mgr-style]').forEach(b=>b.addEventListener('click', async()=>{await applyManager(settings.managerId,b.dataset.mgrStyle);renderLineup();})); host.querySelectorAll('[data-phase]').forEach(b=>b.addEventListener('click', async()=>{settings.ballPhase=b.dataset.phase;await storage.put('settings:v1',settings);renderLineup();}));
-  if (msel) msel.addEventListener('change', async () => { await applyManager(msel.value); renderLineup(); });
+  $('#mgr-change')?.addEventListener('click', () => openManagerLayer(() => renderLineup())); host.querySelectorAll('[data-mgr-style]').forEach(b=>b.addEventListener('click', async()=>{await applyManager(settings.managerId,b.dataset.mgrStyle);renderLineup();})); host.querySelectorAll('[data-phase]').forEach(b=>b.addEventListener('click', async()=>{settings.ballPhase=b.dataset.phase;await storage.put('settings:v1',settings);renderLineup();}));
   host.querySelectorAll('[data-formation]').forEach(b => b.addEventListener('click', async () => {
     const prev = structuredClone({ formation: lineup.formation, slots: lineup.slots });
     lineup = { ...lineupFromAssignment(assignBest(pool, b.dataset.formation)), prev };
@@ -1105,7 +1127,7 @@ function renderLineup() {
   animateOdometer(host.querySelector('[data-odometer="team"]'), prevTeamOverall, teamOverall);
   animateOdometer(host.querySelector('[data-odometer="score"]'), prevTeamScore, score);
   prevTeamOverall = teamOverall; prevTeamScore = score;
-  const tbm = $('#team-bar-mgr'); if (tbm) tbm.addEventListener('click', () => $('#manager-sheet')?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+  const tbm = $('#team-bar-mgr'); if (tbm) tbm.addEventListener('click', () => openManagerLayer(() => renderLineup()));
   const share = $('#lineup-share');
   if (share) share.addEventListener('click', async () => {
     const url = location.origin + location.pathname + '?lineup=' + encodeLineup(lineup);
@@ -1839,7 +1861,7 @@ document.addEventListener('click', e => {
 });
 async function boot() {
   const index = await (await fetch('data/index.json')).json();
-  window.__efBaseVersion = index.data_version; $('#data-version').textContent = 'base ' + index.data_version;
+  window.__efBaseVersion = index.data_version;
   const styles = await (await fetch('data/meta/individual_styles.json')).json();
   for (const s of [...(styles.offensive_styles || []), ...(styles.defensive_styles || [])]) styleNames[s.id] = s.name_pt;
   try { thresholds = (await (await fetch('data/meta/manager_thresholds.json')).json()).thresholds || []; } catch {}
@@ -1853,8 +1875,25 @@ async function boot() {
   const types = ['all', 'epic', 'big_time', 'show_time', 'highlight', 'trending', 'featured', 'legendary', 'standard'];
   $('#chips').innerHTML = types.map(t => `<button data-t="${t}" class="${t === 'all' ? 'active' : ''}">${t === 'all' ? 'Todas' : TYPE_PT[t] || t}</button>`).join('');
   $('#chips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; filter = b.dataset.t; catalogShown = 24; packView = null; document.querySelectorAll('#chips button').forEach(x => x.classList.toggle('active', x === b)); render(); });
-  $('#search').addEventListener('focus', () => $('#search').classList.add('search-open'));
-  $('#search').addEventListener('blur', () => $('#search').classList.remove('search-open'));
+  // .137 busca: botao liquid glass transparente expande suave no toque.
+  const searchShell = $('#search-shell'), searchInput = $('#search');
+  const setSearchOpen = open => {
+    searchShell.classList.toggle('search-shell-open', open);
+    $('#search-toggle').setAttribute('aria-expanded', String(open));
+    searchInput.tabIndex = open ? 0 : -1;
+    $('#search-clear').tabIndex = open ? 0 : -1;
+    if (open) searchInput.focus();
+  };
+  $('#search-toggle').addEventListener('click', () => setSearchOpen(true));
+  $('#search-clear').addEventListener('click', () => {
+    searchInput.value = ''; catalogShown = 24; packView = null; render();
+    setSearchOpen(false); $('#search-toggle').focus();
+  });
+  searchInput.addEventListener('focus', () => searchInput.classList.add('search-open'));
+  searchInput.addEventListener('blur', () => {
+    searchInput.classList.remove('search-open');
+    if (!searchInput.value) setTimeout(() => { if (document.activeElement !== searchInput) setSearchOpen(false); }, 150);
+  });
   let timer; $('#search').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => { catalogShown = 24; packView = null; render(); }, 150); });
   $('#load-more').addEventListener('click', () => { catalogShown += 24; render(); });
   if (!settings.managerStyleId) settings.managerStyleId = styleIdFromPt(settings.managerStyle) || 'long_ball_counter';
@@ -1876,7 +1915,7 @@ async function boot() {
   try {
     const cat = await (await fetch('data/catalog_index.json')).json();
     catalogRows = cat.cards || [];
-    window.__efBaseVersion = index.data_version; $('#data-version').textContent = 'base ' + index.data_version + ' · catálogo ' + catalogRows.length.toLocaleString('pt-BR') + ' cartas (' + (cat.generated_at || '') + ')';
+    window.__efBaseVersion = index.data_version;
   } catch { $('#catalog-status').textContent = 'Catálogo não carregou — mostrando o elenco piloto.'; }
   render(); renderLineup(); renderTools();
   const sharedLineup = new URLSearchParams(location.search).get('lineup');
@@ -1997,5 +2036,4 @@ if ('serviceWorker' in navigator) {
 boot().catch(() => {
   const host = $('#discovery') || document.querySelector('main');
   if (host) host.innerHTML = '<p class="hint" role="alert">Não carregou — pode ser a conexão. Seu elenco salvo neste aparelho não foi apagado.</p><button class="btn primary" type="button" onclick="location.reload()">Tentar de novo</button>';
-  const dv = $('#data-version'); if (dv) dv.textContent = 'não carregou';
 });
