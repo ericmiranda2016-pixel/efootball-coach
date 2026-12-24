@@ -13,7 +13,7 @@ import { prioritize, recordOutcome } from '../engine/coach-ai.js';
 import { matchPrintText, planPrintImport, pruneLineup, visiblePilotCards, parsePosOverallPairs, matchPosOverallSlots, pairOcrWords, formatOcrDiagnostic } from '../engine/squad-import.js';
 import { findBadgeGroups, voteBadgeGroups, badgeCropRects, yellowMask, whiteMask, WHITE_THRESHOLDS, YELLOW_THRESHOLDS, parseBadgeOcr, resolveBadgeVotes, missingStarterSlot, signatureFromPixels, matchPrintMemory } from '../engine/print-reader.js';
 import { TEAM_STYLES, styleNamePt, styleIdFromPt, findManager, managerProficiency, bestManagerStyle } from '../engine/managers.js';
-import { TYPE_PT, POS_PT, ATTR_PT, GROUPS, MINI, CAT_SHORT, SKILL_GROUPS } from './textos.js';
+import { TYPE_PT, POS_PT, ATTR_PT, GROUPS, MINI, CAT_SHORT, SKILL_GROUPS, BASIC_BOOSTERS } from './textos.js';
 import { norm, esc, tier, initials, prettyVersion, fichaStatus, groupDiagAlerts, groupOpportunities } from './util.js';
 const $ = s => document.querySelector(s);
 // Trava o fundo com a ficha aberta: iOS ignora overflow:hidden no body,
@@ -427,17 +427,6 @@ function openDetail(cardId) {
   $('#close-sheet').focus();
 }
 
-// Ímpetos básicos +1 selecionáveis: só tipos com definição confirmada
-// (prints do Eric 23/12/2026 + booster_effects do piloto). Sem chute.
-const BASIC_BOOSTERS = [
-  { id:'accuracy', name:'Precisão', attrs:['low_pass','lofted_pass','finishing','kicking_power'] },
-  { id:'aerial_duel', name:'Disputa Aérea', attrs:['finishing','heading','physical_contact','jumping'] },
-  { id:'aerial_block', name:'Bloqueio Aéreo', attrs:['heading','defensive_awareness','physical_contact','jumping'] },
-  { id:'agility', name:'Agilidade', attrs:['speed','acceleration','balance','stamina'] },
-  { id:'shooting', name:'Chute', attrs:['ball_control','finishing','kicking_power','physical_contact'] },
-  { id:'hard_worker', name:'Motor do Time', attrs:['aggression','acceleration','physical_contact','stamina'] },
-  { id:'defending', name:'Defesa', attrs:['defensive_awareness','tackling','acceleration','jumping'] },
-];
 const boosterById = id => BASIC_BOOSTERS.find(b => b.id === id) || null;
 
 // ---- Ficha ajustável no padrão conhecido ----

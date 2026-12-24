@@ -28,3 +28,14 @@ export const SKILL_GROUPS = [
   ['outros','Outros','⇧',['Espírito Guerreiro','Capitão','Super Substituto','Lateral Longo','Drible de Impulso','Explosão de Aceleração','Fortaleza','Pés Ímã','Caça Sombra','Impulso de Ataque','Força de Vontade','Gatilho de Ataque']],
   ['goleiro','Goleiro','🧤',['Pegador de Pênalti','Tiro de Meta Baixo','Tiro de Meta Alto','Lançamento Longo de Goleiro','Goleiro Organizador','Rugido do Goleiro']],
 ];
+
+// Impetos basicos +1 (E5 .120: sairam do app.js, valores iguais).
+export const BASIC_BOOSTERS = [
+  { id:'accuracy', name:'Precisão', attrs:['low_pass','lofted_pass','finishing','kicking_power'] },
+  { id:'aerial_duel', name:'Disputa Aérea', attrs:['finishing','heading','physical_contact','jumping'] },
+  { id:'aerial_block', name:'Bloqueio Aéreo', attrs:['heading','defensive_awareness','physical_contact','jumping'] },
+  { id:'agility', name:'Agilidade', attrs:['speed','acceleration','balance','stamina'] },
+  { id:'shooting', name:'Chute', attrs:['ball_control','finishing','kicking_power','physical_contact'] },
+  { id:'hard_worker', name:'Motor do Time', attrs:['aggression','acceleration','physical_contact','stamina'] },
+  { id:'defending', name:'Defesa', attrs:['defensive_awareness','tackling','acceleration','jumping'] },
+];

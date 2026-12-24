@@ -144,3 +144,13 @@ desfazer (revert); próximo portão.
   e aceite do leitor (≥21/23 + 2 prints) seguem pendentes.
 - Próxima fatia (.120): E5 próxima extração pura ou E6/E7 com
   defeito provado — uma por publicação, sem esperar pedido.
+
+## Estado 23/12 23:08 (sequência sem pedir) — base .120
+- E5 (6ª fatia): `BASIC_BOOSTERS` saiu do app.js (1757→1746 linhas)
+  para `js/textos.js`, valores idênticos, testado direto: 7 ímpetos,
+  cada um +1 em 4 atributos com nome da tela, sem repetição interna.
+- Suíte 104/104 (teste .120 falhou antes), validate-data válido,
+  screen-check verde. Visual/comportamento iguais; prova no iPhone
+  e aceite do leitor (≥21/23 + 2 prints) seguem pendentes.
+- Próxima fatia (.121): E5 próxima extração pura (DETAIL_ATTRS ou
+  VIEWS) ou E6/E7 com defeito provado — uma por publicação.
