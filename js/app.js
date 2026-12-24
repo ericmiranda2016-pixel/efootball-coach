@@ -13,7 +13,7 @@ import { prioritize, recordOutcome } from '../engine/coach-ai.js';
 import { matchPrintText, planPrintImport, pruneLineup, visiblePilotCards, parsePosOverallPairs, matchPosOverallSlots, pairOcrWords, formatOcrDiagnostic } from '../engine/squad-import.js';
 import { findBadgeGroups, voteBadgeGroups, badgeCropRects, yellowMask, whiteMask, WHITE_THRESHOLDS, YELLOW_THRESHOLDS, parseBadgeOcr, resolveBadgeVotes, missingStarterSlot, signatureFromPixels, matchPrintMemory } from '../engine/print-reader.js';
 import { TEAM_STYLES, styleNamePt, styleIdFromPt, findManager, managerProficiency, bestManagerStyle } from '../engine/managers.js';
-import { TYPE_PT, POS_PT, ATTR_PT } from './textos.js';
+import { TYPE_PT, POS_PT, ATTR_PT, GROUPS, MINI, CAT_SHORT } from './textos.js';
 import { norm, esc, tier, initials, prettyVersion, fichaStatus, groupDiagAlerts, groupOpportunities } from './util.js';
 const $ = s => document.querySelector(s);
 // Trava o fundo com a ficha aberta: iOS ignora overflow:hidden no body,
@@ -37,16 +37,6 @@ function unlockBodyScroll() {
 }
 let cards = [], filter = 'all', styleNames = {}, photos = {}, thresholds = [], builds = {}, tacticalRules = null, skillCounts = {}, coachMemory = {}, printMemory = [], skillCat = 'todos';
 let catalogRows = null, catalogShown = 24, squadRows = [], removedPilot = [], printDraft = null, packView = null, managers = [], lineup = null, selectedSlot = null, justDragged = false, compareIds = [], settings = { theme: 'prancheta', density: 'confortavel', textSize: 'normal', motion: 'normal', logo: 'completa', pitchPattern: 'vertical', pinStyle: 'overall', ballPhase: 'com', managerId: 'mikel-arteta-2026-11-12', managerStyleId: 'long_ball_counter', managerStyle: 'Contra-ataque', managerProf: 90 }, favorites = [], savedFormations = []; // packView: {label, rows} // catálogo pesquisável + elenco do usuário (IndexedDB)
-const GROUPS = [
-  ['Ataque', ['attacking_awareness','ball_control','dribbling','tight_possession','low_pass','lofted_pass','finishing','heading','set_piece_taking','curl']],
-  ['Defesa', ['defensive_awareness','tackling','aggression','defensive_engagement']],
-  ['Força', ['speed','acceleration','kicking_power','jumping','physical_contact','balance','stamina']],
-  ['Goleiro', ['gk_awareness','gk_catching','gk_clearing','gk_reflexes','gk_reach']]
-];
-const MINI = { CF:[['speed','VEL'],['finishing','FIN'],['acceleration','ACE']], SS:[['dribbling','DRB'],['finishing','FIN'],['ball_control','CTR']],
-  AMF:[['low_pass','PAS'],['ball_control','CTR'],['dribbling','DRB']], DMF:[['tackling','DES'],['defensive_awareness','DEF'],['low_pass','PAS']],
-  CMF:[['low_pass','PAS'],['stamina','RES'],['ball_control','CTR']], CB:[['defensive_awareness','DEF'],['physical_contact','FIS'],['speed','VEL']],
-  RB:[['speed','VEL'],['stamina','RES'],['lofted_pass','CRU']], LB:[['speed','VEL'],['stamina','RES'],['lofted_pass','CRU']], GK:[] };
 const styleName = id => id ? (styleNames[id] || id) : 'a confirmar';
 const currentManager = () => findManager(managers, settings.managerId) || managers[0] || null;
 const managerOptions = sel => managers.map(m => { const b = bestManagerStyle(m); return `<option value="${esc(m.manager_id)}" ${sel === m.manager_id ? 'selected' : ''}>${esc(m.name)} · ${esc(b?.name_pt || '')} ${b?.proficiency ?? 'a confirmar'}</option>`; }).join('');
@@ -198,7 +188,6 @@ function attrRows(c, keys) {
 // Visão geral/Habilidades/Builds, atributos em 2 colunas coloridos por faixa,
 // cápsulas de progressão + barra PTS fixa, ajuste tocando no atributo.
 // Identidade própria (verde-gramado/giz/latão); método adotado, marca não.
-const CAT_SHORT = { shooting:'CHU', passing:'PAS', dribbling:'DRI', dexterity:'DES', lower_body:'PER', aerial:'AÉR', defending:'DEF', goalkeeping:'GOL' };
 const ATTR_CAT = {};
 for (const cat of CATEGORIES) for (const a of cat.attrs) ATTR_CAT[a] = cat.id;
 function detailHTML(c) {

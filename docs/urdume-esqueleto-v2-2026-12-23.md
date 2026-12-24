@@ -122,3 +122,14 @@ desfazer (revert); próximo portão.
   screen-check verde. Próxima fatia (.118): E5 próxima extração pura
   (GROUPS/MINI/CAT_SHORT p/ textos.js) ou E7 banco/coach — a que tiver
   defeito provado primeiro. Aceite do leitor e prova no iPhone pendentes.
+
+## Estado 23/12 23:02 (sequência sem pedir) — base .118
+- E5 (4ª fatia): `GROUPS/MINI/CAT_SHORT` saíram do app.js
+  (1777→1766 linhas) para `js/textos.js`, valores idênticos,
+  testados direto: 26 atributos agrupados todos com nome da tela,
+  MINI só posição conhecida, CAT_SHORT 8 categorias.
+- Suíte 102/102 (teste .118 falhou antes), validate-data válido,
+  screen-check verde. Visual/comportamento iguais; prova no iPhone
+  e aceite do leitor (≥21/23 + 2 prints) seguem pendentes.
+- Próxima fatia (.119): E5 próxima extração pura (SKILL_GROUPS p/
+  textos.js) ou E6/E7 com defeito provado — uma por publicação.
