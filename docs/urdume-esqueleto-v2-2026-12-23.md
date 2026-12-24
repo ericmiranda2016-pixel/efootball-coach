@@ -198,3 +198,14 @@ desfazer (revert); próximo portão.
   e aceite do leitor (≥21/23 + 2 prints) seguem pendentes.
 - Próxima fatia (.125): E5 próxima extração pura (ex.: mapa de tema
   legado duplicado) ou E6/E7 com defeito provado — uma por publicação.
+
+## Estado 23/12 23:27 (Eric: E6 agora) — base .125
+- E6 (tela Time): barra do time (overall/fase ATAQUE-DEFESA/técnico)
+  subiu para antes do campinho — ação principal sem rolar; formação
+  segue acima. Motores/dados salvos/leitor intactos.
+- E6 (tokens/componentes): `--radius-panel:24px`, `--radius-surface:20px`,
+  `--radius-control:16px`, `--radius-pill:999px` definidos e em uso em
+  24 componentes da camada atual, mesmos valores visuais.
+- Suíte 109/109 (teste .125 falhou antes), validate-data válido,
+  screen-check verde. Prova no iPhone e aceite do leitor pendentes.
+- Próxima: E6 próxima tela (prévia do Eric) ou E7 com defeito provado.

@@ -837,10 +837,6 @@ function renderLineup() {
       ${lineup.formation === 'custom' ? '<button type="button" class="active">Personalizada</button>' : ''}
       ${Object.keys(FORMATIONS).map(f => `<button type="button" data-formation="${f}" class="${f === lineup.formation ? 'active' : ''}">${f}</button>`).join('')}
     </div>
-    <div class="pitch" role="group" aria-label="Escalação ${lineup.formation}">
-      <div class="pitch-lines" aria-hidden="true"></div>
-      ${assignment.slots.map(slotBtn).join('')}
-    </div>
     <div class="team-bar">
       <span class="team-bar-ovr"><b>${teamOverall}</b><small>OVERALL<br>DO TIME</small></span>
       <span class="phase-toggle" role="group" aria-label="Fase">
@@ -848,6 +844,10 @@ function renderLineup() {
         <button type="button" data-phase="sem" class="${settings.ballPhase==='sem'?'active':''}" aria-label="Defesa">🛡</button>
       </span>
       <button type="button" class="team-bar-mgr" id="team-bar-mgr" aria-label="Técnico ${esc(mgr?.name || '')}">${managerPhotoHTML(mgr)}</button>
+    </div>
+    <div class="pitch" role="group" aria-label="Escalação ${lineup.formation}">
+      <div class="pitch-lines" aria-hidden="true"></div>
+      ${assignment.slots.map(slotBtn).join('')}
     </div>
     ${(() => { const weak = assignment.slots.filter(x=>x.card).sort((a,b)=>a.fit.total-b.fit.total)[0];
       if (!weak) return '';
