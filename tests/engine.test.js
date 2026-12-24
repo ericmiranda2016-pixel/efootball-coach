@@ -132,7 +132,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v114"));
+  assert.ok(sw.includes("ef-coach-v115"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -955,8 +955,9 @@ test('.104 nomes do jogo (prints Eric) + barra/dock/nomes sem salto', () => {
   assert.equal(styleIdFromPt('Jogo de Posse de Bola'), 'possession');
   assert.equal(styleIdFromPt('Contra-ataque'), 'long_ball_counter');
   // Atributos = nome da tela do jogo
+  const textos = read('js/textos.js'); // E5 .115: glossario saiu do app.js
   for (const n of ['Talento Ofensivo','Cabeceio','Cobrança de Bola Parada','Curva','Salto','Talento Defensivo','Dedicação Defensiva','Talento do GO','Firmeza do GO','Defesa do GO','Reflexos do GO','Alcance do GO'])
-    assert.ok(app.includes(n), n);
+    assert.ok(textos.includes(n), n);
   assert.ok(!app.includes('Consciência Ofensiva') && !app.includes('Engajamento Defensivo'));
   const mgrs = read('data/meta/managers.json');
   assert.ok(!mgrs.includes('Consciência') && !mgrs.includes('Engajamento') && !mgrs.includes('Impulsão'));
@@ -1096,7 +1097,7 @@ test('.109 remover do elenco + importar print do time (titulares e reservas)', (
   assert.ok(app.includes('squad:removed') && app.includes('data-remove-squad'));
   assert.ok(app.includes('matchPrintText') && app.includes('planPrintImport'));
   assert.ok(storage.includes('squad:removed'), 'backup aceita removidos');
-  assert.ok(sw.includes('ef-coach-v114') && sw.includes('engine/squad-import.js'));
+  assert.ok(sw.includes('ef-coach-v115') && sw.includes('engine/squad-import.js'));
 });
 
 import { parsePosOverallPairs, matchPosOverallSlots } from '../engine/squad-import.js';
@@ -1130,7 +1131,7 @@ test('.110 print real sem nomes: recorte posicao+overall vira vagas com candidat
   assert.ok(app.includes('parsePosOverallPairs') && app.includes('matchPosOverallSlots'));
   assert.ok(app.includes('tessedit_pageseg_mode'), 'OCR esparso nos recortes');
   assert.ok(!app.includes('1600 / bmp.width'), 'nao reduz mais o print');
-  assert.ok(sw.includes('ef-coach-v114'));
+  assert.ok(sw.includes('ef-coach-v115'));
 });
 
 import { pairOcrWords, formatOcrDiagnostic } from '../engine/squad-import.js';
@@ -1158,7 +1159,7 @@ test('.111 OCR aparelho zero: parser tolera colado/invertido e diagnostico visiv
   assert.ok(app.includes('badgeMaskCanvas'), 'mascara branco/amarelo do selo');
   assert.ok(app.includes('benchCellCrops'), 'recorte por carta das reservas');
   assert.ok(app.includes('print-diagnostic'), 'diagnostico visivel na tela');
-  assert.ok(sw.includes('ef-coach-v114'));
+  assert.ok(sw.includes('ef-coach-v115'));
 });
 
 import { findBadgeGroups, voteBadgeGroups, parseBadgeOcr, resolveBadgeVotes,
@@ -1185,7 +1186,7 @@ test('.112 leitor por selo: deteccao, votacao, duvida, memoria de confirmacoes',
   assert.deepEqual(parseBadgeOcr('107', 'CA'), { pos: 'CF', overall: 107 });
   assert.deepEqual(parseBadgeOcr('1O7', 'GO'), { pos: 'GK', overall: 107 });
   assert.equal(parseBadgeOcr('3253', 'CA'), null);
-  assert.equal(parseBadgeOcr('107', 'XX'), null);
+  assert.deepEqual(parseBadgeOcr('107', 'XX'), { pos: null, overall: 107 }); // E2 .115: vaga mantida
   // votos divergentes no overall: duvida explicita, nunca chute (103 x 105)
   const doubt = resolveBadgeVotes([
     { pos: 'CMF', overall: 103 }, { pos: 'CMF', overall: 105 }, { pos: 'AMF', overall: 103 }]);
@@ -1213,7 +1214,7 @@ test('.112 leitor por selo: deteccao, votacao, duvida, memoria de confirmacoes',
   assert.ok(app.includes('findBadgeGroups') && app.includes('print-memory:v1'));
   assert.ok(app.includes('data-print-pos'), 'trocar posicao lida com um toque');
   assert.ok(storage.includes('print-memory:v1'), 'backup aceita memoria do print');
-  assert.ok(sw.includes('ef-coach-v114') && sw.includes('engine/print-reader.js'));
+  assert.ok(sw.includes('ef-coach-v115') && sw.includes('engine/print-reader.js'));
 });
 
 import { validBackupEntry } from '../engine/storage.js';
@@ -1233,7 +1234,7 @@ test('.113 E1: backup malicioso nao grava nem executa', () => {
   const app = read('js/app.js');
   assert.ok(app.includes('src="${esc(photos[c.card_id])}"'), 'cardArt escapa src');
   assert.ok(app.includes('src="${esc(photo)}"'), 'detailHTML escapa src');
-  assert.ok(read('sw.js').includes('ef-coach-v114'));
+  assert.ok(read('sw.js').includes('ef-coach-v115'));
 });
 
 import { planImport } from '../engine/storage.js';
@@ -1251,5 +1252,31 @@ test('.114 E4: importacao tudo-ou-nada e boot com saida', () => {
   assert.ok(storage.includes('planImport') && !storage.includes('await storage.put(k, v)'), 'uma transacao so, sem gravar chave a chave');
   assert.ok(app.includes('boot().catch') && app.includes('Tentar de novo'), 'boot falhando mostra saida, nao tela vazia');
   assert.ok(app.includes('recusad'), 'importacao avisa o que recusou');
-  assert.ok(read('sw.js').includes('ef-coach-v114'));
+  assert.ok(read('sw.js').includes('ef-coach-v115'));
+});
+
+test('.115 E2/E3/E5/E6/E7: posicao votada, vaga mantida, textos, banco 1 toque, offline', () => {
+  // E2: overall certo sem posicao valida NAO descarta a vaga
+  assert.deepEqual(parseBadgeOcr('107', 'XX'), { pos: null, overall: 107 });
+  assert.deepEqual(parseBadgeOcr('107', ''), { pos: null, overall: 107 });
+  const v = resolveBadgeVotes([{ pos: null, overall: 107 }, { pos: 'CF', overall: 107 }, { pos: 'CF', overall: 105 }]);
+  assert.equal(v.pos, 'CF'); assert.equal(v.overall, 107);
+  const v2 = resolveBadgeVotes([{ pos: null, overall: 101 }]);
+  assert.equal(v2.pos, null); assert.equal(v2.overall, 101);
+  const app = read('js/app.js');
+  assert.ok(app.includes('escolha a posição'), 'vaga sem posicao pede escolha, nao some');
+  assert.ok(app.includes('WHITE_THRESHOLDS'), 'posicao votada entre limiares do branco');
+  // E5/E6: glossario fora do app.js, importado como modulo
+  const textos = read('js/textos.js');
+  assert.ok(textos.includes('export const POS_PT') && textos.includes('export const ATTR_PT'));
+  assert.ok(app.includes("from './textos.js'") && !app.includes('const POS_PT ='));
+  assert.ok(read('css/app.css').includes('--tap-min:44px'), 'token de alvo de toque');
+  // E3: roteiro 390px executavel sem ferramenta nova
+  const screen = read('scripts/screen-check.mjs');
+  assert.ok(screen.includes('390') && screen.includes('overflow-x'));
+  // E7: banco 1 toque no elo fraco + Tesseract em cache offline
+  assert.ok(app.includes('data-bench-swap'), 'troca do banco em 1 toque');
+  assert.ok(read('sw.js').includes('cdn.jsdelivr.net'), 'OCR cacheado apos 1o uso');
+  assert.ok(read('sw.js').includes('ef-coach-v115'));
+  assert.ok(read('data/index.json').includes('2026-12-23.115'));
 });

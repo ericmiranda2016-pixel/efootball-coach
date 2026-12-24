@@ -1,9 +1,9 @@
 // eFootball Coach — atualização confiável (22/12/2026)
 // Regras: shell e dados SEMPRE network-first (revalidando HTTP cache);
 // cache é só fallback offline. Nunca apaga IndexedDB (elenco/fichas/fotos).
-const CACHE = 'ef-coach-v114';
+const CACHE = 'ef-coach-v115';
 const ART_CACHE = 'ef-coach-art-v1';
-const SHELL = ['./', 'index.html', 'css/app.css', 'js/app.js', 'manifest.json',
+const SHELL = ['./', 'index.html', 'css/app.css', 'js/app.js', 'js/textos.js', 'manifest.json',
   'engine/media.js', 'engine/storage.js', 'engine/budget.js', 'engine/progression.js', 'engine/migrations.js', 'engine/catalog.js',
   'engine/coach.js','engine/roles.js', 'engine/lineup.js', 'engine/discovery.js', 'engine/boosters.js', 'engine/club.js', 'engine/managers.js', 'engine/diagnosis.js','engine/coach-ai.js','engine/squad-import.js','engine/print-reader.js', 'icons/efutcoach-crest.svg'];
 self.addEventListener('install', e => e.waitUntil(
@@ -31,6 +31,18 @@ self.addEventListener('fetch', e => {
       c.put(e.request, net.clone());
       return net;
     }).catch(() => fetch(e.request)));
+    return;
+  }
+  if (url.hostname === 'cdn.jsdelivr.net') {
+    // OCR (Tesseract): cache-first apos o 1o uso online; leitura do
+    // print passa a funcionar offline. Sem o 1o download, nao inventa.
+    e.respondWith(caches.open(ART_CACHE).then(async c => {
+      const hit = await c.match(e.request);
+      if (hit) return hit;
+      const net = await fetch(e.request);
+      if (net.ok) c.put(e.request, net.clone());
+      return net;
+    }));
     return;
   }
   if (url.origin === self.location.origin) {

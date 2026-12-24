@@ -24,12 +24,13 @@ export function yellowMask(data, w, h, [rMin, gMin, bMax]) {
   }
   return mask;
 }
-export function whiteMask(data, w, h) {
+export const WHITE_THRESHOLDS = [[190, 55], [170, 70], [210, 45]];
+export function whiteMask(data, w, h, thr = WHITE_THRESHOLDS[0]) {
   const mask = new Uint8Array(w * h);
   for (let i = 0, p = 0; i < data.length; i += 4, p++) {
     const r = data[i], g = data[i + 1], b = data[i + 2];
     const mn = Math.min(r, g, b);
-    if (mn > 190 && Math.max(r, g, b) - mn < 55) mask[p] = 1;
+    if (mn > thr[0] && Math.max(r, g, b) - mn < thr[1]) mask[p] = 1;
   }
   return mask;
 }
@@ -191,8 +192,10 @@ export function parseBadgeOcr(numberText, positionText) {
   const overall = Number(numRaw);
   const posRaw = String(positionText || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   const pos = POS_VALID[posRaw];
-  if (!pos || !Number.isInteger(overall) || overall < 60 || overall > 199) return null;
-  return { pos, overall };
+  if (!Number.isInteger(overall) || overall < 60 || overall > 199) return null;
+  // E2: overall certo sem posicao valida mantem a vaga (pos null =
+  // "escolha a posicao" na conferencia), nunca descarta em silencio.
+  return { pos: pos || null, overall };
 }
 
 // Votos de leitura da mesma vaga: maioria decide; overall divergente
@@ -205,11 +208,12 @@ export function resolveBadgeVotes(readings) {
     for (const r of valid) m.set(r[key], (m.get(r[key]) || 0) + 1);
     return [...m.entries()].sort((a, b) => b[1] - a[1]);
   };
-  const posVotes = count('pos'), ovrVotes = count('overall');
+  const posVotes = count('pos').filter(([p]) => p), ovrVotes = count('overall');
   const overallDoubt = ovrVotes.length > 1 ? ovrVotes.map(([v]) => v).sort((a, b) => a - b) : [];
   const tied = ovrVotes.length > 1 && ovrVotes[0][1] === ovrVotes[1][1];
   return {
-    pos: posVotes[0][0],
+    pos: posVotes.length ? posVotes[0][0] : null,
+    posDoubt: posVotes.length > 1 ? posVotes.map(([p]) => p) : [],
     overall: tied ? null : ovrVotes[0][0],
     overallDoubt,
     readings: valid.length,

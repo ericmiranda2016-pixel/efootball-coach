@@ -77,3 +77,18 @@ desfazer (revert); próximo portão.
 - Próximo passo destravável sem aparelho: nenhum pacote inteiro; aguardar
   prova/prints ou decisão ADR/ferramenta. Prompt executor do próximo passo
   = E2, gerado no pacote do leitor (P2).
+
+## Estado 23/12 22:30 (Eric: "continue o que falta") — base .115
+- E2 código: posição votada entre 3 limiares do branco + vaga com
+  overall sem posição mantida ("escolha a posição"); passo nomes só
+  se selo leu <11. Aceite ≥21/23 + 2 prints segue **pendente de
+  prova no iPhone** — código pronto não é aceite fechado.
+- E3: `scripts/screen-check.mjs` (node puro, sem ferramenta nova):
+  8 checks 390px verdes. Não substitui aparelho.
+- E5/E6 (1ª fatia): glossário extraído p/ `js/textos.js` (módulo ES,
+  sem build), tokens `--tap-min/--radius-sheet` no :root único.
+  Dividir o resto do app.js e prévia por tela: próximas fatias.
+- E7 (fatia): banco 1 toque no elo fraco (só quando supera),
+  Tesseract cacheado no SW após 1º uso online (offline depois).
+  Coach time inteiro e memória por rosto já existiam (.105/.112).
+- Suíte 99/99, validate-data válido, screen-check verde.

@@ -11,8 +11,9 @@ import { deriveClubNationPack, deriveClubNationSlug, nationFor, nationForCard } 
 import { squadDiagnosis, boosterGain } from '../engine/diagnosis.js';
 import { prioritize, recordOutcome } from '../engine/coach-ai.js';
 import { matchPrintText, planPrintImport, pruneLineup, visiblePilotCards, parsePosOverallPairs, matchPosOverallSlots, pairOcrWords, formatOcrDiagnostic } from '../engine/squad-import.js';
-import { findBadgeGroups, voteBadgeGroups, badgeCropRects, yellowMask, whiteMask, YELLOW_THRESHOLDS, parseBadgeOcr, resolveBadgeVotes, missingStarterSlot, signatureFromPixels, matchPrintMemory } from '../engine/print-reader.js';
+import { findBadgeGroups, voteBadgeGroups, badgeCropRects, yellowMask, whiteMask, WHITE_THRESHOLDS, YELLOW_THRESHOLDS, parseBadgeOcr, resolveBadgeVotes, missingStarterSlot, signatureFromPixels, matchPrintMemory } from '../engine/print-reader.js';
 import { TEAM_STYLES, styleNamePt, styleIdFromPt, findManager, managerProficiency, bestManagerStyle } from '../engine/managers.js';
+import { TYPE_PT, POS_PT, ATTR_PT } from './textos.js';
 const $ = s => document.querySelector(s);
 // Trava o fundo com a ficha aberta: iOS ignora overflow:hidden no body,
 // entao fixa o body na posicao atual e restaura ao fechar.
@@ -37,9 +38,6 @@ const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u03
 const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 let cards = [], filter = 'all', styleNames = {}, photos = {}, thresholds = [], builds = {}, tacticalRules = null, skillCounts = {}, coachMemory = {}, printMemory = [], skillCat = 'todos';
 let catalogRows = null, catalogShown = 24, squadRows = [], removedPilot = [], printDraft = null, packView = null, managers = [], lineup = null, selectedSlot = null, justDragged = false, compareIds = [], settings = { theme: 'prancheta', density: 'confortavel', textSize: 'normal', motion: 'normal', logo: 'completa', pitchPattern: 'vertical', pinStyle: 'overall', ballPhase: 'com', managerId: 'mikel-arteta-2026-11-12', managerStyleId: 'long_ball_counter', managerStyle: 'Contra-ataque', managerProf: 90 }, favorites = [], savedFormations = []; // packView: {label, rows} // catálogo pesquisável + elenco do usuário (IndexedDB)
-const TYPE_PT = { epic:'Epic', big_time:'Big Time', show_time:'Show Time', highlight:'Highlight', trending:'Trending', standard:'Standard', ballon_dor:'Bola de Ouro', featured:'Featured', legendary:'Legendary' };
-const POS_PT = { GK:'GOL', RB:'LD', LB:'LE', CB:'ZC', DMF:'VOL', CMF:'MLG', AMF:'MAT', SS:'SA', CF:'CA', RWF:'PTD', LWF:'PTE', RMF:'MLD', LMF:'MLE' };
-const ATTR_PT = { attacking_awareness:'Talento Ofensivo', ball_control:'Controle de Bola', dribbling:'Drible', tight_possession:'Condução Firme', low_pass:'Passe Rasteiro', lofted_pass:'Passe Alto', finishing:'Finalização', heading:'Cabeceio', set_piece_taking:'Cobrança de Bola Parada', curl:'Curva', speed:'Velocidade', acceleration:'Aceleração', kicking_power:'Força do Chute', jumping:'Salto', physical_contact:'Contato Físico', balance:'Equilíbrio', stamina:'Resistência', defensive_awareness:'Talento Defensivo', tackling:'Desarme', aggression:'Agressividade', defensive_engagement:'Dedicação Defensiva', gk_awareness:'Talento do GO', gk_catching:'Firmeza do GO', gk_clearing:'Defesa do GO', gk_reflexes:'Reflexos do GO', gk_reach:'Alcance do GO' };
 const GROUPS = [
   ['Ataque', ['attacking_awareness','ball_control','dribbling','tight_possession','low_pass','lofted_pass','finishing','heading','set_piece_taking','curl']],
   ['Defesa', ['defensive_awareness','tackling','aggression','defensive_engagement']],
@@ -918,7 +916,8 @@ function renderLineup() {
       const opts = assignment.bench.map(c=>({c,f:fitScore(c,weak.pos)})).sort((a,b)=>b.f.total-a.f.total).slice(0,3);
       return `<section class="weak-link"><h3>Elo fraco: ${esc(weak.card.player_name)} · ${weak.fit.total}/100 em ${esc(POS_PT[weak.pos]||weak.pos)}</h3>
       <p>${esc(weak.fit.reason)} · posição ${weak.fit.position} + função ${weak.fit.quality} + estilo ${weak.fit.style}${weak.card._withBuild?' · com sua build':' · sem build'}</p>
-      ${opts.length?`<p>Opções do banco: ${opts.map(o=>`${esc(o.c.player_name)} ${o.f.total}`).join(' · ')}</p>`:'<p>Sem opção no banco — adicione cartas do catálogo ao elenco para comparar.</p>'}</section>`; })()}
+      ${opts.length?`<p>Opções do banco: ${opts.map(o=>`${esc(o.c.player_name)} ${o.f.total}`).join(' · ')}</p>
+      ${opts[0].f.total > weak.fit.total ? `<div class="actions"><button type="button" class="btn primary" data-bench-swap="${weak.i}:${esc(opts[0].c.card_id)}">Trocar em 1 toque: ${esc(opts[0].c.player_name)} entra (${opts[0].f.total} vs ${weak.fit.total})</button></div>` : '<p class="hint">Ninguém do banco supera o elo fraco nesta vaga.</p>'}`:'<p>Sem opção no banco — adicione cartas do catálogo ao elenco para comparar.</p>'}</section>`; })()}
     <section class="coach-panel">
       <h3>Coach</h3>
       <div class="coach-meter" data-band="${score >= 85 && !alerts.some(a => a.level === 'alerta') ? 'good' : score >= 65 ? 'mid' : 'low'}" role="region" aria-label="Resumo do encaixe do coach">
@@ -1045,6 +1044,13 @@ function renderLineup() {
     const i = Number(b.dataset.slot);
     selectedSlot = selectedSlot === i ? null : i;
     renderLineup();
+  }));
+  host.querySelectorAll('[data-bench-swap]').forEach(b => b.addEventListener('click', async () => {
+    const [slot, cardId] = b.dataset.benchSwap.split(':');
+    const prev = structuredClone({ formation: lineup.formation, slots: lineup.slots });
+    lineup.slots[Number(slot)].cardId = cardId;
+    selectedSlot = null;
+    await saveLineup(prev); renderLineup();
   }));
   host.querySelectorAll('[data-bench]').forEach(b => b.addEventListener('click', async () => {
     if (selectedSlot == null) return;
@@ -1312,7 +1318,7 @@ async function ocrPrint(file, onProgress) {
     const vagas = voteBadgeGroups(findBadgeGroups(pixels, src.width, src.height), src.width, src.height);
     passes.push({ label: 'selos achados (votacao)', pairs: vagas.length, raw: vagas.map(v => v.role[0] + v.votes).join(' ') });
     if (vagas.length < 5) return null;
-    const white = whiteMask(pixels, src.width, src.height);
+    const whiteByThr = WHITE_THRESHOLDS.map(t => whiteMask(pixels, src.width, src.height, t));
     const yellowByThr = new Map();
     const yellow = thr => {
       if (!yellowByThr.has(thr)) yellowByThr.set(thr, yellowMask(pixels, src.width, src.height, YELLOW_THRESHOLDS[thr]));
@@ -1321,13 +1327,17 @@ async function ocrPrint(file, onProgress) {
     const pairs = [];
     for (let i = 0; i < vagas.length; i++) {
       const vaga = vagas[i], rects = badgeCropRects(vaga.box);
-      const posText = await readBadge(maskCrop(white, rects.position), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ');
+      let posText = '';
       // Vota entre limiares sem estourar o tempo no aparelho: le de novo
       // com outro limiar se a 1a leitura falhar, se a vaga teve poucos
       // votos de deteccao ou se as leituras discordarem (desempate).
       const thrOrder = [...vaga.thresholds].sort((a, b) => Math.abs(a - 4) - Math.abs(b - 4));
       const readings = [];
-      for (const thr of thrOrder.slice(0, 3)) {
+      for (let vi = 0; vi < thrOrder.slice(0, 3).length; vi++) {
+        const thr = thrOrder[vi];
+        // E2: posicao relida a cada limiar do branco e votada junto
+        // com o overall (antes: 1 leitura, 1 limiar, vaga descartada).
+        posText = await readBadge(maskCrop(whiteByThr[vi % whiteByThr.length], rects.position), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ');
         const numText = await readBadge(maskCrop(yellow(thr), rects.number), '0123456789');
         const reading = parseBadgeOcr(numText, posText);
         if (reading) readings.push(reading);
@@ -1363,8 +1373,10 @@ async function ocrPrint(file, onProgress) {
       }
     }
     onProgress(90);
-    const names = await read('nomes imagem inteira', cropCanvas(src, 0, 0, 1, 1, 2400, 'color'), '11', '');
-    result.text += '\n' + names.text;
+    if (result.pairs.length < 11) {
+      const names = await read('nomes imagem inteira', cropCanvas(src, 0, 0, 1, 1, 2400, 'color'), '11', '');
+      result.text += '\n' + names.text;
+    }
   } finally {
     if (worker) await worker.terminate().catch(() => {});
   }
@@ -1405,6 +1417,7 @@ function renderPrintDraft() {
         <small>${x.slot.missing ? 'não li esta vaga no print — toque para escolher' : 'no print não tem nome — toque na carta com o mesmo rosto'}${x.slot.overallDoubt?.length ? ' · li ' + x.slot.overallDoubt.join(' ou ') + ', confira' : ''}</small>
         <label class="print-pos-label">Posição lida
           <select data-print-pos="${i}" aria-label="Trocar posição lida da vaga">
+            ${x.slot.pos ? '' : '<option value="" selected>escolha a posição</option>'}
             ${Object.entries(POS_PT).map(([id, pt]) => `<option value="${id}" ${x.slot.pos === id ? 'selected' : ''}>${pt}</option>`).join('')}
           </select></label></span>
         <span class="print-role" role="group" aria-label="Papel da vaga">
