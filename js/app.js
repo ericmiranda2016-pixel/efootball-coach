@@ -1759,10 +1759,10 @@ function renderTools() {
       <span class="tool-pitch" aria-hidden="true">${'<i></i>'.repeat(11)}</span>
     </button>
     <div class="tool-grid">
-      <button type="button" class="tool-card" data-tool="comparar"><span class="tool-ico blue">👥</span><b>Comparar</b><small>${compareIds.length ? compareIds.length + ' carta(s) pronta(s)' : 'Escolha cartas na ficha'}</small></button>
-      <button type="button" class="tool-card" data-tool="habilidades"><span class="tool-ico amber">👟</span><b>Registro de habilidades</b><small>Habilidades pra treinar</small></button>
-      <button type="button" class="tool-card" data-tool="pacotes"><span class="tool-ico orange">▦</span><b>Pacotes recentes</b><small>Lotes mais novos do catálogo</small></button>
-      <button type="button" class="tool-card" data-tool="elenco"><span class="tool-ico pink">♥</span><b>Meu elenco</b><small>${squadCards().length} cartas · ${favorites.length} favorita(s)</small></button>
+      <button type="button" class="tool-card" data-tool="comparar"><span class="tool-ico">👥</span><b>Comparar</b><small>${compareIds.length ? compareIds.length + ' carta(s) pronta(s)' : 'Escolha cartas na ficha'}</small></button>
+      <button type="button" class="tool-card" data-tool="habilidades"><span class="tool-ico">👟</span><b>Registro de habilidades</b><small>Habilidades pra treinar</small></button>
+      <button type="button" class="tool-card" data-tool="pacotes"><span class="tool-ico">▦</span><b>Pacotes recentes</b><small>Lotes mais novos do catálogo</small></button>
+      <button type="button" class="tool-card" data-tool="elenco"><span class="tool-ico">♥</span><b>Meu elenco</b><small>${squadCards().length} cartas · ${favorites.length} favorita(s)</small></button>
     </div>
     <h3 class="tools-lib">Biblioteca</h3>
     <div class="tool-list">

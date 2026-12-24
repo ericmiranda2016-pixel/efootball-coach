@@ -369,3 +369,24 @@ desfazer (revert); próximo portão.
 - Suite 116/116 (teste .132 falhou antes), validate-data valido,
   screen-check 9/9. Prova no iPhone pendente: FAB some com ficha
   aberta e volta ao fechar, botoes com fonte grande.
+
+## Estado 24/12 (60/30/10) — base .133
+- Medicao anterior: destaque declarado ~15% fragmentado em 4
+  familias (latao/lima/teal/rosa); ficha perto de estourar 10%.
+  Eric aprovou o ajuste sem trocar a identidade.
+- Orcamento aplicado, um dono por cor: latao = acao/ativo
+  (Salvar, chip/dock ativos, PTS overall, icones Ferramentas);
+  rosa (--ovr-pink) = so pilula OVR; lima (--lime) = selecionado/
+  sucesso (impeto ativo, melhor estilo, boost do tecnico, fit
+  bom, hex de drible); teal/liquid (--import-teal #35D6A8,
+  aproximado do lima) = so importar print (CTA liquid, progresso,
+  resumo e bar-wave do leitor). Teal antigo #2FD4C4 e rosa
+  decorativo #FF8FB2 sairam; icones de Ferramentas sem
+  blue/amber/orange/pink. Cor de atributo/habilidade segue dado,
+  nao destaque de marca; ficha nao ganhou cor nova.
+- Nao mexido: motores coach/encaixe, formato de dado salvo,
+  nomes do jogo, campinho verde (excecao funcional da tela Time).
+- Suite 117/117 (teste .133 falhou antes), validate-data valido,
+  screen-check 9/9. Nao verificado: visual publicado/iPhone do
+  Eric (fonte grande) e medicao de pixel real; aceite do leitor
+  de print segue pendente.
