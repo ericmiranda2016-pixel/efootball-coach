@@ -15,6 +15,7 @@ const checks = [
   ['sem largura fixa > 390px no CSS', ![...css.matchAll(/(?:^|[;{])\s*width:\s*(\d+)px/g)].some(m => +m[1] > 390)],
   ['dock nao cobre o fim (padding-bottom)', /padding-bottom:\s*(8[4-9]|9\d|\d{3,})px/.test(css)],
   ['app.js importa textos.js (E5)', app.includes("from './textos.js'")],
+  ['zoom livre (sem maximum-scale/user-scalable=no)', !/maximum-scale|user-scalable=no/.test(html)],
 ];
 let fail = 0;
 for (const [name, ok] of checks) { console.log((ok ? 'ok  ' : 'FALHA') + ' ' + name); if (!ok) fail++; }

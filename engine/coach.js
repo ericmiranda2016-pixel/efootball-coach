@@ -2,6 +2,8 @@
 // inventado. Nota de encaixe 0-100 = posição (60) + qualidade/overall (35)
 // + estilo confirmado (5). Cada recomendação carrega o motivo em uma linha.
 import { roleAverage } from './roles.js';
+import { POS_PT } from '../js/textos.js';
+export { POS_PT }; // .130: fonte unica no glossario (nome do print vence)
 export const FORMATIONS = {
   '4-1-2-1-2': [ // losango
     ['CF',38,10],['CF',62,10],['AMF',50,30],['CMF',28,48],['CMF',72,48],['DMF',50,62],
@@ -28,8 +30,6 @@ export const FORMATIONS = {
     ['CB',24,80],['CB',50,84],['CB',76,80],['GK',50,87]
   ]
 };
-export const POS_PT = { GK:'GOL', RB:'LD', LB:'LE', CB:'ZC', DMF:'VOL', CMF:'MLG',
-  AMF:'MAT', LMF:'MLE', RMF:'MLD', LWF:'PTE', RWF:'PTD', SS:'SA', CF:'CA' };
 const ADJACENT = {
   GK:[], RB:['CB','RMF'], LB:['CB','LMF'], CB:['RB','LB','DMF'],
   DMF:['CB','CMF'], CMF:['DMF','AMF','LMF','RMF'], AMF:['CMF','SS','LMF','RMF'],

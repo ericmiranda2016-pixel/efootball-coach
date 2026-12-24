@@ -85,3 +85,23 @@ export function skillCategory(name, groups) {
       return { id, label, icon };
   return null;
 }
+
+// .130 varredura: toque duplo em Salvar nao duplica build/formacao.
+// Chamadas concorrentes sao ignoradas; terminou, libera de novo.
+export function guardOnce(fn) {
+  let busy = false;
+  return async (...args) => {
+    if (busy) return;
+    busy = true;
+    try { return await fn(...args); } finally { busy = false; }
+  };
+}
+// .130: dado salvo/backup adulterado nao quebra a tela. Favoritas so
+// ids texto sem repetir; builds so lista de objetos.
+export function sanitizeFavorites(list) {
+  return [...new Set((Array.isArray(list) ? list : []).filter(x => typeof x === 'string' && x))];
+}
+export function sanitizeBuilds(v) {
+  const list = v && Array.isArray(v.list) ? v.list.filter(b => b && typeof b === 'object') : [];
+  return { ...(v && typeof v === 'object' ? v : {}), list };
+}

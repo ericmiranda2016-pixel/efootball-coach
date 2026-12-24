@@ -5,7 +5,7 @@ import { searchCatalog, rowToCard, addToSquad, removeFromSquad, inSquad } from '
 import { trending, recentPacks, formatPackDate } from '../engine/discovery.js';
 import { suggestBuild } from '../engine/roles.js';
 import { FORMATIONS, fitScore, assignBest, formationScore, evaluateFormations, coachAlerts } from '../engine/coach.js';
-import { deriveZonePosition, clampPct, encodeLineup, decodeLineup, normalizeLineup, displayPositions } from '../engine/lineup.js';
+import { deriveZonePosition, clampPct, encodeLineup, decodeLineup, normalizeLineup, displayPositions, sanitizeSavedFormations } from '../engine/lineup.js';
 import { decodeBooster } from '../engine/boosters.js';
 import { deriveClubNationPack, deriveClubNationSlug, nationFor, nationForCard } from '../engine/club.js';
 import { squadDiagnosis, boosterGain } from '../engine/diagnosis.js';
@@ -14,7 +14,7 @@ import { matchPrintText, planPrintImport, pruneLineup, visiblePilotCards, parseP
 import { findBadgeGroups, voteBadgeGroups, badgeCropRects, yellowMask, whiteMask, WHITE_THRESHOLDS, YELLOW_THRESHOLDS, parseBadgeOcr, resolveBadgeVotes, missingStarterSlot, signatureFromPixels, matchPrintMemory } from '../engine/print-reader.js';
 import { TEAM_STYLES, styleNamePt, styleIdFromPt, findManager, managerProficiency, bestManagerStyle } from '../engine/managers.js';
 import { TYPE_PT, POS_PT, ATTR_PT, GROUPS, MINI, CAT_SHORT, SKILL_GROUPS, BASIC_BOOSTERS, DETAIL_ATTRS, VIEWS } from './textos.js';
-import { norm, esc, tier, initials, prettyVersion, fichaStatus, groupDiagAlerts, groupOpportunities, attrCategoryMap, defaultSettings, armConfirm, fichaClearance, skillCategory } from './util.js';
+import { norm, esc, tier, initials, prettyVersion, fichaStatus, groupDiagAlerts, groupOpportunities, attrCategoryMap, defaultSettings, armConfirm, fichaClearance, skillCategory, guardOnce, sanitizeFavorites, sanitizeBuilds } from './util.js';
 const $ = s => document.querySelector(s);
 // E7 (.127): salvar que falha aparece na tela, em qualquer aba/ficha.
 setStorageErrorHandler(text => {
@@ -603,13 +603,13 @@ function renderSimulator(c) {
       msg = 'Ficha salva neste aparelho ✓'; draw();
     });
     const saveNew = $('#build-save-new');
-    if (saveNew) saveNew.addEventListener('click', async () => {
+    if (saveNew) saveNew.addEventListener('click', guardOnce(async () => {
       if (!builds[c.card_id]) builds[c.card_id] = { list: [] };
       const name = $('#build-name').value.trim() || 'Build ' + (builds[c.card_id].list.length + 1);
       builds[c.card_id].list.push({ name, ...state, saved_at: new Date().toISOString() });
       await persistBuilds();
       msg = `Build “${name}” salva ✓`; draw();
-    });
+    }));
     buildsPanel.querySelectorAll('[data-build-apply]').forEach(b => b.addEventListener('click', () => {
       const chosen = builds[c.card_id].list[Number(b.dataset.buildApply)];
       state.alloc = { ...(chosen?.alloc || {}) };
@@ -673,7 +673,7 @@ function renderSimulator(c) {
         const res = await storage.importAll(obj);
         for (const [k, v] of res.entries) {
           if (k.startsWith('photo:')) photos[k.slice(6)] = v;
-          if (k.startsWith('build:')) builds[k.slice(6)] = v;
+          if (k.startsWith('build:')) builds[k.slice(6)] = sanitizeBuilds(v);
         }
         render(); openDetail(c.card_id);
       } catch { $('#build-msg').textContent = 'Arquivo inválido — nada foi importado.'; }
@@ -988,11 +988,11 @@ function renderLineup() {
       </button>`).join('')}
     </div>` : '<p class="hint">Banco vazio — adicione cartas do catálogo ao elenco para ter opções de troca.</p>'}</details>`;
   const fSave = $('#formation-save');
-  if (fSave) fSave.addEventListener('click', async () => {
+  if (fSave) fSave.addEventListener('click', guardOnce(async () => {
     const name = $('#formation-name').value.trim() || 'Formação ' + (savedFormations.length + 1);
     savedFormations.push({ name, lineup: JSON.parse(JSON.stringify({ formation: lineup.formation, slots: lineup.slots })) });
     await storage.put('formations:v1', savedFormations); renderLineup();
-  });
+  }));
   host.querySelectorAll('[data-formation-apply]').forEach(b => b.addEventListener('click', async () => {
     const chosen = savedFormations[Number(b.dataset.formationApply)];
     if (!chosen) return;
@@ -1685,7 +1685,7 @@ async function boot() {
   try { tacticalRules = await (await fetch('data/meta/tactical_rules.json')).json(); } catch {}
   try {
     const all = await storage.exportAll();
-    for (const [k, v] of Object.entries(all || {})) { if (k.startsWith('photo:')) photos[k.slice(6)] = v; if (k.startsWith('build:')) builds[k.slice(6)] = v; if (k === 'squad:added' && Array.isArray(v)) squadRows = v; if (k === 'squad:removed' && Array.isArray(v)) removedPilot = v; if (k === 'lineup:v1') lineup = v; if (k === 'settings:v1' && v) settings = { ...settings, ...v }; if (k === 'favorites:v1' && Array.isArray(v)) favorites = v; if (k === 'formations:v1' && Array.isArray(v)) savedFormations = v; if (k === 'skills:v1' && v && typeof v === 'object') skillCounts = v; if (k === 'coach-memory:v1' && v && typeof v === 'object') coachMemory = v; if (k === 'print-memory:v1' && Array.isArray(v)) printMemory = v; }
+    for (const [k, v] of Object.entries(all || {})) { if (k.startsWith('photo:')) photos[k.slice(6)] = v; if (k.startsWith('build:')) builds[k.slice(6)] = v; if (k === 'squad:added' && Array.isArray(v)) squadRows = v; if (k === 'squad:removed' && Array.isArray(v)) removedPilot = v; if (k === 'lineup:v1') lineup = v; if (k === 'settings:v1' && v) settings = { ...settings, ...v }; if (k === 'favorites:v1') favorites = sanitizeFavorites(v); if (k === 'formations:v1') savedFormations = sanitizeSavedFormations(v, FORMATIONS); if (k === 'skills:v1' && v && typeof v === 'object') skillCounts = v; if (k === 'coach-memory:v1' && v && typeof v === 'object') coachMemory = v; if (k === 'print-memory:v1' && Array.isArray(v)) printMemory = v; }
   } catch { /* sem IndexedDB: app segue sem foto local */ }
   const types = ['all', 'epic', 'big_time', 'show_time', 'highlight', 'trending', 'featured', 'legendary', 'standard'];
   $('#chips').innerHTML = types.map(t => `<button data-t="${t}" class="${t === 'all' ? 'active' : ''}">${t === 'all' ? 'Todas' : TYPE_PT[t] || t}</button>`).join('');

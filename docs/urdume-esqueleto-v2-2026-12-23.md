@@ -277,3 +277,41 @@ desfazer (revert); próximo portão.
   screen-check 8/8. Motores coach/encaixe, formato salvo e nomes
   do jogo intactos. Prova no aparelho pendente: ficha até o fim
   com fonte grande, hexágonos, importação do print etapa a etapa.
+
+## Estado 24/12 01:12 (varredura completa Eric) — base .130
+- Pedido: revisao completa, corrigir o que ja tem, pontas soltas e
+  organizacao antes de ampliar. Um pacote so, sem fatiar.
+- Achado e corrigido (teste .130 falhou antes): (1) viewport com
+  maximum-scale/user-scalable=no bloqueava pinch zoom — liberado;
+  campinho segue sem zoom de toque duplo via touch-action:none
+  (teste antigo que travava o bloqueio atualizado com motivo).
+  (2) POS_PT duplicado em engine/coach.js e js/textos.js (valores
+  iguais, risco de divergir) — fonte unica no glossario, coach
+  reexporta o mesmo objeto; diagnosis/app intactos. (3) toque duplo
+  em Salvar como nova / Salvar formacao duplicava — guarda pura
+  guardOnce (concorrente ignorado, libera ao terminar). (4) dado
+  salvo/backup adulterado quebrava tela: formations:v1 so conferia
+  Array e o render lia f.lineup.formation — agora sanitize no boot
+  (formacoes 11 vagas validas, favoritas ids unicos, builds lista de
+  objetos), sem reescrever o dado salvo nem mudar formato.
+  screen-check ganhou trava anti-regressao do zoom (9 checks).
+- Lido e OK (sem mexer): SW network-first + shell completa dos
+  imports, backup validado por chave/formato (E1/E4), link de
+  escalacao sanitizado, nomes do jogo dos prints (LEGACY_PT so
+  migra salvo antigo), sem TODO/FIXME no codigo, "a confirmar" so
+  onde falta fonte (habilidade sem categoria: Chute em Queda,
+  Toque no Pe de Apoio).
+- Restou (inventario, nao executado): 41 readFileSync/testes de
+  texto-fonte frageis na suite; engine/migrations.js so carimba
+  schema_version e nao e importado (esta no shell do SW);
+  icons/icon.svg e preview/sem-cara-de-ia.html (dose recusada)
+  seguem no repo; fontes 10-11px em selos/mini; apple-touch-icon
+  180 dedicado pendente (usa 192); Tesseract 1o uso online antes
+  do cache offline; aceite do leitor e prova no iPhone pendentes.
+- Suite 114/114, validate-data valido, screen-check 9/9.
+- Proximos blocos p/ 100% (ordem sugerida): 1) aceite leitor no
+  aparelho + 2 prints; 2) T0 bonus do tecnico no jogo; 3) soma do
+  efeito do impeto com fonte; 4) testes de fluxo reais (P2) e
+  store unico (P3, so com backup exportado); 5) personalizacao/
+  ficha densa 8-10 atributos; 6) expansao coach (contra quem,
+  pre-partida).

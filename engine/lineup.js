@@ -84,3 +84,18 @@ export function displayPositions(slots, phase) {
   }
   return out.map(({x,y}) => ({x,y}));
 }
+
+// .130 varredura: formacao salva/importada adulterada nao quebra a aba
+// Time (render lia f.lineup.formation sem validar). So entra formacao
+// com nome texto e 11 vagas validas; resto cai fora em memoria, sem
+// reescrever o dado salvo.
+export function sanitizeSavedFormations(list, formations) {
+  if (!Array.isArray(list)) return [];
+  const out = [];
+  for (const f of list) {
+    if (!f || typeof f.name !== 'string' || !f.name.trim()) continue;
+    const lineup = normalizeLineup(f.lineup, formations);
+    if (lineup) out.push({ name: f.name.slice(0, 60), lineup: { formation: lineup.formation, slots: lineup.slots } });
+  }
+  return out;
+}

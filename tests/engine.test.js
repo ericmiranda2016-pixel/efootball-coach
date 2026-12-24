@@ -132,7 +132,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v129"));
+  assert.ok(sw.includes("ef-coach-v130"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -638,7 +638,9 @@ test('P6 Gemini: comparador latão', () => {
 test('bug arraste: sem zoom toque duplo e sem rolagem', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const css = readFileSync(new URL('../css/app.css', import.meta.url), 'utf8');
-  assert.ok(html.includes('maximum-scale=1'));
+  // .130: zoom global liberado (acessibilidade/fonte grande); o campinho
+  // continua sem zoom de toque duplo pelo touch-action abaixo.
+  assert.ok(!html.includes('maximum-scale'));
   assert.ok(css.includes('.pitch{touch-action:none}'));
 });
 
@@ -1097,7 +1099,7 @@ test('.109 remover do elenco + importar print do time (titulares e reservas)', (
   assert.ok(app.includes('squad:removed') && app.includes('data-remove-squad'));
   assert.ok(app.includes('matchPrintText') && app.includes('planPrintImport'));
   assert.ok(storage.includes('squad:removed'), 'backup aceita removidos');
-  assert.ok(sw.includes('ef-coach-v129') && sw.includes('engine/squad-import.js'));
+  assert.ok(sw.includes('ef-coach-v130') && sw.includes('engine/squad-import.js'));
 });
 
 import { parsePosOverallPairs, matchPosOverallSlots } from '../engine/squad-import.js';
@@ -1131,7 +1133,7 @@ test('.110 print real sem nomes: recorte posicao+overall vira vagas com candidat
   assert.ok(app.includes('parsePosOverallPairs') && app.includes('matchPosOverallSlots'));
   assert.ok(app.includes('tessedit_pageseg_mode'), 'OCR esparso nos recortes');
   assert.ok(!app.includes('1600 / bmp.width'), 'nao reduz mais o print');
-  assert.ok(sw.includes('ef-coach-v129'));
+  assert.ok(sw.includes('ef-coach-v130'));
 });
 
 import { pairOcrWords, formatOcrDiagnostic } from '../engine/squad-import.js';
@@ -1159,7 +1161,7 @@ test('.111 OCR aparelho zero: parser tolera colado/invertido e diagnostico visiv
   assert.ok(app.includes('badgeMaskCanvas'), 'mascara branco/amarelo do selo');
   assert.ok(app.includes('benchCellCrops'), 'recorte por carta das reservas');
   assert.ok(app.includes('print-diagnostic'), 'diagnostico visivel na tela');
-  assert.ok(sw.includes('ef-coach-v129'));
+  assert.ok(sw.includes('ef-coach-v130'));
 });
 
 import { findBadgeGroups, voteBadgeGroups, parseBadgeOcr, resolveBadgeVotes,
@@ -1214,7 +1216,7 @@ test('.112 leitor por selo: deteccao, votacao, duvida, memoria de confirmacoes',
   assert.ok(app.includes('findBadgeGroups') && app.includes('print-memory:v1'));
   assert.ok(app.includes('data-print-pos'), 'trocar posicao lida com um toque');
   assert.ok(storage.includes('print-memory:v1'), 'backup aceita memoria do print');
-  assert.ok(sw.includes('ef-coach-v129') && sw.includes('engine/print-reader.js'));
+  assert.ok(sw.includes('ef-coach-v130') && sw.includes('engine/print-reader.js'));
 });
 
 import { validBackupEntry } from '../engine/storage.js';
@@ -1234,7 +1236,7 @@ test('.113 E1: backup malicioso nao grava nem executa', () => {
   const app = read('js/app.js');
   assert.ok(app.includes('src="${esc(photos[c.card_id])}"'), 'cardArt escapa src');
   assert.ok(app.includes('src="${esc(photo)}"'), 'detailHTML escapa src');
-  assert.ok(read('sw.js').includes('ef-coach-v129'));
+  assert.ok(read('sw.js').includes('ef-coach-v130'));
 });
 
 import { planImport } from '../engine/storage.js';
@@ -1252,7 +1254,7 @@ test('.114 E4: importacao tudo-ou-nada e boot com saida', () => {
   assert.ok(storage.includes('planImport') && !storage.includes('await storage.put(k, v)'), 'uma transacao so, sem gravar chave a chave');
   assert.ok(app.includes('boot().catch') && app.includes('Tentar de novo'), 'boot falhando mostra saida, nao tela vazia');
   assert.ok(app.includes('recusad'), 'importacao avisa o que recusou');
-  assert.ok(read('sw.js').includes('ef-coach-v129'));
+  assert.ok(read('sw.js').includes('ef-coach-v130'));
 });
 
 test('.115 E2/E3/E5/E6/E7: posicao votada, vaga mantida, textos, banco 1 toque, offline', () => {
@@ -1277,8 +1279,8 @@ test('.115 E2/E3/E5/E6/E7: posicao votada, vaga mantida, textos, banco 1 toque, 
   // E7: banco 1 toque no elo fraco + Tesseract em cache offline
   assert.ok(app.includes('data-bench-swap'), 'troca do banco em 1 toque');
   assert.ok(read('sw.js').includes('cdn.jsdelivr.net'), 'OCR cacheado apos 1o uso');
-  assert.ok(read('sw.js').includes('ef-coach-v129'));
-  assert.ok(read('data/index.json').includes('2026-12-23.129'));
+  assert.ok(read('sw.js').includes('ef-coach-v130'));
+  assert.ok(read('data/index.json').includes('2026-12-24.130'));
 });
 
 test('.116 E5/E6/E7: util modulo, tokens em uso, candidato ja escolhido fora', async () => {
@@ -1303,8 +1305,8 @@ test('.116 E5/E6/E7: util modulo, tokens em uso, candidato ja escolhido fora', a
   const slots = matchPosOverallSlots(rows, [{ pos: 'CF', overall: 107 }], { excludeIds: ['1'] });
   assert.deepEqual(slots[0].candidates.map(r => r[0]), ['2']);
   assert.ok(app.includes('excludeIds'), 'conferencia passa as ja escolhidas');
-  assert.ok(read('sw.js').includes('ef-coach-v129'));
-  assert.ok(read('data/index.json').includes('2026-12-23.129'));
+  assert.ok(read('sw.js').includes('ef-coach-v130'));
+  assert.ok(read('data/index.json').includes('2026-12-24.130'));
 });
 
 test('.117 E5/E6/E7: ficha/versao/coach agrupado no util, token carta, sem duplicata', async () => {
@@ -1326,8 +1328,8 @@ test('.117 E5/E6/E7: ficha/versao/coach agrupado no util, token carta, sem dupli
   assert.ok(!app.includes('function prettyVersion') && !app.includes('function fichaStatus') && !app.includes('function groupDiagAlerts'), 'sem duplicar no app');
   const css = read('css/app.css');
   assert.ok(css.includes('--radius-card:18px') && css.includes('border-radius:var(--radius-card)'), 'token raio carta em uso');
-  assert.ok(read('sw.js').includes('ef-coach-v129'));
-  assert.ok(read('data/index.json').includes('2026-12-23.129'));
+  assert.ok(read('sw.js').includes('ef-coach-v130'));
+  assert.ok(read('data/index.json').includes('2026-12-24.130'));
 });
 
 test('.118 E5: GROUPS/MINI/CAT_SHORT no textos.js, sem duplicar no app', async () => {
@@ -1344,8 +1346,8 @@ test('.118 E5: GROUPS/MINI/CAT_SHORT no textos.js, sem duplicar no app', async (
   const app = read('js/app.js');
   assert.ok(app.includes('GROUPS, MINI, CAT_SHORT') || app.includes('CAT_SHORT'), 'app importa do textos');
   assert.ok(!app.includes('const GROUPS =') && !app.includes('const MINI =') && !app.includes('const CAT_SHORT ='), 'sem duplicar no app');
-  assert.ok(read('sw.js').includes('ef-coach-v129'));
-  assert.ok(read('data/index.json').includes('2026-12-23.129'));
+  assert.ok(read('sw.js').includes('ef-coach-v130'));
+  assert.ok(read('data/index.json').includes('2026-12-24.130'));
 });
 
 test('.119 E5: SKILL_GROUPS no textos.js, sem duplicar no app', async () => {
@@ -1363,8 +1365,8 @@ test('.119 E5: SKILL_GROUPS no textos.js, sem duplicar no app', async () => {
   const app = read('js/app.js');
   assert.ok(app.includes('SKILL_GROUPS') && app.includes("from './textos.js'"), 'app importa do textos');
   assert.ok(!app.includes('const SKILL_GROUPS ='), 'sem duplicar no app');
-  assert.ok(read('sw.js').includes('ef-coach-v129'));
-  assert.ok(read('data/index.json').includes('2026-12-23.129'));
+  assert.ok(read('sw.js').includes('ef-coach-v130'));
+  assert.ok(read('data/index.json').includes('2026-12-24.130'));
 });
 
 test('.120 E5: BASIC_BOOSTERS no textos.js, sem duplicar no app', async () => {
@@ -1382,8 +1384,8 @@ test('.120 E5: BASIC_BOOSTERS no textos.js, sem duplicar no app', async () => {
   const app = read('js/app.js');
   assert.ok(app.includes('BASIC_BOOSTERS') && app.includes("from './textos.js'"), 'app importa do textos');
   assert.ok(!app.includes('const BASIC_BOOSTERS ='), 'sem duplicar no app');
-  assert.ok(read('sw.js').includes('ef-coach-v129'));
-  assert.ok(read('data/index.json').includes('2026-12-23.129'));
+  assert.ok(read('sw.js').includes('ef-coach-v130'));
+  assert.ok(read('data/index.json').includes('2026-12-24.130'));
 });
 
 test('.121 E5: DETAIL_ATTRS no textos.js, ordem do fragmento intacta', async () => {
@@ -1396,8 +1398,8 @@ test('.121 E5: DETAIL_ATTRS no textos.js, ordem do fragmento intacta', async () 
   const app = read('js/app.js');
   assert.ok(app.includes('DETAIL_ATTRS') && app.includes("from './textos.js'"), 'app importa do textos');
   assert.ok(!app.includes('const DETAIL_ATTRS ='), 'sem duplicar no app');
-  assert.ok(read('sw.js').includes('ef-coach-v129'));
-  assert.ok(read('data/index.json').includes('2026-12-23.129'));
+  assert.ok(read('sw.js').includes('ef-coach-v130'));
+  assert.ok(read('data/index.json').includes('2026-12-24.130'));
 });
 
 test('.122 E5: VIEWS no textos.js, ordem do dock intacta', async () => {
@@ -1417,8 +1419,8 @@ test('.122 E5: VIEWS no textos.js, ordem do dock intacta', async () => {
   const app = read('js/app.js');
   assert.ok(app.includes('VIEWS') && app.includes("from './textos.js'"), 'app importa do textos');
   assert.ok(!app.includes('const VIEWS ='), 'sem duplicar no app');
-  assert.ok(read('sw.js').includes('ef-coach-v129'));
-  assert.ok(read('data/index.json').includes('2026-12-23.129'));
+  assert.ok(read('sw.js').includes('ef-coach-v130'));
+  assert.ok(read('data/index.json').includes('2026-12-24.130'));
 });
 
 test('.123 E5: attrCategoryMap puro no util.js, ATTR_CAT derivado', async () => {
@@ -1435,8 +1437,8 @@ test('.123 E5: attrCategoryMap puro no util.js, ATTR_CAT derivado', async () => 
   const app = read('js/app.js');
   assert.ok(app.includes('attrCategoryMap(CATEGORIES)'), 'app deriva do util');
   assert.ok(!app.includes('for (const cat of CATEGORIES) for (const a of cat.attrs)'), 'sem derivacao duplicada no app');
-  assert.ok(read('sw.js').includes('ef-coach-v129'));
-  assert.ok(read('data/index.json').includes('2026-12-23.129'));
+  assert.ok(read('sw.js').includes('ef-coach-v130'));
+  assert.ok(read('data/index.json').includes('2026-12-24.130'));
 });
 
 test('.124 E5: defaultSettings puro no util.js, copia nova a cada chamada', async () => {
@@ -1455,8 +1457,8 @@ test('.124 E5: defaultSettings puro no util.js, copia nova a cada chamada', asyn
   const app = read('js/app.js');
   assert.ok(app.includes('settings = defaultSettings()'), 'app nasce do util');
   assert.ok(!app.includes("managerId: 'mikel-arteta"), 'sem padrao duplicado no app');
-  assert.ok(read('sw.js').includes('ef-coach-v129'));
-  assert.ok(read('data/index.json').includes('2026-12-23.129'));
+  assert.ok(read('sw.js').includes('ef-coach-v130'));
+  assert.ok(read('data/index.json').includes('2026-12-24.130'));
 });
 
 test('.125 E6: barra do time antes do campinho, tokens de componente em uso', () => {
@@ -1477,8 +1479,8 @@ test('.125 E6: barra do time antes do campinho, tokens de componente em uso', ()
     'border-radius:var(--radius-control)!important', 'border-radius:var(--radius-pill)!important']) {
     assert.ok(css.includes(use), use);
   }
-  assert.ok(read('sw.js').includes('ef-coach-v129'));
-  assert.ok(read('data/index.json').includes('2026-12-23.129'));
+  assert.ok(read('sw.js').includes('ef-coach-v130'));
+  assert.ok(read('data/index.json').includes('2026-12-24.130'));
 });
 
 test('.126 E7: empate de posicao no selo nao escolhe em silencio', async () => {
@@ -1502,8 +1504,8 @@ test('.126 E7: empate de posicao no selo nao escolhe em silencio', async () => {
   assert.ok(app.includes('posDoubt'), 'conferencia mostra a duvida de posicao');
   // leitura nao para na 2a com posicao empatada: 3o limiar desempata
   assert.ok(app.includes('!resolved.posDoubt.length'), 'sem parada com posicao em duvida');
-  assert.ok(read('sw.js').includes('ef-coach-v129'));
-  assert.ok(read('data/index.json').includes('2026-12-23.129'));
+  assert.ok(read('sw.js').includes('ef-coach-v130'));
+  assert.ok(read('data/index.json').includes('2026-12-24.130'));
 });
 
 test('.127 E7: falha ao salvar avisa, nunca some em silencio', async () => {
@@ -1530,8 +1532,8 @@ test('.127 E7: falha ao salvar avisa, nunca some em silencio', async () => {
   assert.ok(app.includes('storage-alert'), 'app mostra o aviso');
   const html = read('index.html');
   assert.ok(html.includes('id="storage-alert"') && html.includes('role="alert"'), 'aviso acessivel no HTML');
-  assert.ok(read('sw.js').includes('ef-coach-v129'));
-  assert.ok(read('data/index.json').includes('2026-12-23.129'));
+  assert.ok(read('sw.js').includes('ef-coach-v130'));
+  assert.ok(read('data/index.json').includes('2026-12-24.130'));
 });
 
 test('.128 E7: excluir build/formacao pede 2o toque, nunca apaga no 1o', async () => {
@@ -1547,8 +1549,8 @@ test('.128 E7: excluir build/formacao pede 2o toque, nunca apaga no 1o', async (
   assert.ok(app.includes("armConfirm(b)"), 'trava ligada nos botoes de excluir');
   assert.equal((app.match(/armConfirm\(b\)/g) || []).length, 2, 'build + formacao');
   assert.ok(read('css/app.css').includes('.btn.danger.armed'), 'botao armado visivel');
-  assert.ok(read('sw.js').includes('ef-coach-v129'));
-  assert.ok(read('data/index.json').includes('2026-12-23.129'));
+  assert.ok(read('sw.js').includes('ef-coach-v130'));
+  assert.ok(read('data/index.json').includes('2026-12-24.130'));
 });
 
 test('.129 pacote Eric: ficha sem esconder, habilidade com icone, print por etapa', async () => {
@@ -1591,6 +1593,39 @@ test('.129 pacote Eric: ficha sem esconder, habilidade com icone, print por etap
   assert.ok(app.includes('Lendo vaga'), 'progresso nomeia a vaga');
   assert.ok(app.includes('Achando os selos'), 'progresso nomeia a etapa de deteccao');
   assert.ok(app.includes('summarizePrintItems'), 'resumo de falhas ligado na conferencia');
-  assert.ok(read('sw.js').includes('ef-coach-v129'));
-  assert.ok(read('data/index.json').includes('2026-12-23.129'));
+  assert.ok(read('sw.js').includes('ef-coach-v130'));
+  assert.ok(read('data/index.json').includes('2026-12-24.130'));
+});
+
+test('.130 varredura Eric: zoom livre, POS_PT fonte unica, toque duplo, salvo adulterado', async () => {
+  const html = read('index.html');
+  assert.ok(!html.includes('user-scalable=no'), 'pinch zoom livre (fonte grande do Eric)');
+  assert.ok(!html.includes('maximum-scale'), 'sem teto de zoom');
+  // POS_PT definido num lugar so (glossario); coach reexporta o mesmo objeto
+  const textos = await import('../js/textos.js');
+  const coach = await import('../engine/coach.js');
+  assert.equal(coach.POS_PT, textos.POS_PT, 'mesmo objeto, sem duplicar');
+  assert.equal(textos.POS_PT.CB, 'ZC');
+  assert.ok(!read('engine/coach.js').includes("CB:'ZC'"), 'coach nao redefine POS_PT');
+  // toque duplo em Salvar nao duplica: guarda ignora chamada concorrente
+  const u = await import('../js/util.js');
+  assert.equal(typeof u.guardOnce, 'function');
+  let calls = 0; const slow = u.guardOnce(async () => { calls++; await new Promise(r => setTimeout(r, 20)); });
+  await Promise.all([slow(), slow(), slow()]);
+  assert.equal(calls, 1, '3 toques rapidos = 1 salvamento');
+  await slow(); assert.equal(calls, 2, 'depois de terminar, salva de novo');
+  const app = read('js/app.js');
+  assert.ok(app.includes('guardOnce'), 'guarda ligada nos salvamentos');
+  // salvo/backup adulterado nao quebra a tela Time nem Favoritas
+  const lu = await import('../engine/lineup.js');
+  assert.equal(typeof lu.sanitizeSavedFormations, 'function');
+  const good = { name: 'Minha', lineup: { formation: '4-3-3', slots: coach.FORMATIONS['4-3-3'].map(([pos,x,y]) => ({ pos, x, y, cardId: null })) } };
+  const clean = lu.sanitizeSavedFormations([good, {}, null, { name: 9, lineup: null }, { name: 'X', lineup: { formation: 'x', slots: [] } }], coach.FORMATIONS);
+  assert.equal(clean.length, 1); assert.equal(clean[0].name, 'Minha');
+  assert.equal(clean[0].lineup.slots.length, 11);
+  assert.deepEqual(u.sanitizeFavorites(['a','a', 7, null, 'b', '']), ['a','b']);
+  assert.deepEqual(u.sanitizeBuilds({ list: 'lixo' }), { list: [] });
+  assert.equal(u.sanitizeBuilds({ list: [{ name: 'B' }, null, 5] }).list.length, 1);
+  assert.ok(read('sw.js').includes('ef-coach-v130'));
+  assert.ok(read('data/index.json').includes('2026-12-24.130'));
 });
