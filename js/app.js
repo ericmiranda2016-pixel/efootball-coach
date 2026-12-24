@@ -982,9 +982,8 @@ function renderLineup() {
       <p><b>Formação recomendada: ${best.formation}</b> (encaixe ${best.score}/100${best.formation === lineup.formation ? ' — é a atual ✓' : `, contra ${score}/100 da atual`}).</p>
       <p class="hint">Encaixe: posição 60 + função 35 + estilo 5. Critério do app.</p>
       <div class="manager-sheet" id="manager-sheet">
-        <div class="manager-row"><span class="manager-photo manager-photo-lg">${managerPhotoHTML(mgr)}</span>
-          <span class="manager-info"><b>${esc(mgr?.name || 'Técnico')}</b><small>${esc(settings.managerStyle)} · prof. ${settings.managerProf}</small></span>
-          <button type="button" class="btn" id="mgr-change">Trocar</button></div>
+        <div class="manager-row"><button type="button" class="manager-face" id="coach-mgr-face" aria-label="Técnico ${esc(mgr?.name || '')} — toque para selecionar treinador" title="Selecionar treinador"><span class="manager-photo manager-photo-lg">${managerPhotoHTML(mgr)}</span></button>
+          <span class="manager-info"><b>${esc(mgr?.name || 'Técnico')}</b><small>${esc(settings.managerStyle)} · prof. ${settings.managerProf}</small></span></div>
         ${mgr?.boosts ? `<h4>BOOSTERS DO TIME</h4><p class="hint">Cada um dá +1 a todos os jogadores do elenco.</p>
         <div class="mgr-boosts">${mgr.boosts.split('·').map(x => { const m = x.trim().match(/^(.*?)\s*\+(\d+)$/); return m ? `<span>${esc(m[1])}<b>+${m[2]}</b></span>` : `<span>${esc(x.trim())}</span>`; }).join('')}</div>` : ''}
         <h4>ESTILO DE JOGO DO TIME</h4>
@@ -1079,7 +1078,7 @@ function renderLineup() {
     savedFormations.splice(Number(b.dataset.formationDel), 1);
     await storage.put('formations:v1', savedFormations); renderLineup();
   }));
-  $('#mgr-change')?.addEventListener('click', () => openManagerLayer(() => renderLineup())); host.querySelectorAll('[data-mgr-style]').forEach(b=>b.addEventListener('click', async()=>{await applyManager(settings.managerId,b.dataset.mgrStyle);renderLineup();})); host.querySelectorAll('[data-phase]').forEach(b=>b.addEventListener('click', async()=>{settings.ballPhase=b.dataset.phase;await storage.put('settings:v1',settings);renderLineup();}));
+  $('#coach-mgr-face')?.addEventListener('click', () => openManagerLayer(() => renderLineup())); host.querySelectorAll('[data-mgr-style]').forEach(b=>b.addEventListener('click', async()=>{await applyManager(settings.managerId,b.dataset.mgrStyle);renderLineup();})); host.querySelectorAll('[data-phase]').forEach(b=>b.addEventListener('click', async()=>{settings.ballPhase=b.dataset.phase;await storage.put('settings:v1',settings);renderLineup();}));
   host.querySelectorAll('[data-formation]').forEach(b => b.addEventListener('click', async () => {
     const prev = structuredClone({ formation: lineup.formation, slots: lineup.slots });
     lineup = { ...lineupFromAssignment(assignBest(pool, b.dataset.formation)), prev };
