@@ -429,3 +429,22 @@ desfazer (revert); próximo portão.
   Suite 119/119, validate-data valido, screen-check 9/9.
   Nao verificado: iPhone do Eric fonte grande (nome inteiro,
   capsulas sem cobrir, coach legivel) e visual publicado.
+
+## Estado 24/12 (N5/N7/N8/N11) — base .136
+- Eric aprovou corrigir os 4 defeitos sem dependencia do jogo
+  (apendice do esquema ficha/coach/visual). N5: proficiencia da
+  ficha sempre derivada do tecnico+estilo atuais
+  (managerProficiency(currentManager(), settings.managerStyleId));
+  a guardada na build e ignorada na leitura, formato salvo nao
+  mudou. N7: coach nao soma impeto 2x — carta com build ja traz
+  o impeto nos atributos, squadDiagnosis so soma sem build.
+  N8: Sugerir build preenche o resto com ganho secundario por
+  posicao e gasta o maximo possivel (GK 56/56, CF/SS 62/62;
+  categoria Goleiro so p/ GK). N11: rotulo "SOMA OVR MAX"
+  (era "OVERALL DO TIME" sobre soma de maximos).
+- Nao mexido: formula profMult/teto 99/ordem da soma (calibracao
+  C1-C5/H0-H1 pendente), formato de dado salvo, nomes do jogo.
+- Suite 120/120 (teste .136 falhou antes), validate-data valido,
+  screen-check 9/9. Nao verificado: iPhone do Eric (trocar
+  tecnico e ver a ficha recalcular, Sugerir fechando os PTS,
+  rotulo novo na barra do Time).

@@ -78,8 +78,11 @@ export function squadDiagnosis(assignment, opts = {}) {
     // Gatilho +3: atributo a 1 ponto do piso do tecnico (estimativa comunitaria)
     const floor = opts.proficiency ? floorFor(opts.proficiency, opts.thresholds || []) : null;
     if (floor != null && c.base_attributes) {
+      // N7 (.136): carta com build (_withBuild) ja traz o impeto somado
+      // nos atributos (withBuild/effectiveAttributes); somar aqui de novo
+      // contava 2x. Sem build, o impeto entra uma vez, como antes.
       const booster = {};
-      for (const b of c.booster_effects || []) for (const a of b.attributes || []) booster[a] = (booster[a] || 0) + b.value;
+      if (!c._withBuild) for (const b of c.booster_effects || []) for (const a of b.attributes || []) booster[a] = (booster[a] || 0) + b.value;
       Object.entries(c.base_attributes)
         .filter(([a, v]) => v + (booster[a] || 0) === floor - 1)
         .slice(0, 2)

@@ -511,7 +511,9 @@ function renderSimulator(c) {
   if (builds[c.card_id] && !builds[c.card_id].list)
     builds[c.card_id] = { list: [{ name: 'Minha build', ...builds[c.card_id] }] };
   const saved = builds[c.card_id]?.list?.[0] || {};
-  const state = { alloc: { ...(pendingAlloc || saved.alloc || {}) }, managerId: saved.managerId || settings.managerId, proficiency: saved.proficiency ?? settings.managerProf ?? 90, secondBoosterAttr: saved.secondBoosterAttr || '', secondBoosterId: saved.secondBoosterId || '' };
+  // N5 (.136): proficiencia sempre derivada do tecnico+estilo ATUAIS;
+  // a guardada na build (formato antigo) e ignorada na leitura.
+  const state = { alloc: { ...(pendingAlloc || saved.alloc || {}) }, managerId: settings.managerId, proficiency: managerProficiency(currentManager(), settings.managerStyleId) ?? settings.managerProf ?? 0, secondBoosterAttr: saved.secondBoosterAttr || '', secondBoosterId: saved.secondBoosterId || '' };
   pendingAlloc = null;
   let openCat = null, msg = '', impetoOpen = false, impetoQuery = '';
   const fixedSecond = (c.booster_effects || []).some(b => b.slot === 2 && b.fixed);
@@ -922,7 +924,7 @@ function renderLineup() {
       ${Object.keys(FORMATIONS).map(f => `<button type="button" data-formation="${f}" class="${f === lineup.formation ? 'active' : ''}">${f}</button>`).join('')}
     </div>
     <div class="team-bar">
-      <span class="team-bar-ovr" aria-label="Overall do time ${teamOverall}"><b data-odometer="team" aria-hidden="true">${teamOverall}</b><small>OVERALL<br>DO TIME</small></span>
+      <span class="team-bar-ovr" aria-label="Soma OVR máx ${teamOverall}"><b data-odometer="team" aria-hidden="true">${teamOverall}</b><small>SOMA OVR<br>MÁX</small></span>
       <span class="phase-toggle segmented" role="group" aria-label="Fase">
         <button type="button" data-phase="com" aria-pressed="${settings.ballPhase!=='sem'}" class="${settings.ballPhase!=='sem'?'active':''}">⚔ ATAQUE</button>
         <button type="button" data-phase="sem" aria-pressed="${settings.ballPhase==='sem'}" class="${settings.ballPhase==='sem'?'active':''}" aria-label="Defesa">🛡</button>
