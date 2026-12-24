@@ -105,3 +105,21 @@ export function sanitizeBuilds(v) {
   const list = v && Array.isArray(v.list) ? v.list.filter(b => b && typeof b === 'object') : [];
   return { ...(v && typeof v === 'object' ? v : {}), list };
 }
+
+// .131 padroes uteis (Eric 24/12): regras puras dos gestos/etapas.
+// Swipe no elenco so REVELA a acao; remover continua pedindo 2o toque.
+export function swipeAction(dx, dy) {
+  if (!Number.isFinite(dx) || !Number.isFinite(dy)) return null;
+  if (Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.6) return null;
+  return dx < 0 ? 'remover' : 'comparar';
+}
+// Pull to Refresh: so no topo da pagina e puxando p/ baixo alem do limiar.
+export function pullRefresh(dy, scrollTop) {
+  return Number.isFinite(dy) && dy >= 72 && (scrollTop || 0) <= 0;
+}
+// Stepper importar print: 0 ler, 1 conferir (salvar e a acao da etapa 1,
+// nunca automatico), sem rascunho = 0.
+export function printStep(draft) {
+  if (!draft || draft.reading) return 0;
+  return 1;
+}

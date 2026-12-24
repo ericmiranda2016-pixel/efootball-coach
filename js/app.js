@@ -14,7 +14,7 @@ import { matchPrintText, planPrintImport, pruneLineup, visiblePilotCards, parseP
 import { findBadgeGroups, voteBadgeGroups, badgeCropRects, yellowMask, whiteMask, WHITE_THRESHOLDS, YELLOW_THRESHOLDS, parseBadgeOcr, resolveBadgeVotes, missingStarterSlot, signatureFromPixels, matchPrintMemory } from '../engine/print-reader.js';
 import { TEAM_STYLES, styleNamePt, styleIdFromPt, findManager, managerProficiency, bestManagerStyle } from '../engine/managers.js';
 import { TYPE_PT, POS_PT, ATTR_PT, GROUPS, MINI, CAT_SHORT, SKILL_GROUPS, BASIC_BOOSTERS, DETAIL_ATTRS, VIEWS } from './textos.js';
-import { norm, esc, tier, initials, prettyVersion, fichaStatus, groupDiagAlerts, groupOpportunities, attrCategoryMap, defaultSettings, armConfirm, fichaClearance, skillCategory, guardOnce, sanitizeFavorites, sanitizeBuilds } from './util.js';
+import { norm, esc, tier, initials, prettyVersion, fichaStatus, groupDiagAlerts, groupOpportunities, attrCategoryMap, defaultSettings, armConfirm, fichaClearance, skillCategory, guardOnce, sanitizeFavorites, sanitizeBuilds, swipeAction, pullRefresh, printStep } from './util.js';
 const $ = s => document.querySelector(s);
 // E7 (.127): salvar que falha aparece na tela, em qualquer aba/ficha.
 setStorageErrorHandler(text => {
@@ -23,6 +23,19 @@ setStorageErrorHandler(text => {
   label.textContent = text; box.hidden = false;
 });
 $('#storage-alert-close')?.addEventListener('click', () => { $('#storage-alert').hidden = true; });
+// .131 Etapa 4 Toast: confirma sem bloquear (nunca cobre a acao, some sozinho).
+let toastTimer = null;
+function showToast(text, kind = 'success') {
+  const t = $('#toast'); if (!t) return;
+  t.textContent = (kind === 'success' ? '✓ ' : kind === 'warning' ? '⚠ ' : '✕ ') + text;
+  t.dataset.kind = kind; t.hidden = false;
+  t.classList.remove('toast-in'); void t.offsetWidth; t.classList.add('toast-in');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.hidden = true; }, 3200);
+}
+// .131 Etapa 3 Skeleton: forma do conteudo enquanto carrega (Pulse leve).
+const skeletonHTML = (n = 4, label = 'Carregando…') =>
+  `<div class="skeleton-wrap" role="status" aria-label="${label}">${'<div class="skeleton"><span class="pulse-dot"></span><i></i><i class="short"></i></div>'.repeat(n)}</div>`;
 // Trava o fundo com a ficha aberta: iOS ignora overflow:hidden no body,
 // entao fixa o body na posicao atual e restaura ao fechar.
 let lockedScrollY = null;
@@ -150,6 +163,7 @@ function render() {
   $('#discovery').hidden = !discovering;
   if (!catalogRows) {
     $('#catalog-status').textContent = 'Carregando catálogo de cartas…';
+    $('#discovery').innerHTML = skeletonHTML(4, 'Carregando catálogo');
     $('#cards').innerHTML = visibleCards().map(cardHTML).join('');
   } else {
     if (discovering) renderDiscovery();
@@ -181,7 +195,7 @@ function render() {
   $('#squad').innerHTML = [...visibleCards(), ...added]
     .filter(c => !squadSeen.has(c.card_id) && squadSeen.add(c.card_id))
     .sort((a, b) => (b.overall_max_confirmed || 0) - (a.overall_max_confirmed || 0))
-    .map((c, i) => `<div class="squad-cell">${cardHTML(c, i)}<button type="button" class="squad-remove" data-remove-squad="${esc(c.card_id)}" aria-label="Remover ${esc(c.player_name)} do elenco">✕</button></div>`).join('')
+    .map((c, i) => `<div class="squad-cell" data-squad-cell="${esc(c.card_id)}"><span class="swipe-actions" aria-hidden="true"><button type="button" tabindex="-1" class="swipe-compare" data-swipe-compare="${esc(c.card_id)}">Comparar</button><button type="button" tabindex="-1" class="swipe-remove" data-swipe-remove="${esc(c.card_id)}">Remover</button></span>${cardHTML(c, i)}<button type="button" class="squad-remove" data-remove-squad="${esc(c.card_id)}" aria-label="Remover ${esc(c.player_name)} do elenco">✕</button></div>`).join('')
     || '<p class="hint">Elenco vazio — adicione cartas do catálogo ou importe o print do seu time.</p>';
 }
 function attrRows(c, keys) {
@@ -368,6 +382,10 @@ function openDetail(cardId) {
   }
   const host = $('#sheet-host');
   host.innerHTML = detailHTML(c);
+  if (!c.base_attributes && detailId && !detailCache[detailId]) {
+    const panel = host.querySelector('[data-fpanel="geral"]');
+    if (panel) panel.insertAdjacentHTML('afterbegin', skeletonHTML(3, 'Carregando ficha'));
+  }
   lockBodyScroll();
   const closeAll = () => { host.innerHTML = ''; unlockBodyScroll(); document.removeEventListener('keydown', onKey); };
   const onKey = e => { if (e.key === 'Escape') closeAll(); };
@@ -549,7 +567,7 @@ function renderSimulator(c) {
         <span class="pts-count">PTS <b class="${remaining < 0 ? 't60' : ''}">${spent}/${c.progression_points_total}</b></span>
         <button class="btn" id="sim-suggest" title="Sugestão por regra, não é a melhor build do jogo">Sugerir build</button>
         <button class="btn" id="sim-reset" aria-label="Zerar ficha">↺</button>
-        <button class="btn primary" id="sim-save">Salvar ficha</button>
+        <button class="btn primary tactile" id="sim-save">Salvar ficha</button>
       </div>
       ${msg ? `<p class="pts-msg">${esc(msg)}</p>` : ''}`;
     syncFichaClearance();
@@ -601,6 +619,9 @@ function renderSimulator(c) {
       builds[c.card_id].list[0] = first;
       await persistBuilds();
       msg = 'Ficha salva neste aparelho ✓'; draw();
+      const sv = $('#sim-save');
+      if (sv) { sv.classList.add('morphing', 'done'); sv.textContent = '✓ Salvo'; }
+      showToast('Ficha salva neste aparelho');
     });
     const saveNew = $('#build-save-new');
     if (saveNew) saveNew.addEventListener('click', guardOnce(async () => {
@@ -608,7 +629,7 @@ function renderSimulator(c) {
       const name = $('#build-name').value.trim() || 'Build ' + (builds[c.card_id].list.length + 1);
       builds[c.card_id].list.push({ name, ...state, saved_at: new Date().toISOString() });
       await persistBuilds();
-      msg = `Build “${name}” salva ✓`; draw();
+      msg = `Build “${name}” salva ✓`; draw(); showToast(`Build “${name}” salva`);
     }));
     buildsPanel.querySelectorAll('[data-build-apply]').forEach(b => b.addEventListener('click', () => {
       const chosen = builds[c.card_id].list[Number(b.dataset.buildApply)];
@@ -874,9 +895,9 @@ function renderLineup() {
     </div>
     <div class="team-bar">
       <span class="team-bar-ovr"><b>${teamOverall}</b><small>OVERALL<br>DO TIME</small></span>
-      <span class="phase-toggle" role="group" aria-label="Fase">
-        <button type="button" data-phase="com" class="${settings.ballPhase!=='sem'?'active':''}">⚔ ATAQUE</button>
-        <button type="button" data-phase="sem" class="${settings.ballPhase==='sem'?'active':''}" aria-label="Defesa">🛡</button>
+      <span class="phase-toggle segmented" role="group" aria-label="Fase">
+        <button type="button" data-phase="com" aria-pressed="${settings.ballPhase!=='sem'}" class="${settings.ballPhase!=='sem'?'active':''}">⚔ ATAQUE</button>
+        <button type="button" data-phase="sem" aria-pressed="${settings.ballPhase==='sem'}" class="${settings.ballPhase==='sem'?'active':''}" aria-label="Defesa">🛡</button>
       </span>
       <button type="button" class="team-bar-mgr" id="team-bar-mgr" aria-label="Técnico ${esc(mgr?.name || '')}">${managerPhotoHTML(mgr)}</button>
     </div>
@@ -892,7 +913,7 @@ function renderLineup() {
       ${opts.length?`<p>Opções do banco: ${opts.map(o=>`${esc(o.c.player_name)} ${o.f.total}`).join(' · ')}</p>
       ${opts[0].f.total > weak.fit.total ? `<div class="actions"><button type="button" class="btn primary" data-bench-swap="${weak.i}:${esc(opts[0].c.card_id)}">Trocar em 1 toque: ${esc(opts[0].c.player_name)} entra (${opts[0].f.total} vs ${weak.fit.total})</button></div>` : '<p class="hint">Ninguém do banco supera o elo fraco nesta vaga.</p>'}`:'<p>Sem opção no banco — adicione cartas do catálogo ao elenco para comparar.</p>'}</section>`; })()}
     <section class="coach-panel">
-      <h3>Coach</h3>
+      <h3><span class="coach-sparkle" aria-hidden="true">✦</span> Coach</h3>
       <div class="coach-meter" data-band="${score >= 85 && !alerts.some(a => a.level === 'alerta') ? 'good' : score >= 65 ? 'mid' : 'low'}" role="region" aria-label="Resumo do encaixe do coach">
         <div class="coach-meter-top">
           <span class="coach-meter-label">Encaixe do time</span>
@@ -1120,6 +1141,110 @@ document.addEventListener('click', async e => {
     setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = '✕'; b.classList.remove('armed'); } }, 3000);
   }
 }, true);
+
+
+// .131 Etapa 1 Swipe Actions no elenco: deslizar revela Comparar (direita)
+// ou Remover (esquerda); nada apaga no gesto — Remover arma o mesmo 2o
+// toque do ✕. Etapa 2 Pull to Refresh no catalogo (so no topo).
+let squadSwipe = null, suppressCardClickUntil = 0;
+document.addEventListener('touchstart', e => {
+  const cell = e.target.closest?.('[data-squad-cell]');
+  if (cell && e.touches.length === 1) {
+    const t = e.touches[0];
+    squadSwipe = { cell, x: t.clientX, y: t.clientY, dx: 0 };
+  } else squadSwipe = null;
+}, { passive: true });
+document.addEventListener('touchmove', e => {
+  if (!squadSwipe) return;
+  const t = e.touches[0];
+  squadSwipe.dx = t.clientX - squadSwipe.x;
+  const dy = t.clientY - squadSwipe.y;
+  if (Math.abs(squadSwipe.dx) > 12 && Math.abs(squadSwipe.dx) > Math.abs(dy) * 1.6) {
+    const card = squadSwipe.cell.querySelector('.card');
+    if (card) card.style.transform = `translateX(${Math.max(-96, Math.min(96, squadSwipe.dx))}px)`;
+  }
+}, { passive: true });
+document.addEventListener('touchend', e => {
+  if (!squadSwipe) return;
+  const { cell, dx } = squadSwipe;
+  const t = e.changedTouches[0];
+  const action = swipeAction(dx, t.clientY - squadSwipe.y);
+  squadSwipe = null;
+  const card = cell.querySelector('.card');
+  if (card) card.style.transform = '';
+  document.querySelectorAll('.squad-cell.swipe-open').forEach(x => { if (x !== cell) x.classList.remove('swipe-open', 'swipe-left', 'swipe-right'); });
+  if (!action) { cell.classList.remove('swipe-open', 'swipe-left', 'swipe-right'); return; }
+  suppressCardClickUntil = Date.now() + 400;
+  cell.classList.add('swipe-open', action === 'remover' ? 'swipe-left' : 'swipe-right');
+}, { passive: true });
+document.addEventListener('click', e => {
+  const cmp = e.target.closest?.('[data-swipe-compare]');
+  if (cmp) { e.preventDefault(); e.stopPropagation(); toggleCompare(cmp.dataset.swipeCompare); showToast('Carta na comparação'); return; }
+  const rem = e.target.closest?.('[data-swipe-remove]');
+  if (rem) {
+    e.preventDefault(); e.stopPropagation();
+    // Mesmo contrato do ✕: 1o toque arma, 2o confirma. Nunca apaga direto.
+    const x = rem.closest('[data-squad-cell]')?.querySelector('[data-remove-squad]');
+    if (x) x.click();
+    return;
+  }
+  if (Date.now() < suppressCardClickUntil && e.target.closest?.('[data-card]')) {
+    e.preventDefault(); e.stopPropagation();
+  }
+}, true);
+// Pull to Refresh: puxar no topo do catalogo recarrega a base (rede/SW).
+let pullStart = null, pulling = false;
+document.addEventListener('touchstart', e => {
+  pullStart = (currentView === 'catalogo' && window.scrollY <= 0 && e.touches.length === 1 &&
+    !e.target.closest?.('input,select,textarea,.rail,#chips,.pitch,.ficha-page'))
+    ? e.touches[0].clientY : null;
+  pulling = false;
+}, { passive: true });
+document.addEventListener('touchmove', e => {
+  if (pullStart == null) return;
+  const dy = e.touches[0].clientY - pullStart;
+  const ind = $('#pull-indicator');
+  if (dy > 24 && ind) {
+    pulling = true;
+    ind.hidden = false;
+    ind.textContent = pullRefresh(dy, window.scrollY) ? 'Solte para atualizar' : 'Puxe para atualizar';
+    ind.style.transform = `translateY(${Math.min(64, dy / 2)}px)`;
+  }
+}, { passive: true });
+document.addEventListener('touchend', e => {
+  if (pullStart == null) return;
+  const dy = e.changedTouches[0].clientY - pullStart;
+  const ind = $('#pull-indicator');
+  pullStart = null;
+  if (pulling && pullRefresh(dy, window.scrollY)) {
+    if (ind) { ind.textContent = 'Atualizando…'; }
+    showToast('Atualizando o catálogo', 'warning');
+    setTimeout(() => location.reload(), 250);
+  } else if (ind) { ind.hidden = true; ind.style.transform = ''; }
+  pulling = false;
+}, { passive: true });
+// .131 Etapa 6 Speed Dial do Elenco: + expande carta/print/backup.
+// So aparece na aba Elenco (nao polui as outras); acoes reusam os
+// controles que ja existem, sem duplicar fluxo.
+function syncSpeedDial() {
+  const dial = $('#speed-dial'); if (!dial) return;
+  dial.hidden = currentView !== 'elenco';
+  if (dial.hidden) dial.classList.remove('open');
+}
+document.addEventListener('click', e => {
+  const dial = $('#speed-dial'); if (!dial) return;
+  if (e.target.closest?.('#speed-dial-main')) {
+    const open = dial.classList.toggle('open');
+    $('#speed-dial-main').setAttribute('aria-expanded', String(open));
+    return;
+  }
+  const act = e.target.closest?.('[data-dial]')?.dataset.dial;
+  if (!act) { if (!e.target.closest?.('#speed-dial')) dial.classList.remove('open'); return; }
+  dial.classList.remove('open');
+  if (act === 'carta') setView('catalogo');
+  else if (act === 'print') $('#print-import')?.click();
+  else if (act === 'backup') $('#elenco-export')?.click();
+});
 
 let tesseractLoading = null;
 function loadTesseract() {
@@ -1395,13 +1520,17 @@ function renderPrintDraft() {
   const inDraft = new Set(d.items.filter(x => x.row).map(x => x.row[0]));
   const results = d.query.trim() && catalogRows
     ? searchCatalog(catalogRows, d.query, { limit: 24 }).page.filter(r => !inDraft.has(r[0])).slice(0, 8) : [];
+  const step = printStep(d);
   host.innerHTML = `<section class="print-import" aria-label="Conferir time do print">
     <h3>📷 Time do print — confira antes de salvar</h3>
+    <ol class="print-stepper" aria-label="Etapas da importação">${['Ler o print','Conferir as vagas','Salvar no elenco'].map((label, i) =>
+      `<li class="${i < step ? 'done' : i === step ? 'current' : ''}" ${i === step ? 'aria-current="step"' : ''}><span>${i < step ? '✓' : i + 1}</span>${label}</li>`).join('')}</ol>
     ${d.previewUrl ? `<img class="print-preview" src="${d.previewUrl}" alt="Print do time enviado">` : ''}
     <p class="hint" role="status">${esc(d.status)}</p>
     ${d.reading && d.progress ? `<div class="print-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${d.progress.pct}" aria-label="Progresso da leitura do print">
       <div class="print-progress-head"><b>${esc(d.progress.stage)}</b><span>${d.progress.pct}%</span></div>
       <div class="print-progress-track"><i style="width:${d.progress.pct}%"></i></div>
+      <div class="bar-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
       ${d.progress.detail ? `<p class="hint">${esc(d.progress.detail)}</p>` : ''}
       ${d.progress.log?.length ? `<ol class="print-progress-log">${d.progress.log.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}
       <p class="hint">A leitura roda neste aparelho — a imagem não sai do celular. Se travar numa etapa, é essa etapa que falhou.</p>
@@ -1446,7 +1575,7 @@ function renderPrintDraft() {
       <span class="row-main"><strong>${esc(r[1])}</strong><small>${esc(POS_PT[r[2]] || r[2])} · ${esc(TYPE_PT[r[3]] || r[3])}</small></span>
       <span class="row-ovr-pill">${r[4]} OVR</span></button>`).join('')}</div>
     <div class="actions">
-      <button type="button" class="btn primary" id="print-confirm" ${d.items.some(x => x.row) ? '' : 'disabled'}>
+      <button type="button" class="btn primary liquid" id="print-confirm" ${d.items.some(x => x.row) ? '' : 'disabled'}>
         Adicionar ao elenco — ${plan.starters.length} titulares + ${plan.bench.length} reservas</button>
       <button type="button" class="btn" id="print-cancel">Cancelar</button>
     </div>
@@ -1542,6 +1671,7 @@ async function confirmPrintImport() {
   render(); renderLineup(); renderTools();
   const msg = $('#elenco-msg');
   if (msg) msg.textContent = `Time importado ✓ ${plan.starters.length} titulares + ${plan.bench.length} reservas no elenco${mounted ? ' e escalação montada no Time' : ''}.`;
+  showToast(`Time importado: ${plan.starters.length} titulares + ${plan.bench.length} reservas`);
   if (mounted) setView('time');
 }
 async function startPrintImport(file) {
@@ -1690,6 +1820,8 @@ async function boot() {
   const types = ['all', 'epic', 'big_time', 'show_time', 'highlight', 'trending', 'featured', 'legendary', 'standard'];
   $('#chips').innerHTML = types.map(t => `<button data-t="${t}" class="${t === 'all' ? 'active' : ''}">${t === 'all' ? 'Todas' : TYPE_PT[t] || t}</button>`).join('');
   $('#chips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; filter = b.dataset.t; catalogShown = 24; packView = null; document.querySelectorAll('#chips button').forEach(x => x.classList.toggle('active', x === b)); render(); });
+  $('#search').addEventListener('focus', () => $('#search').classList.add('search-open'));
+  $('#search').addEventListener('blur', () => $('#search').classList.remove('search-open'));
   let timer; $('#search').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => { catalogShown = 24; packView = null; render(); }, 150); });
   $('#load-more').addEventListener('click', () => { catalogShown += 24; render(); });
   if (!settings.managerStyleId) settings.managerStyleId = styleIdFromPt(settings.managerStyle) || 'long_ball_counter';
@@ -1738,6 +1870,7 @@ function setView(view, dir = 0) {
   if (!VIEWS.includes(view)) return;
   currentView = view;
   window.scrollTo({ top: 0 });
+  syncSpeedDial();
   if (view === 'ferramentas') renderTools();
   document.querySelectorAll('#tabs button[data-view]').forEach(b => {
     const on = b.dataset.view === view;

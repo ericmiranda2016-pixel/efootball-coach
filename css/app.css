@@ -925,3 +925,96 @@ html{scroll-padding-bottom:124px}
 .print-progress-track i{display:block;height:100%;background:var(--lime,#9BE15D);border-radius:999px;transition:width .25s ease}
 .print-progress-log{margin:8px 0;padding-left:22px;color:var(--text-secondary);font-size:13.5px;display:grid;gap:3px}
 .print-summary{border-left:3px solid var(--lime,#9BE15D);padding:10px 12px;margin:10px 0;background:rgba(155,225,93,.07);font-size:14.5px;line-height:1.45}
+
+/* .131 padroes uteis Eric 24/12 — etapa por etapa, leve, sem hover.
+   01 Glass so em sobreposicao (toast/dial/tray), 07 Tactile no Salvar,
+   08 Morphing vira check. Reduced motion: bloco no fim. */
+/* Etapa 8 Button Press (toque pressionado, nao hover) */
+.btn,label.btn,.capsule,.print-role button,.phase-toggle button{transition:transform .12s ease,box-shadow .12s ease,background-color .18s ease}
+.btn:active,label.btn:active{transform:scale(.97)}
+/* 07 Tactile 3D: pressao profunda so na acao principal de salvar */
+.btn.tactile{box-shadow:0 6px 0 var(--brass-dark,#8a6d12),0 12px 22px rgba(0,0,0,.35)}
+.btn.tactile:active{transform:translateY(5px);box-shadow:0 1px 0 var(--brass-dark,#8a6d12),0 4px 10px rgba(0,0,0,.35)}
+/* 08 Morphing: salvar vira check sem bloquear */
+.btn.morphing{transition:transform .12s ease,border-radius .3s ease,background-color .3s ease}
+.btn.morphing.done{border-radius:999px;background:linear-gradient(180deg,#7FBF8A,#4E9A5F);color:#0C1A10;box-shadow:0 3px 0 #356B42}
+/* 01 Glass: so sobreposicao flutuante, nunca fundo de tela */
+.glass-overlay{background:rgba(24,32,28,.72);-webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2);border:1px solid rgba(232,226,211,.22)}
+.compare-tray{background:rgba(24,32,28,.78);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+/* Etapa 4 Toast + feedback Success/Warning/Error */
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;max-width:min(92vw,480px);padding:12px 18px;border-radius:999px;font-weight:800;font-size:14.5px;text-align:center;box-shadow:0 14px 34px rgba(0,0,0,.5);pointer-events:none}
+.toast[hidden]{display:none}
+.toast[data-kind="success"]{color:#B9E7C3}.toast[data-kind="warning"]{color:#F5D77A}.toast[data-kind="error"]{color:#F5A79A}
+.toast-in{animation:toast-in .28s ease both}
+@keyframes toast-in{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+/* Etapa 3 Skeleton + Pulse */
+.skeleton-wrap{display:grid;gap:10px;margin:12px 0}
+.skeleton{display:flex;align-items:center;gap:12px;min-height:64px;padding:12px;border-radius:var(--radius-control,16px);background:var(--sheet-2,#2A2A2C);overflow:hidden;position:relative}
+.skeleton i{display:block;height:14px;flex:1;border-radius:999px;background:rgba(255,255,255,.14);animation:skeleton-pulse 1.2s ease-in-out infinite}
+.skeleton i.short{flex:.45}
+.pulse-dot{flex:none;width:14px;height:14px;border-radius:50%;background:var(--lime,#9BE15D);animation:skeleton-pulse 1.2s ease-in-out infinite}
+@keyframes skeleton-pulse{0%,100%{opacity:.35}50%{opacity:.9}}
+/* Etapa 2 Pull to Refresh */
+#pull-indicator{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:65;padding:9px 16px;border-radius:999px;background:rgba(24,32,28,.85);border:1px solid rgba(232,226,211,.25);font-weight:800;font-size:13.5px;pointer-events:none}
+#pull-indicator[hidden]{display:none}
+/* Etapa 1 Swipe Actions elenco */
+.squad-cell{overflow:hidden;border-radius:var(--radius-card,18px)}
+.squad-cell>.card{position:relative;z-index:1;transition:transform .22s ease;touch-action:pan-y}
+.swipe-actions{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:stretch;z-index:0}
+.swipe-actions button{border:0;min-width:84px;font-weight:900;font-size:14px;cursor:pointer;color:#fff}
+.swipe-compare{background:#2E6B8A;text-align:left;padding-left:14px}
+.swipe-remove{background:#B02A1E;text-align:right;padding-right:14px}
+.squad-cell.swipe-left>.card{transform:translateX(-92px)}
+.squad-cell.swipe-right>.card{transform:translateX(92px)}
+.squad-cell:not(.swipe-open) .swipe-actions{visibility:hidden}
+.squad-cell.swipe-left .swipe-compare,.squad-cell.swipe-right .swipe-remove{visibility:hidden}
+/* Etapa 5 Stepper importar print */
+.print-stepper{display:flex;gap:6px;list-style:none;margin:10px 0;padding:0}
+.print-stepper li{flex:1;display:flex;align-items:center;gap:7px;min-height:44px;padding:6px 8px;border-radius:12px;background:rgba(255,255,255,.05);color:var(--text-secondary);font-size:12.5px;font-weight:800;line-height:1.15}
+.print-stepper li span{flex:none;width:26px;height:26px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.14);font-size:13px}
+.print-stepper li.current{color:var(--text-primary);outline:1px solid var(--brass,#c9a45c)}
+.print-stepper li.current span{background:var(--brass,#c9a45c);color:#1D1608}
+.print-stepper li.done{color:#B9E7C3}.print-stepper li.done span{background:#356B42;color:#fff}
+/* Bar Wave do leitor (etapa nomeada continua sendo a informacao) */
+.bar-wave{display:flex;gap:4px;align-items:flex-end;height:22px;margin:6px 0 2px}
+.bar-wave i{width:6px;border-radius:3px;background:var(--lime,#9BE15D);animation:bar-wave .9s ease-in-out infinite}
+.bar-wave i:nth-child(1){height:40%}.bar-wave i:nth-child(2){height:80%;animation-delay:.12s}
+.bar-wave i:nth-child(3){height:55%;animation-delay:.24s}.bar-wave i:nth-child(4){height:95%;animation-delay:.36s}
+.bar-wave i:nth-child(5){height:45%;animation-delay:.48s}
+@keyframes bar-wave{0%,100%{transform:scaleY(.55)}50%{transform:scaleY(1)}}
+/* Etapa 6 Speed Dial (so Elenco) */
+.speed-dial{position:fixed;right:16px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:55;display:grid;justify-items:end;gap:10px}
+.speed-dial[hidden]{display:none}
+#speed-dial-main{width:60px;height:60px;border-radius:50%;border:0;background:linear-gradient(180deg,#D8BC7E,#B8934F);color:#1D1608;font-size:30px;font-weight:900;box-shadow:0 6px 0 var(--brass-dark,#8a6d12),0 16px 32px rgba(0,0,0,.45);cursor:pointer;transition:transform .22s ease}
+.speed-dial.open #speed-dial-main{transform:rotate(45deg)}
+.speed-dial-actions{display:grid;gap:8px;justify-items:end;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .2s ease,transform .2s ease}
+.speed-dial.open .speed-dial-actions{opacity:1;transform:none;pointer-events:auto}
+.speed-dial-actions button{min-height:48px;padding:0 16px;border-radius:999px;border:1px solid rgba(232,226,211,.25);background:rgba(24,32,28,.88);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--text-primary);font-weight:800;font-size:14.5px;cursor:pointer;box-shadow:0 10px 24px rgba(0,0,0,.4)}
+/* Segments + Toggle (fase/papel): ativo desliza de cor, alvo >=44px */
+.segmented button,.print-role button{transition:background-color .2s ease,color .2s ease,transform .12s ease}
+.segmented button:active,.print-role button:active{transform:scale(.96)}
+/* Search expandindo no foco */
+#search{transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease}
+#search.search-open{box-shadow:0 0 0 3px rgba(201,168,106,.35);transform:scale(1.01)}
+/* Tab Bar animada: indicador ja desliza; icone do ativo sobe 1px */
+#tabs button .dock-ico{display:inline-block;transition:transform .22s ease}
+#tabs button.active .dock-ico{transform:translateY(-1px) scale(1.08)}
+/* Sparkles parcimonioso: so o titulo Coach, sem loop chamativo */
+.coach-sparkle{display:inline-block;color:var(--brass,#c9a45c);animation:coach-sparkle 2.6s ease-in-out infinite}
+@keyframes coach-sparkle{0%,100%{opacity:.45;transform:scale(.92)}50%{opacity:1;transform:scale(1.08)}}
+/* Movimento reduzido: sistema ou escolha no app param tudo */
+@media (prefers-reduced-motion:reduce){
+  .toast-in,.skeleton i,.pulse-dot,.bar-wave i,.coach-sparkle{animation:none!important}
+  .squad-cell>.card,.speed-dial-actions,#speed-dial-main,#search,.btn.morphing{transition:none!important}
+}
+body[data-motion="reduzido"] .toast-in,body[data-motion="reduzido"] .skeleton i,
+body[data-motion="reduzido"] .pulse-dot,body[data-motion="reduzido"] .bar-wave i,
+body[data-motion="reduzido"] .coach-sparkle{animation:none!important}
+/* 02 Liquid (Eric 24/12): preenchimento ondulado nos CTAs de importar/
+   confirmar; Salvar segue Tactile e sucesso segue Morphing. */
+.btn.liquid{position:relative;overflow:hidden;background:linear-gradient(135deg,#2FD4C4,#128C7E 55%,#0B6B5E);color:#04211C;border-color:transparent;box-shadow:0 8px 20px rgba(18,140,126,.35),inset 0 1px 0 rgba(255,255,255,.5)}
+.btn.liquid::after{content:"";position:absolute;left:-20%;right:-20%;bottom:-70%;height:90%;border-radius:45% 55% 0 0;background:rgba(255,255,255,.28);transform:translateY(55%) rotate(-2deg);transition:transform .45s ease;pointer-events:none}
+.btn.liquid:active::after{transform:translateY(8%) rotate(2deg)}
+.btn.liquid:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){.btn.liquid::after{transition:none!important}}
+body[data-motion="reduzido"] .btn.liquid::after{transition:none!important}

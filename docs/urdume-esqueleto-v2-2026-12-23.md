@@ -315,3 +315,38 @@ desfazer (revert); próximo portão.
   store unico (P3, so com backup exportado); 5) personalizacao/
   ficha densa 8-10 atributos; 6) expansao coach (contra quem,
   pre-partida).
+
+## Estado 24/12 01:55 (padroes uteis Eric) — base .131
+- Pedido: aplicar todos os uteis, etapa por etapa, listar e fazer.
+  Uma publicacao consolidada; teste .131 falhou antes.
+- Etapa 1 Swipe Actions elenco: FEITO. Deslizar revela Comparar
+  (direita)/Remover (esquerda); gesto nunca apaga — Remover arma o
+  mesmo 2o toque do X. Regra pura swipeAction (vertical/curto nao
+  dispara; nao briga com deslize lateral de abas nem rolagem).
+- Etapa 2 Pull to Refresh catalogo: FEITO. So no topo, limiar 72px,
+  indicador "Puxe/Solte para atualizar", recarrega a base.
+- Etapa 3 Skeleton catalogo/ficha: FEITO. Forma + Pulse enquanto
+  catalogo/detalhe carrega; sem numero inventado.
+- Etapa 4 Toast: FEITO. Ficha/build salva e time importado confirmam
+  sem bloquear (role=status, some em 3,2s, nao cobre a acao).
+- Etapa 5 Stepper importar print: FEITO. Ler -> Conferir -> Salvar
+  por estado real (printStep); salvar nunca automatico.
+- Etapa 6 Speed Dial Elenco: FEITO, contido. So na aba Elenco;
+  + expande Carta/Print/Backup reusando controles existentes.
+- Etapa 7 Botoes: FEITO. 07 Tactile no Salvar ficha, 08 Morphing
+  vira "✓ Salvo", 01 Glass so em sobreposicao (toast/tray/dial),
+  02 Liquid (acrescimo Eric 01:56) nos CTAs Importar print e
+  confirmar importacao, preenchimento ondulado no toque.
+- Etapa 8 Microanimacoes: FEITO. Bar Wave no leitor, Pulse no
+  skeleton, Segments/Toggle fase+papel com aria-pressed, Button
+  Press no toque (sem hover), Success/Warning/Error no toast,
+  Tab Bar indicador+icone, Search expandindo no foco, Sparkles
+  so no titulo Coach. prefers-reduced-motion e Movimento reduzido
+  do app param as animacoes novas.
+- Nao feito de proposito: Carousel extra e Commerce/Media/AI
+  decorativo (ruido, ja registrado); Liquid nao no Salvar (Tactile
+  e o contrato dele) nem no sucesso (Morphing).
+- Suite 115/115, validate-data valido, screen-check 9/9. Motores,
+  formato salvo e nomes do jogo intactos. Prova no iPhone pendente:
+  swipe sem apagar, pull no topo, skeleton, toast, stepper, dial,
+  botoes e fonte grande. Aceite do leitor segue pendente.
