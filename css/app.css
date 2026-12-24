@@ -195,7 +195,7 @@ body.hero-open{overflow:hidden}
    Verde-gramado profundo, giz quente e latão; nada de neon/ciano brilhante.
    3D só na ação principal (.btn.primary); o resto é plano e legível.
    Grade e respiros na escala 8/16/24, simétricos em 390/430px. */
-:root{--bg-app:#0C1210;--bg-surface:#131B17;--bg-elevated:#1A241E;--border-subtle:rgba(232,226,211,.13);--text-primary:#F2EFE6;--text-secondary:#A9B4A5;--accent-cyan:#C9A86A;--brass:#C9A86A;--brass-dark:#7A5F2E;--chalk:rgba(242,239,230,.05);--spring:cubic-bezier(.2,.8,.2,1);--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:32px;--radius:16px;--z-dock:30;--z-sheet:40;--z-hero:50;--surface:#141C17;--raised:#1C2720;--line:#2A362E;--chalk:#F2EFE6;--muted:#A9B4A5;--brass:#C9A86A;--good:#7FBF8A;--warn:#E0C36A;--bad:#E08A7F;--fast:120ms;--move:240ms;--tap-min:44px;--radius-sheet:28px;--radius-card:18px;--radius-panel:24px;--radius-surface:20px;--radius-control:16px;--radius-pill:999px}
+:root{--bg-app:#0C1210;--bg-surface:#131B17;--bg-elevated:#1A241E;--border-subtle:rgba(232,226,211,.13);--text-primary:#F2EFE6;--text-secondary:#A9B4A5;--accent-cyan:#C9A86A;--brass:#C9A86A;--brass-dark:#7A5F2E;--chalk:rgba(242,239,230,.05);--spring:cubic-bezier(.2,.8,.2,1);--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:32px;--radius:16px;--z-dock:30;--z-sheet:40;--z-hero:50;--surface:#141C17;--raised:#1C2720;--line:#2A362E;--chalk:#F2EFE6;--muted:#A9B4A5;--brass:#C9A86A;--good:#7FBF8A;--warn:#E0C36A;--bad:#E08A7F;--fast:120ms;--move:240ms;--motion-fast:120ms;--motion-ui:280ms;--tap-min:44px;--radius-sheet:28px;--radius-card:18px;--radius-panel:24px;--radius-surface:20px;--radius-control:16px;--radius-pill:999px}
 html{background:var(--bg-app)}
 body{background:repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 64px,transparent 64px 128px),var(--bg-app)}
 header,main{position:relative;z-index:1}
@@ -926,6 +926,9 @@ html{scroll-padding-bottom:124px}
 .print-progress-log{margin:8px 0;padding-left:22px;color:var(--text-secondary);font-size:13.5px;display:grid;gap:3px}
 .print-summary{border-left:3px solid var(--lime,#9BE15D);padding:10px 12px;margin:10px 0;background:rgba(155,225,93,.07);font-size:14.5px;line-height:1.45}
 
+/* .132 timing mensuravel: UI <300ms, resposta <400ms (Doherty),
+   origin awareness, interruptible (transition), frequencia alta =
+   animacao curta. Tokens: */
 /* .131 padroes uteis Eric 24/12 — etapa por etapa, leve, sem hover.
    01 Glass so em sobreposicao (toast/dial/tray), 07 Tactile no Salvar,
    08 Morphing vira check. Reduced motion: bloco no fim. */
@@ -945,7 +948,7 @@ html{scroll-padding-bottom:124px}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;max-width:min(92vw,480px);padding:12px 18px;border-radius:999px;font-weight:800;font-size:14.5px;text-align:center;box-shadow:0 14px 34px rgba(0,0,0,.5);pointer-events:none}
 .toast[hidden]{display:none}
 .toast[data-kind="success"]{color:#B9E7C3}.toast[data-kind="warning"]{color:#F5D77A}.toast[data-kind="error"]{color:#F5A79A}
-.toast-in{animation:toast-in .28s ease both}
+.toast-in{transform-origin:bottom center;animation:toast-in var(--motion-ui) ease both}
 @keyframes toast-in{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
 /* Etapa 3 Skeleton + Pulse */
 .skeleton-wrap{display:grid;gap:10px;margin:12px 0}
@@ -987,7 +990,7 @@ html{scroll-padding-bottom:124px}
 .speed-dial[hidden]{display:none}
 #speed-dial-main{width:60px;height:60px;border-radius:50%;border:0;background:linear-gradient(180deg,#D8BC7E,#B8934F);color:#1D1608;font-size:30px;font-weight:900;box-shadow:0 6px 0 var(--brass-dark,#8a6d12),0 16px 32px rgba(0,0,0,.45);cursor:pointer;transition:transform .22s ease}
 .speed-dial.open #speed-dial-main{transform:rotate(45deg)}
-.speed-dial-actions{display:grid;gap:8px;justify-items:end;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .2s ease,transform .2s ease}
+.speed-dial-actions{transform-origin:bottom right;display:grid;gap:8px;justify-items:end;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .2s ease,transform .2s ease}
 .speed-dial.open .speed-dial-actions{opacity:1;transform:none;pointer-events:auto}
 .speed-dial-actions button{min-height:48px;padding:0 16px;border-radius:999px;border:1px solid rgba(232,226,211,.25);background:rgba(24,32,28,.88);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--text-primary);font-weight:800;font-size:14.5px;cursor:pointer;box-shadow:0 10px 24px rgba(0,0,0,.4)}
 /* Segments + Toggle (fase/papel): ativo desliza de cor, alvo >=44px */
@@ -1013,7 +1016,7 @@ body[data-motion="reduzido"] .coach-sparkle{animation:none!important}
 /* 02 Liquid (Eric 24/12): preenchimento ondulado nos CTAs de importar/
    confirmar; Salvar segue Tactile e sucesso segue Morphing. */
 .btn.liquid{position:relative;overflow:hidden;background:linear-gradient(135deg,#2FD4C4,#128C7E 55%,#0B6B5E);color:#04211C;border-color:transparent;box-shadow:0 8px 20px rgba(18,140,126,.35),inset 0 1px 0 rgba(255,255,255,.5)}
-.btn.liquid::after{content:"";position:absolute;left:-20%;right:-20%;bottom:-70%;height:90%;border-radius:45% 55% 0 0;background:rgba(255,255,255,.28);transform:translateY(55%) rotate(-2deg);transition:transform .45s ease;pointer-events:none}
+.btn.liquid::after{content:"";position:absolute;left:-20%;right:-20%;bottom:-70%;height:90%;border-radius:45% 55% 0 0;background:rgba(255,255,255,.28);transform:translateY(55%) rotate(-2deg);transition:transform var(--motion-ui) ease;pointer-events:none}
 .btn.liquid:active::after{transform:translateY(8%) rotate(2deg)}
 .btn.liquid:active{transform:scale(.97)}
 @media (prefers-reduced-motion:reduce){.btn.liquid::after{transition:none!important}}

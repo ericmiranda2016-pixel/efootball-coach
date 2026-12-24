@@ -123,3 +123,9 @@ export function printStep(draft) {
   if (!draft || draft.reading) return 0;
   return 1;
 }
+
+// .132: FAB do Elenco nunca compete com ficha/sheet aberta (defeito
+// achado na verificacao da .131). Regra pura, testavel sem DOM.
+export function speedDialVisible(view, sheetOpen) {
+  return view === 'elenco' && !sheetOpen;
+}

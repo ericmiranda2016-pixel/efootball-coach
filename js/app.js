@@ -14,7 +14,7 @@ import { matchPrintText, planPrintImport, pruneLineup, visiblePilotCards, parseP
 import { findBadgeGroups, voteBadgeGroups, badgeCropRects, yellowMask, whiteMask, WHITE_THRESHOLDS, YELLOW_THRESHOLDS, parseBadgeOcr, resolveBadgeVotes, missingStarterSlot, signatureFromPixels, matchPrintMemory } from '../engine/print-reader.js';
 import { TEAM_STYLES, styleNamePt, styleIdFromPt, findManager, managerProficiency, bestManagerStyle } from '../engine/managers.js';
 import { TYPE_PT, POS_PT, ATTR_PT, GROUPS, MINI, CAT_SHORT, SKILL_GROUPS, BASIC_BOOSTERS, DETAIL_ATTRS, VIEWS } from './textos.js';
-import { norm, esc, tier, initials, prettyVersion, fichaStatus, groupDiagAlerts, groupOpportunities, attrCategoryMap, defaultSettings, armConfirm, fichaClearance, skillCategory, guardOnce, sanitizeFavorites, sanitizeBuilds, swipeAction, pullRefresh, printStep } from './util.js';
+import { norm, esc, tier, initials, prettyVersion, fichaStatus, groupDiagAlerts, groupOpportunities, attrCategoryMap, defaultSettings, armConfirm, fichaClearance, skillCategory, guardOnce, sanitizeFavorites, sanitizeBuilds, swipeAction, pullRefresh, printStep, speedDialVisible } from './util.js';
 const $ = s => document.querySelector(s);
 // E7 (.127): salvar que falha aparece na tela, em qualquer aba/ficha.
 setStorageErrorHandler(text => {
@@ -382,12 +382,13 @@ function openDetail(cardId) {
   }
   const host = $('#sheet-host');
   host.innerHTML = detailHTML(c);
+  syncSpeedDial();
   if (!c.base_attributes && detailId && !detailCache[detailId]) {
     const panel = host.querySelector('[data-fpanel="geral"]');
     if (panel) panel.insertAdjacentHTML('afterbegin', skeletonHTML(3, 'Carregando ficha'));
   }
   lockBodyScroll();
-  const closeAll = () => { host.innerHTML = ''; unlockBodyScroll(); document.removeEventListener('keydown', onKey); };
+  const closeAll = () => { host.innerHTML = ''; syncSpeedDial(); unlockBodyScroll(); document.removeEventListener('keydown', onKey); };
   const onKey = e => { if (e.key === 'Escape') closeAll(); };
   document.addEventListener('keydown', onKey);
   $('#close-sheet').addEventListener('click', closeAll);
@@ -1228,7 +1229,7 @@ document.addEventListener('touchend', e => {
 // controles que ja existem, sem duplicar fluxo.
 function syncSpeedDial() {
   const dial = $('#speed-dial'); if (!dial) return;
-  dial.hidden = currentView !== 'elenco';
+  dial.hidden = !speedDialVisible(currentView, !!($('#sheet-host')?.innerHTML.trim() || $('#compare-host')?.querySelector('.compare-page')));
   if (dial.hidden) dial.classList.remove('open');
 }
 document.addEventListener('click', e => {

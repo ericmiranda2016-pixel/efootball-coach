@@ -350,3 +350,22 @@ desfazer (revert); próximo portão.
   formato salvo e nomes do jogo intactos. Prova no iPhone pendente:
   swipe sem apagar, pull no topo, skeleton, toast, stepper, dial,
   botoes e fonte grande. Aceite do leitor segue pendente.
+
+## Estado 24/12 (motion mensuravel + FAB) — base .132
+- Skills motion-design/animacao-gsap conferidas contra os 19 termos
+  do Eric: ja tinham duracoes por elemento, mobile x0,8, feedback
+  <100ms, easing direcional, stagger, reduced-motion e
+  transform/opacity. Entrou so o que faltava, como criterio
+  mensuravel: teto UI <300ms, Doherty <400ms, origin awareness,
+  interruptible, frequency of use, Fitts/Hick/Von Restorff.
+  Nada comprado, sem inflar.
+- App: Liquid .45s -> token --motion-ui:280ms (no :root unico, junto
+  de --fast/--move que ja existiam); origin awareness no dial
+  (bottom right) e toast (bottom center); transitions reversiveis
+  seguem interruptiveis. Defeito da verificacao .131 corrigido:
+  FAB speed dial visivel com ficha aberta — regra pura
+  speedDialVisible(view, sheetOpen), sincronizada ao abrir/fechar
+  ficha e na troca de aba; compare-page tambem esconde.
+- Suite 116/116 (teste .132 falhou antes), validate-data valido,
+  screen-check 9/9. Prova no iPhone pendente: FAB some com ficha
+  aberta e volta ao fechar, botoes com fonte grande.
