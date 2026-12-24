@@ -412,3 +412,20 @@ desfazer (revert); próximo portão.
   60/30/10. Suite/teste .134 falhou antes; prova no iPhone
   pendente (arrastar carta, trocar titular e ver numeros rolarem,
   salvar e ver check desenhando, fonte grande).
+
+## Estado 24/12 (Ficha primeiro) — base .135
+- Eric aprovou ficha primeiro e capsulas em faixa acima da tabela.
+  Capsulas sairam da barra fixa (que cobria atributos) para faixa
+  acima da tabela; stepper da categoria e PTS/Salvar seguem fixos
+  embaixo, com clearance medido. Nome sem clamp/ellipsis, posicao
+  na linha dos estilos, tecnico uma vez (foto+select com estilo/
+  prof. atuais+boosts), texto instrucional da ficha cortado/selo.
+- Coach na ficha: secao "O que fazer com ele" com numero e origem
+  (overall estimado* proporcional, PTS restantes, a 1 ponto do +3
+  estimativa comunidade com prof., 2o impeto livre +1 em 4).
+  Motor nao mudou; nenhum dado da ficha removido (checklist virou
+  teste .135, que falhou antes).
+- Nao mexido: motores, formato salvo, nomes do jogo, 60/30/10.
+  Suite 119/119, validate-data valido, screen-check 9/9.
+  Nao verificado: iPhone do Eric fonte grande (nome inteiro,
+  capsulas sem cobrir, coach legivel) e visual publicado.

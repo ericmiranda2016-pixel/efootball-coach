@@ -1046,3 +1046,29 @@ body[data-motion="reduzido"] .btn.liquid::after{transition:none!important}
 }
 body[data-motion="reduzido"] .pitch-card{transition:none!important}
 body[data-motion="reduzido"] .check-draw path{animation:none!important;stroke-dashoffset:0}
+
+/* .135 Ficha primeiro (Eric 24/12): capsulas em faixa acima da tabela,
+   nome inteiro, tecnico uma vez, coach com numero. Tokens de respiro
+   so da ficha; identidade e donos de cor .133 mantidos. */
+.ficha-page{--ficha-gap:12px;--ficha-pad:16px}
+.ficha-top{align-items:flex-start;gap:10px;padding-bottom:4px}
+.ficha-title{flex:1 1 180px;min-width:0}
+.ficha-title h2{white-space:normal;overflow:visible;text-overflow:clip;display:block;-webkit-line-clamp:none;overflow-wrap:anywhere;line-height:1.12;font-size:clamp(19px,5.6vw,26px)}
+.ficha-pos{color:var(--brass);font-weight:900;letter-spacing:.06em}
+.style-chips{align-items:baseline;line-height:1.35}
+.ovr-legend{flex:0 1 auto;flex-wrap:wrap;justify-content:center}
+.manager-strip{gap:10px;padding:8px var(--ficha-pad)}
+.manager-select-label{flex:1 1 180px;min-width:0}
+.manager-select-label select{width:100%;min-height:44px;font-size:16px}
+.manager-boosts{flex:1 1 100%;color:var(--lime);font-size:13px;font-weight:700}
+.ficha-body{padding:10px var(--ficha-pad) 190px}
+.coach-ficha{border:1px solid rgba(201,168,106,.45);border-left:3px solid var(--brass);border-radius:var(--radius-control);padding:12px 14px;margin:var(--ficha-gap) 0;background:rgba(201,168,106,.06)}
+.coach-ficha h4{margin:0 0 8px;font-size:15px}
+.coach-ficha ul{margin:0;padding-left:18px;display:grid;gap:6px;font-size:14.5px;line-height:1.4}
+.coach-src{color:var(--text-secondary);font-size:12px}
+.prog-capsules{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:var(--ficha-gap) 0 4px;padding:0}
+.prog-capsules .capsule{min-height:52px;min-width:0;border-radius:var(--radius-control);background:rgba(42,42,44,.92)}
+.attr-grid{margin-top:8px}
+.attr-line{min-height:44px}
+.ficha-end{padding:8px;margin:14px 0 4px}
+@media(max-width:430px){.ovr-legend{max-width:none}.ficha-top{flex-wrap:wrap}}

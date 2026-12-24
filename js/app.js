@@ -78,7 +78,7 @@ let cards = [], filter = 'all', styleNames = {}, photos = {}, thresholds = [], b
 let catalogRows = null, catalogShown = 24, squadRows = [], removedPilot = [], printDraft = null, packView = null, managers = [], lineup = null, selectedSlot = null, justDragged = false, compareIds = [], settings = defaultSettings(), favorites = [], savedFormations = []; // packView: {label, rows} // catálogo pesquisável + elenco do usuário (IndexedDB)
 const styleName = id => id ? (styleNames[id] || id) : 'a confirmar';
 const currentManager = () => findManager(managers, settings.managerId) || managers[0] || null;
-const managerOptions = sel => managers.map(m => { const b = bestManagerStyle(m); return `<option value="${esc(m.manager_id)}" ${sel === m.manager_id ? 'selected' : ''}>${esc(m.name)} · ${esc(b?.name_pt || '')} ${b?.proficiency ?? 'a confirmar'}</option>`; }).join('');
+const managerOptions = sel => managers.map(m => { const b = bestManagerStyle(m); const cur = sel === m.manager_id; return `<option value="${esc(m.manager_id)}" ${cur ? 'selected' : ''}>${esc(m.name)} · ${esc(cur ? settings.managerStyle : (b?.name_pt || ''))} ${cur ? settings.managerProf : (b?.proficiency ?? 'a confirmar')}</option>`; }).join('');
 const managerPhotoHTML = m => m?.photo_url ? `<span class="mgr-initials">${esc(initials(m.name))}</span><img src="${esc(m.photo_url)}" alt="Foto de ${esc(m.name)}" loading="eager" referrerpolicy="no-referrer" data-retry="1" onerror="if(this.dataset.retry){this.dataset.retry='';this.src=this.src.split('?')[0]+'?r=1'}else{this.remove()}">` : esc(initials(m?.name || 'Técnico'));
 async function applyManager(id, styleId) {
   const m = findManager(managers, id); if (!m) return null;
@@ -251,6 +251,7 @@ function detailHTML(c) {
       <div class="ficha-title">
         <h2>${esc(c.player_name)}</h2>
         <p class="style-chips">
+          <span class="ficha-pos">${pos}</span>
           <span class="style-off">⚔ ${esc(styleName(c.offensive_style_id))}</span>
           <span class="style-def">🛡 ${esc(styleName(c.defensive_style_id))}</span>
         </p>
@@ -263,8 +264,8 @@ function detailHTML(c) {
     </header>
     <div class="manager-strip" id="manager-strip">
       <span class="manager-photo" id="manager-photo">${managerPhotoHTML(currentManager())}</span>
-      <span class="manager-info"><b>${esc(currentManager()?.name || 'Meu técnico')}</b><small>${esc(settings.managerStyle)} · prof. ${settings.managerProf} · ${esc(currentManager()?.boosts || '')}</small></span>
       <label class="manager-select-label">Técnico<select id="ficha-mgr-select" aria-label="Selecionar técnico">${managerOptions(settings.managerId)}</select></label>
+      ${currentManager()?.boosts ? `<span class="manager-boosts">${esc(currentManager().boosts)}</span>` : ''}
     </div>
     <nav class="ficha-tabs" role="tablist" aria-label="Seções da ficha">
       <button role="tab" data-ftab="geral" class="active" aria-selected="true">Visão geral</button>
@@ -274,8 +275,7 @@ function detailHTML(c) {
     <div class="ficha-body" id="ficha-body">
       <section data-fpanel="geral">
         <div class="ficha-card-wrap" id="ficha-card-wrap" title="Toque para ampliar"><span class="hero-card ficha-card">${art}</span></div>
-        <p class="hint" style="text-align:center;font-size:12px;margin:6px 0 0">Arte da carta no Lv1 (overall base). O máximo confirmado está no topo.</p>
-        <p class="ficha-status ${st.ok ? 'micro-ok' : 'micro-pending'}">${esc(st.label)} · ${esc(st.detail)}</p>
+        <p class="ficha-status ${st.ok ? 'micro-ok' : 'micro-pending'}" title="${esc(st.detail)}">${esc(st.label)}</p>
         <div class="chip-row">${chips.map(x => `<span class="info-chip">${esc(x)}</span>`).join('')}</div>
         <div id="simulator"></div>
         <div class="actions" id="squad-actions"></div>
@@ -319,11 +319,11 @@ function habilidadesHTML(c) {
   return `
     ${c.overall_note ? `<p class="sub">${esc(c.overall_note)}</p>` : ''}
     <div class="meta-grid">${meta.map(([k,v]) => `<div><small>${k}</small><strong>${esc(v)}</strong></div>`).join('')}</div>
-    ${special ? `<h4>Habilidades especiais (${c.special_skills.length})</h4>${special}` : ''}
-    <h4>Habilidades de fábrica (${c.factory_skills?.length || 0}) — lista completa</h4>${factory}
+    ${special ? `<h4>Especiais · ${c.special_skills.length}</h4>${special}` : ''}
+    <h4>De fábrica · ${c.factory_skills?.length || 0}</h4>${factory}
     <h4>Slots ensinados (5)</h4>
     <div class="slots">${[1,2,3,4,5].map(n => `<div class="slot-empty"><span class="skill-hex" data-cat="desconhecida" aria-hidden="true">⬡</span>slot ${n}<br>livre</div>`).join('')}</div>
-    <p class="ficha-end">Fim da tabela de habilidades — nada escondido atrás da barra.</p>
+    <p class="ficha-end">— fim —</p>
     ${c.unverified_fields?.length ? `<h4>A confirmar</h4><p class="unverified"><span class="dot"></span>${esc(c.unverified_fields.join(', '))}</p>` : ''}
     <h4>Fontes</h4><p class="sources">${sources || '—'}</p>`;
 }
@@ -520,16 +520,17 @@ function renderSimulator(c) {
     const remaining = c.progression_points_total - spent;
     const eff = effectiveAttributes(c, state.alloc, { proficiency: state.proficiency, thresholds, secondBoosterAttr: state.secondBoosterId ? null : (state.secondBoosterAttr || null), secondBoosterAttrs: boosterById(state.secondBoosterId)?.attrs || [] });
     const ovr = estimateOverall(c, spent), lvl = estimateLevel(c, spent);
+    const posCoach = esc(POS_PT[c.position_main] || c.position_main || '');
+    const oneAway = Object.entries(eff).filter(([, e]) => e.oneAway);
     host.innerHTML = `
       <div class="booster-grid">
         <span class="impeto-chip">⬡ <b>${esc(c.fixed_booster ? c.fixed_booster.toUpperCase() + (boosterGain(c) ? ' · ' + boosterGain(c).label : '') : (c.booster_code ? 'ÍMPETO A CONFIRMAR' : 'SEM ÍMPETO FIXO'))}</b></span>
         ${c.second_booster_slot && !fixedSecond ? `<button type="button" class="impeto-chip impeto-select" id="sim-booster2-btn">⬡ <b>${state.secondBoosterId ? esc(boosterById(state.secondBoosterId).name.toUpperCase()) + ' +1' : 'SELECIONAR ÍMPETO'}</b></button>` : ''}
       </div>
-      ${c.fixed_booster && !boosterGain(c) ? '<p class="hint">Ímpeto fixo identificado; efeito não somado aos atributos (definição a confirmar).</p>' : ''}
+      ${c.fixed_booster && !boosterGain(c) ? '<p class="hint" title="Definição a confirmar">efeito não somado ⓘ</p>' : ''}
       ${impetoOpen ? `<div class="impeto-sheet" role="dialog" aria-label="Selecionar ímpeto">
         <div class="sheet-handle" aria-hidden="true"><span></span></div>
         <h3>SELECIONAR ÍMPETO</h3>
-        <p class="hint">Escolha um ímpeto básico +1 para melhorar os atributos. Toque para selecionar.</p>
         <input id="impeto-search" type="search" placeholder="Pesquisar" value="${esc(impetoQuery)}" aria-label="Pesquisar ímpeto">
         <div class="impeto-list">
           <button type="button" class="impeto-card${!state.secondBoosterId ? ' active' : ''}" data-impeto=""><span class="impeto-hex">⬡</span><span><b>NENHUM</b><small>Sem 2º ímpeto</small></span></button>
@@ -539,8 +540,20 @@ function renderSimulator(c) {
         </div>
         <button type="button" class="btn" id="impeto-close">Fechar</button>
       </div>` : ''}
-      ${c.booster_code && !c.fixed_booster ? '<p class="unverified"><span class="dot"></span>Esta carta tem ímpeto fixo, mas o efeito ainda está em decodificação — não somado aos atributos. Sem número inventado.</p>' : ''}
-      <p class="hint" style="font-size:12px">Toque num atributo ou numa cápsula para ajustar a categoria. Overall estimado* ${ovr ?? '—'} · Lv ${lvl ?? '—'}${c.max_level ? '/' + c.max_level : ''} — *proporcional aos pontos, não oficial.</p>
+      ${c.booster_code && !c.fixed_booster ? '<p class="unverified" title="Efeito em decodificação, não somado"><span class="dot"></span>ímpeto a confirmar ⓘ</p>' : ''}
+      <section class="coach-ficha" aria-label="Coach">
+        <h4>O que fazer com ele</h4>
+        <ul>
+          <li><b>${posCoach}</b> · ${esc(styleName(c.offensive_style_id))} · Overall estimado* <b>${ovr ?? '—'}</b> · Lv ${lvl ?? '—'}${c.max_level ? '/' + c.max_level : ''} <span class="coach-src">*proporcional, não oficial</span></li>
+          ${remaining > 0 ? `<li>Faltam <b>${remaining} PTS</b> de ${c.progression_points_total} — ajuste nas cápsulas ou Sugerir build <span class="coach-src">regra do app</span></li>` : `<li>Build fechada: <b>${spent}/${c.progression_points_total} PTS</b></li>`}
+          ${oneAway.length ? `<li>A 1 ponto do +3: ${oneAway.slice(0,3).map(([k,e]) => `<b>${esc(ATTR_PT[k] || k)} ${e.effective - e.manager}→${e.effective - e.manager + 1}</b>`).join(' · ')}${oneAway.length > 3 ? ` +${oneAway.length - 3}` : ''} <span class="coach-src">estimativa comunidade · prof. ${state.proficiency}</span></li>` : ''}
+          ${c.second_booster_slot && !fixedSecond && !state.secondBoosterId ? '<li>2º ímpeto livre: <b>+1 em 4 atributos</b> ao selecionar</li>' : ''}
+        </ul>
+      </section>
+      <div class="prog-capsules" role="group" aria-label="Categorias de progressão">
+        ${CATEGORIES.filter(x => x.id !== 'goalkeeping' || c.position_main === 'GK').map(x => `<button type="button" class="capsule${openCat === x.id ? ' active' : ''}" data-cat="${x.id}" aria-label="${x.name_pt}: ${state.alloc[x.id] || 0} níveis">
+          <small>${CAT_SHORT[x.id]}</small><strong>${state.alloc[x.id] || 0}</strong></button>`).join('')}
+      </div>
       <div class="attr-grid">
       ${GROUPS.filter(([g]) => g !== 'Goleiro' || c.position_main === 'GK').map(([g, keys]) => `<div class="attr-group"><h4>${g}</h4>${keys.filter(k => eff[k]).map(k => {
         const e = eff[k], t = tier(e.effective);
@@ -550,7 +563,6 @@ function renderSimulator(c) {
       }).join('')}</div>`).join('')}
       </div>
       <section class="check-panel"><h4>Bateu com o jogo?</h4>
-        <p class="hint">Digite 3 valores que aparecem no seu eFootball com esta build e confira.</p>
         <div class="check-row">
           <label>Overall<input id="check-ovr" type="number" inputmode="numeric" min="40" max="120"></label>
           <label>Finalização<input id="check-fin" type="number" inputmode="numeric" min="40" max="110"></label>
@@ -566,7 +578,7 @@ function renderSimulator(c) {
           <label>Peso kg<input id="check-weight" type="number" inputmode="numeric"></label>
           <label>Idade<input id="check-age" type="number" inputmode="numeric"></label>
         </div><p class="check-result" id="check-result" role="status"></p></section>
-      <p class="ficha-end">Fim da tabela de atributos — role até aqui para conferir a build inteira antes de salvar. Nada fica atrás das cápsulas/PTS.</p>`;
+      <p class="ficha-end">— fim da tabela —</p>`;
     const cat = CATEGORIES.find(x => x.id === openCat);
     fixed.innerHTML = `
       ${cat ? `<div class="cat-pop" role="group" aria-label="Ajustar ${cat.name_pt}">
@@ -578,10 +590,6 @@ function renderSimulator(c) {
         </div>
         <button class="icon-btn" id="cat-close" aria-label="Fechar ajuste">✕</button>
       </div>` : ''}
-      <div class="prog-capsules" role="group" aria-label="Categorias de progressão">
-        ${CATEGORIES.filter(x => x.id !== 'goalkeeping' || c.position_main === 'GK').map(x => `<button type="button" class="capsule${openCat === x.id ? ' active' : ''}" data-cat="${x.id}" aria-label="${x.name_pt}: ${state.alloc[x.id] || 0} níveis">
-          <small>${CAT_SHORT[x.id]}</small><strong>${state.alloc[x.id] || 0}</strong></button>`).join('')}
-      </div>
       <div class="pts-bar">
         <span class="pts-ovr" title="Overall estimado">${ovr ?? '—'}</span>
         <span class="pts-count">PTS <b class="${remaining < 0 ? 't60' : ''}">${spent}/${c.progression_points_total}</b></span>
@@ -606,9 +614,8 @@ function renderSimulator(c) {
             <button class="btn danger" data-build-del="${bi}">Excluir</button>
           </div>
         </div>`).join('')
-      : '<p class="hint">Nenhuma build salva ainda. Ajuste na Visão geral e salve com um nome.</p>'}
+      : '<p class="hint">Nenhuma build salva.</p>'}
       <h4>Compartilhar</h4>
-      <p class="hint">O link carrega a alocação atual — quem abrir vê a mesma ficha.</p>
       <div class="actions">
         <button class="btn" id="build-share">Copiar link da build</button>
         <button class="btn" id="sim-export">Exportar backup</button>
@@ -617,11 +624,11 @@ function renderSimulator(c) {
       </div>
       <p class="hint" id="build-msg" style="font-size:12.5px"></p>
       <h4>Builds de referência</h4>
-      <p class="hint">Nenhuma build de referência cadastrada para esta carta. Só entra aqui build com fonte citada e função no time — sem número inventado.</p>`;
+      <p class="hint" title="Só com fonte citada e função no time">Nenhuma build de referência ⓘ</p>`;
     host.querySelectorAll('[data-attr]').forEach(b => b.addEventListener('click', () => {
       openCat = ATTR_CAT[b.dataset.attr]; draw();
     }));
-    fixed.querySelectorAll('[data-cat]').forEach(b => b.addEventListener('click', () => {
+    host.querySelectorAll('[data-cat]').forEach(b => b.addEventListener('click', () => {
       openCat = openCat === b.dataset.cat ? null : b.dataset.cat; draw();
     }));
     fixed.querySelectorAll('[data-inc]').forEach(b => b.addEventListener('click', () => { state.alloc[b.dataset.inc] = (state.alloc[b.dataset.inc] || 0) + 1; msg = ''; draw(); }));
@@ -666,7 +673,7 @@ function renderSimulator(c) {
     const cw=$('#ficha-card-wrap'); if(cw) cw.addEventListener('click',()=>cw.classList.toggle('zoom'));
     $('#sim-reset').addEventListener('click', () => { state.alloc = {}; msg = ''; draw(); });
     const sug = $('#sim-suggest');
-    if (sug) sug.addEventListener('click', () => { state.alloc = suggestBuild(c); msg = 'Sugestão por regra aplicada — não é a melhor build do jogo. Salve com nome se quiser guardar.'; draw(); });
+    if (sug) sug.addEventListener('click', () => { state.alloc = suggestBuild(c); msg = 'Sugestão por regra aplicada ⓘ'; draw(); });
     storage.get('check:' + c.card_id).then(savedCheck => { if (!savedCheck) return;
       const set=(id,v)=>{const el=$(id); if(el&&v!=null) el.value=v;};
       set('#check-base',savedCheck.overallBase); set('#check-foot',savedCheck.strongFoot);
