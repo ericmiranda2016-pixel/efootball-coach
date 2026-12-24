@@ -115,7 +115,8 @@ const SECTOR = {
 };
 const RARITY = { ballon_dor: 0, big_time: 1, epic: 2, show_time: 3, highlight: 4, trending: 5, featured: 6, legendary: 7, standard: 8 };
 
-export function matchPosOverallSlots(rows, pairs, { limit = 40 } = {}) {
+export function matchPosOverallSlots(rows, pairs, { limit = 40, excludeIds = [] } = {}) {
+  const excluded = new Set(excludeIds); // carta ja escolhida em outra vaga nao volta
   return (pairs || []).map(pair => {
     const sector = SECTOR[pair.pos] || [pair.pos];
     // Overall do print varia com tecnico/ficha (Ferdinand 107 no print,
@@ -127,7 +128,7 @@ export function matchPosOverallSlots(rows, pairs, { limit = 40 } = {}) {
       (RARITY[r[3]] ?? 9) - (r[2] === pair.pos ? 1 : 0);
     const byPlayer = new Map();
     for (const r of rows || []) {
-      if (!pair.pos || !sector.includes(r[2])) continue;
+      if (!pair.pos || excluded.has(r[0]) || !sector.includes(r[2])) continue;
       if (pair.overall != null && Math.abs(r[4] - pair.overall) > 3) continue;
       const cur = byPlayer.get(norm(r[1]));
       if (!cur || score(r) < score(cur)) byPlayer.set(norm(r[1]), r);

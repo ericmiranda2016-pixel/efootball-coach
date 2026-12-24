@@ -132,7 +132,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v115"));
+  assert.ok(sw.includes("ef-coach-v116"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -932,7 +932,7 @@ test('.103 visual padrao conhecido: sheets, campinho cartas, tecnico circulos, f
   assert.ok(app.includes('mgr-ring') && app.includes('MELHOR'));
   assert.ok(css.includes('.mgr-ring{'));
   // Ficha bottom sheet + impeto selecionavel em sheet
-  assert.ok(css.includes('.ficha-page{') && css.includes('border-radius:28px 28px 0 0'));
+  assert.ok(css.includes('.ficha-page{') && css.includes('border-radius:var(--radius-sheet) var(--radius-sheet) 0 0') && css.includes('--radius-sheet:28px')); // E6 .116: mesmo raio, via token
   assert.ok(app.includes('Selecionar ímpeto') && app.includes('impeto-sheet'));
   // Busca lista com OVR
   assert.ok(app.includes('row-ovr-pill'));
@@ -1097,7 +1097,7 @@ test('.109 remover do elenco + importar print do time (titulares e reservas)', (
   assert.ok(app.includes('squad:removed') && app.includes('data-remove-squad'));
   assert.ok(app.includes('matchPrintText') && app.includes('planPrintImport'));
   assert.ok(storage.includes('squad:removed'), 'backup aceita removidos');
-  assert.ok(sw.includes('ef-coach-v115') && sw.includes('engine/squad-import.js'));
+  assert.ok(sw.includes('ef-coach-v116') && sw.includes('engine/squad-import.js'));
 });
 
 import { parsePosOverallPairs, matchPosOverallSlots } from '../engine/squad-import.js';
@@ -1131,7 +1131,7 @@ test('.110 print real sem nomes: recorte posicao+overall vira vagas com candidat
   assert.ok(app.includes('parsePosOverallPairs') && app.includes('matchPosOverallSlots'));
   assert.ok(app.includes('tessedit_pageseg_mode'), 'OCR esparso nos recortes');
   assert.ok(!app.includes('1600 / bmp.width'), 'nao reduz mais o print');
-  assert.ok(sw.includes('ef-coach-v115'));
+  assert.ok(sw.includes('ef-coach-v116'));
 });
 
 import { pairOcrWords, formatOcrDiagnostic } from '../engine/squad-import.js';
@@ -1159,7 +1159,7 @@ test('.111 OCR aparelho zero: parser tolera colado/invertido e diagnostico visiv
   assert.ok(app.includes('badgeMaskCanvas'), 'mascara branco/amarelo do selo');
   assert.ok(app.includes('benchCellCrops'), 'recorte por carta das reservas');
   assert.ok(app.includes('print-diagnostic'), 'diagnostico visivel na tela');
-  assert.ok(sw.includes('ef-coach-v115'));
+  assert.ok(sw.includes('ef-coach-v116'));
 });
 
 import { findBadgeGroups, voteBadgeGroups, parseBadgeOcr, resolveBadgeVotes,
@@ -1214,7 +1214,7 @@ test('.112 leitor por selo: deteccao, votacao, duvida, memoria de confirmacoes',
   assert.ok(app.includes('findBadgeGroups') && app.includes('print-memory:v1'));
   assert.ok(app.includes('data-print-pos'), 'trocar posicao lida com um toque');
   assert.ok(storage.includes('print-memory:v1'), 'backup aceita memoria do print');
-  assert.ok(sw.includes('ef-coach-v115') && sw.includes('engine/print-reader.js'));
+  assert.ok(sw.includes('ef-coach-v116') && sw.includes('engine/print-reader.js'));
 });
 
 import { validBackupEntry } from '../engine/storage.js';
@@ -1234,7 +1234,7 @@ test('.113 E1: backup malicioso nao grava nem executa', () => {
   const app = read('js/app.js');
   assert.ok(app.includes('src="${esc(photos[c.card_id])}"'), 'cardArt escapa src');
   assert.ok(app.includes('src="${esc(photo)}"'), 'detailHTML escapa src');
-  assert.ok(read('sw.js').includes('ef-coach-v115'));
+  assert.ok(read('sw.js').includes('ef-coach-v116'));
 });
 
 import { planImport } from '../engine/storage.js';
@@ -1252,7 +1252,7 @@ test('.114 E4: importacao tudo-ou-nada e boot com saida', () => {
   assert.ok(storage.includes('planImport') && !storage.includes('await storage.put(k, v)'), 'uma transacao so, sem gravar chave a chave');
   assert.ok(app.includes('boot().catch') && app.includes('Tentar de novo'), 'boot falhando mostra saida, nao tela vazia');
   assert.ok(app.includes('recusad'), 'importacao avisa o que recusou');
-  assert.ok(read('sw.js').includes('ef-coach-v115'));
+  assert.ok(read('sw.js').includes('ef-coach-v116'));
 });
 
 test('.115 E2/E3/E5/E6/E7: posicao votada, vaga mantida, textos, banco 1 toque, offline', () => {
@@ -1277,6 +1277,32 @@ test('.115 E2/E3/E5/E6/E7: posicao votada, vaga mantida, textos, banco 1 toque, 
   // E7: banco 1 toque no elo fraco + Tesseract em cache offline
   assert.ok(app.includes('data-bench-swap'), 'troca do banco em 1 toque');
   assert.ok(read('sw.js').includes('cdn.jsdelivr.net'), 'OCR cacheado apos 1o uso');
-  assert.ok(read('sw.js').includes('ef-coach-v115'));
-  assert.ok(read('data/index.json').includes('2026-12-23.115'));
+  assert.ok(read('sw.js').includes('ef-coach-v116'));
+  assert.ok(read('data/index.json').includes('2026-12-23.116'));
+});
+
+test('.116 E5/E6/E7: util modulo, tokens em uso, candidato ja escolhido fora', async () => {
+  // E5: helpers puros fora do app.js, testados direto (nao texto-fonte)
+  const util = await import('../js/util.js');
+  assert.equal(util.esc('x" onerror="alert(1)'), 'x&quot; onerror=&quot;alert(1)');
+  assert.equal(util.norm('Kylian Mbappé'), 'kylian mbappe');
+  assert.equal(util.tier(93), '90'); assert.equal(util.tier(85), '80');
+  assert.equal(util.tier(59), 'low');
+  assert.equal(util.initials('Rui Costa'), 'RC');
+  const app = read('js/app.js');
+  assert.ok(app.includes("from './util.js'") && !app.includes('const esc ='), 'app importa util, sem duplicar');
+  assert.ok(read('sw.js').includes('js/util.js'), 'util no shell offline');
+  // E6: tokens definidos E usados, sem mudar o visual (44px / 28px)
+  const css = read('css/app.css');
+  assert.ok(css.includes('--tap-min:44px') && css.includes('--radius-sheet:28px'));
+  assert.ok(css.includes('min-height:var(--tap-min)'), 'alvo de toque pelo token');
+  assert.ok(css.includes('border-radius:var(--radius-sheet)'), 'raio de sheet pelo token');
+  // E7: carta ja escolhida em outra vaga nao volta como candidata
+  const rows = [['1','Carlos Tevez','CF','epic',107,'tevez'],
+    ['2','Kylian Mbappé','CF','ballon_dor',107,'mbappe']];
+  const slots = matchPosOverallSlots(rows, [{ pos: 'CF', overall: 107 }], { excludeIds: ['1'] });
+  assert.deepEqual(slots[0].candidates.map(r => r[0]), ['2']);
+  assert.ok(app.includes('excludeIds'), 'conferencia passa as ja escolhidas');
+  assert.ok(read('sw.js').includes('ef-coach-v116'));
+  assert.ok(read('data/index.json').includes('2026-12-23.116'));
 });

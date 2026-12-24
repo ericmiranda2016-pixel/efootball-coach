@@ -14,6 +14,7 @@ import { matchPrintText, planPrintImport, pruneLineup, visiblePilotCards, parseP
 import { findBadgeGroups, voteBadgeGroups, badgeCropRects, yellowMask, whiteMask, WHITE_THRESHOLDS, YELLOW_THRESHOLDS, parseBadgeOcr, resolveBadgeVotes, missingStarterSlot, signatureFromPixels, matchPrintMemory } from '../engine/print-reader.js';
 import { TEAM_STYLES, styleNamePt, styleIdFromPt, findManager, managerProficiency, bestManagerStyle } from '../engine/managers.js';
 import { TYPE_PT, POS_PT, ATTR_PT } from './textos.js';
+import { norm, esc, tier, initials } from './util.js';
 const $ = s => document.querySelector(s);
 // Trava o fundo com a ficha aberta: iOS ignora overflow:hidden no body,
 // entao fixa o body na posicao atual e restaura ao fechar.
@@ -34,8 +35,6 @@ function unlockBodyScroll() {
   document.body.classList.remove('hero-open');
   window.scrollTo(0, y);
 }
-const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 let cards = [], filter = 'all', styleNames = {}, photos = {}, thresholds = [], builds = {}, tacticalRules = null, skillCounts = {}, coachMemory = {}, printMemory = [], skillCat = 'todos';
 let catalogRows = null, catalogShown = 24, squadRows = [], removedPilot = [], printDraft = null, packView = null, managers = [], lineup = null, selectedSlot = null, justDragged = false, compareIds = [], settings = { theme: 'prancheta', density: 'confortavel', textSize: 'normal', motion: 'normal', logo: 'completa', pitchPattern: 'vertical', pinStyle: 'overall', ballPhase: 'com', managerId: 'mikel-arteta-2026-11-12', managerStyleId: 'long_ball_counter', managerStyle: 'Contra-ataque', managerProf: 90 }, favorites = [], savedFormations = []; // packView: {label, rows} // catálogo pesquisável + elenco do usuário (IndexedDB)
 const GROUPS = [
@@ -48,9 +47,7 @@ const MINI = { CF:[['speed','VEL'],['finishing','FIN'],['acceleration','ACE']], 
   AMF:[['low_pass','PAS'],['ball_control','CTR'],['dribbling','DRB']], DMF:[['tackling','DES'],['defensive_awareness','DEF'],['low_pass','PAS']],
   CMF:[['low_pass','PAS'],['stamina','RES'],['ball_control','CTR']], CB:[['defensive_awareness','DEF'],['physical_contact','FIS'],['speed','VEL']],
   RB:[['speed','VEL'],['stamina','RES'],['lofted_pass','CRU']], LB:[['speed','VEL'],['stamina','RES'],['lofted_pass','CRU']], GK:[] };
-const tier = v => v >= 90 ? '90' : v >= 80 ? '80' : v >= 70 ? '70' : v >= 60 ? '60' : 'low';
 const styleName = id => id ? (styleNames[id] || id) : 'a confirmar';
-const initials = name => name.split(/\s+/).map(w => w[0]).join('').slice(0,2).toUpperCase();
 const currentManager = () => findManager(managers, settings.managerId) || managers[0] || null;
 const managerOptions = sel => managers.map(m => { const b = bestManagerStyle(m); return `<option value="${esc(m.manager_id)}" ${sel === m.manager_id ? 'selected' : ''}>${esc(m.name)} · ${esc(b?.name_pt || '')} ${b?.proficiency ?? 'a confirmar'}</option>`; }).join('');
 const managerPhotoHTML = m => m?.photo_url ? `<span class="mgr-initials">${esc(initials(m.name))}</span><img src="${esc(m.photo_url)}" alt="Foto de ${esc(m.name)}" loading="eager" referrerpolicy="no-referrer" data-retry="1" onerror="if(this.dataset.retry){this.dataset.retry='';this.src=this.src.split('?')[0]+'?r=1'}else{this.remove()}">` : esc(initials(m?.name || 'Técnico'));
@@ -1426,7 +1423,7 @@ function renderPrintDraft() {
         </span>
         <button type="button" class="btn" data-print-swap="${i}">Buscar</button>
         <button type="button" class="btn danger" data-print-del="${i}" aria-label="Excluir vaga">✕</button>
-        <span class="print-cands">${x.slot.candidates.map(r => `<button type="button" class="print-cand" data-print-pick="${i}:${esc(r[0])}">
+        <span class="print-cands">${x.slot.candidates.filter(r => !inDraft.has(r[0])).map(r => `<button type="button" class="print-cand" data-print-pick="${i}:${esc(r[0])}">
           <img src="https://boooost.jp/img/p/${esc(r[0])}.webp" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
           <span>${esc(r[1])}</span><small>${esc(POS_PT[r[2]] || r[2])} · Máx ${r[4]}</small></button>`).join('')
           || '<small>Nenhum candidato com essa posição/overall — busque abaixo.</small>'}</span>
@@ -1454,7 +1451,7 @@ function renderPrintDraft() {
   host.querySelectorAll('[data-print-pos]').forEach(sel => sel.addEventListener('change', () => {
     const item = d.items[Number(sel.dataset.printPos)];
     if (!item?.slot) return;
-    item.slot = matchPosOverallSlots(catalogRows || [], [{ ...item.slot, pos: sel.value }])[0];
+    item.slot = matchPosOverallSlots(catalogRows || [], [{ ...item.slot, pos: sel.value }], { excludeIds: d.items.filter(x => x.row).map(x => x.row[0]) })[0];
     renderPrintDraft();
   }));
   host.querySelectorAll('[data-print-role]').forEach(b => b.addEventListener('click', () => {

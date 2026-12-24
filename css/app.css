@@ -195,7 +195,7 @@ body.hero-open{overflow:hidden}
    Verde-gramado profundo, giz quente e latão; nada de neon/ciano brilhante.
    3D só na ação principal (.btn.primary); o resto é plano e legível.
    Grade e respiros na escala 8/16/24, simétricos em 390/430px. */
-:root{--bg-app:#0C1210;--bg-surface:#131B17;--bg-elevated:#1A241E;--border-subtle:rgba(232,226,211,.13);--text-primary:#F2EFE6;--text-secondary:#A9B4A5;--accent-cyan:#C9A86A;--brass:#C9A86A;--brass-dark:#7A5F2E;--chalk:rgba(242,239,230,.05);--spring:cubic-bezier(.2,.8,.2,1);--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:32px;--radius:16px;--z-dock:30;--z-sheet:40;--z-hero:50;--surface:#141C17;--raised:#1C2720;--line:#2A362E;--chalk:#F2EFE6;--muted:#A9B4A5;--brass:#C9A86A;--good:#7FBF8A;--warn:#E0C36A;--bad:#E08A7F;--fast:120ms;--move:240ms;--tap-min:44px;--radius-sheet:24px}
+:root{--bg-app:#0C1210;--bg-surface:#131B17;--bg-elevated:#1A241E;--border-subtle:rgba(232,226,211,.13);--text-primary:#F2EFE6;--text-secondary:#A9B4A5;--accent-cyan:#C9A86A;--brass:#C9A86A;--brass-dark:#7A5F2E;--chalk:rgba(242,239,230,.05);--spring:cubic-bezier(.2,.8,.2,1);--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:32px;--radius:16px;--z-dock:30;--z-sheet:40;--z-hero:50;--surface:#141C17;--raised:#1C2720;--line:#2A362E;--chalk:#F2EFE6;--muted:#A9B4A5;--brass:#C9A86A;--good:#7FBF8A;--warn:#E0C36A;--bad:#E08A7F;--fast:120ms;--move:240ms;--tap-min:44px;--radius-sheet:28px}
 html{background:var(--bg-app)}
 body{background:repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 64px,transparent 64px 128px),var(--bg-app)}
 header,main{position:relative;z-index:1}
@@ -649,8 +649,8 @@ body[data-theme="ardosia"] .aparencia-sheet{background:#262D31}
 /* .99 compilado Gemini: AA escuro, alvos 44, inputs 16, foco visivel */
 html{--sem-ok:#58C890;--sem-warn:#E0A44A;--sem-err:#F07E6F;--sem-info:#74B1DA;--line-control:#7E8B80}
 input,select{font-size:16px}
-button,summary,.btn,.chip{min-height:44px}
-.impeto-chip select,.theme-label select,.manager-select-label select{min-height:44px;font-size:16px}
+button,summary,.btn,.chip{min-height:var(--tap-min)}
+.impeto-chip select,.theme-label select,.manager-select-label select{min-height:var(--tap-min);font-size:16px}
 .attr-line{min-height:44px}
 .skill-chip,.skill-row{min-height:44px}
 :focus-visible{outline:2px solid var(--brass);outline-offset:2px}
@@ -673,7 +673,7 @@ button,summary,.btn,.chip{min-height:44px}
 html{--sheet:#1D1D1F;--sheet-2:#2A2A2C;--sheet-line:rgba(255,255,255,.09);--lime:#9BE15D}
 body{background:#0B1510!important}
 header{background:transparent}
-#tabs{border-radius:28px!important;background:rgba(28,28,30,.94);border:1px solid var(--sheet-line);height:auto;padding:6px}
+#tabs{border-radius:var(--radius-sheet)!important;background:rgba(28,28,30,.94);border:1px solid var(--sheet-line);height:auto;padding:6px}
 #tabs{grid-template-columns:repeat(4,1fr)}
 #tab-indicator{width:calc((100% - 12px)/4);border-radius:22px!important;background:rgba(198,161,91,.22);border-color:rgba(198,161,91,.45)}
 #tabs button{flex-direction:column;gap:1px;font-size:11px;min-height:52px;border-radius:22px!important}
@@ -694,7 +694,7 @@ header{background:transparent}
 .row-ovr-pill{flex:none;background:#E86AA8;color:#1A0A12;font-weight:900;border-radius:10px!important;padding:5px 9px;font-size:14px}
 .row-style{font-size:12px}
 /* ficha bottom sheet */
-.ficha-page{inset:auto 0 0 0;height:94dvh;border-radius:28px 28px 0 0!important;background:linear-gradient(180deg,#14301F 0,#1D1D1F 300px);box-shadow:0 -18px 50px rgba(0,0,0,.6);border-top:1px solid var(--sheet-line)}
+.ficha-page{inset:auto 0 0 0;height:94dvh;border-radius:var(--radius-sheet) var(--radius-sheet) 0 0!important;background:linear-gradient(180deg,#14301F 0,#1D1D1F 300px);box-shadow:0 -18px 50px rgba(0,0,0,.6);border-top:1px solid var(--sheet-line)}
 .sheet-handle{display:grid;place-items:center;padding:10px 0 2px;flex:none}
 .sheet-handle span{width:52px;height:5px;border-radius:999px!important;background:rgba(255,255,255,.35)}
 .ficha-card{width:132px;border-radius:16px!important}
@@ -709,7 +709,7 @@ button.impeto-chip{color:var(--text-secondary);cursor:pointer;font:inherit}
 .pts-count b{background:var(--lime);color:#10200A}
 .cat-pop{border-radius:20px!important;background:var(--sheet-2)}
 /* sheet selecionar impeto */
-.impeto-sheet{position:fixed;left:0;right:0;bottom:0;z-index:70;max-height:88dvh;overflow-y:auto;background:var(--sheet);border-radius:28px 28px 0 0!important;padding:6px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -18px 50px rgba(0,0,0,.65)}
+.impeto-sheet{position:fixed;left:0;right:0;bottom:0;z-index:70;max-height:88dvh;overflow-y:auto;background:var(--sheet);border-radius:var(--radius-sheet) var(--radius-sheet) 0 0!important;padding:6px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -18px 50px rgba(0,0,0,.65)}
 .impeto-sheet h3{text-align:center;font-size:24px;margin:8px 0 4px;letter-spacing:.02em}
 .impeto-sheet .hint{text-align:center}
 .impeto-sheet input{width:100%;min-height:52px;border-radius:14px!important;border:0;background:var(--sheet-2);color:var(--text-primary);padding:0 16px;margin:10px 0}

@@ -92,3 +92,18 @@ desfazer (revert); próximo portão.
   Tesseract cacheado no SW após 1º uso online (offline depois).
   Coach time inteiro e memória por rosto já existiam (.105/.112).
 - Suíte 99/99, validate-data válido, screen-check verde.
+
+## Estado 23/12 22:52 (Eric: "Pode continuar") — base .116
+- E5 (2ª fatia): helpers puros `esc/norm/tier/initials` saíram do
+  app.js para `js/util.js` (módulo ES, no shell do SW), testados
+  direto em vez de texto-fonte. Comportamento idêntico.
+- E6 (2ª fatia): tokens em uso de verdade — `--tap-min` no alvo de
+  toque global e `--radius-sheet:28px` em dock/ficha/sheet de ímpeto.
+  Visual idêntico (44px/28px), só a fonte do valor mudou.
+- E7 (fatia): carta já escolhida numa vaga do print não volta como
+  candidata de outra vaga (`excludeIds` no motor + filtro na
+  conferência) — antes a duplicata só sumia em silêncio no plano.
+- Suíte 100/100 (teste .116 falhou antes), validate-data válido,
+  screen-check verde. Aceite do leitor (≥21/23 + 2 prints) e prova
+  no iPhone seguem pendentes; E5 resto da divisão e E6 prévia por
+  tela são as próximas fatias.
