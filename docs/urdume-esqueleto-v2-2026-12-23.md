@@ -209,3 +209,14 @@ desfazer (revert); próximo portão.
 - Suíte 109/109 (teste .125 falhou antes), validate-data válido,
   screen-check verde. Prova no iPhone e aceite do leitor pendentes.
 - Próxima: E6 próxima tela (prévia do Eric) ou E7 com defeito provado.
+
+## Estado 23/12 23:29 (Eric: E7 agora) — base .126
+- E7 (leitor): empate de posição na leitura do selo (ex.: CA x SA
+  1x1) não escolhe mais a 1ª leitura em silêncio — pos null
+  ("escolha a posição"), dúvida atravessa o slot e aparece na
+  conferência ("posição: li CA ou SA, confira"); leitura não para
+  na 2ª com posição empatada (3º limiar desempata). Mesma regra que
+  o overall já tinha. Motores de encaixe/dados salvos intactos.
+- Suíte 110/110 (teste .126 falhou antes), validate-data válido,
+  screen-check verde. Prova no iPhone e aceite do leitor pendentes.
+- Próxima: E7 próxima fatia com defeito provado ou E6 próxima tela.

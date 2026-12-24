@@ -136,7 +136,7 @@ export function matchPosOverallSlots(rows, pairs, { limit = 40, excludeIds = [] 
     const candidates = [...byPlayer.values()]
       .sort((a, b) => score(a) - score(b) || b[4] - a[4])
       .slice(0, limit);
-    return { pos: pair.pos, overall: pair.overall, overallDoubt: pair.overallDoubt || [], missing: !!pair.missing, candidates };
+    return { pos: pair.pos, overall: pair.overall, overallDoubt: pair.overallDoubt || [], posDoubt: pair.posDoubt || [], missing: !!pair.missing, candidates };
   });
 }
 

@@ -1280,8 +1280,8 @@ async function ocrPrint(file, onProgress) {
         const reading = parseBadgeOcr(numText, posText);
         if (reading) readings.push(reading);
         const resolved = resolveBadgeVotes(readings);
-        if (resolved && !resolved.overallDoubt.length && (readings.length >= 2 || vaga.votes >= 5)) break;
-        if (readings.length >= 2 && resolved && !resolved.overallDoubt.length) break;
+        if (resolved && !resolved.overallDoubt.length && !resolved.posDoubt.length && (readings.length >= 2 || vaga.votes >= 5)) break;
+        if (readings.length >= 2 && resolved && !resolved.overallDoubt.length && !resolved.posDoubt.length) break;
       }
       const resolved = resolveBadgeVotes(readings);
       passes.push({ label: `selo ${i + 1} ${vaga.role}`, pairs: resolved ? 1 : 0,
@@ -1352,7 +1352,7 @@ function renderPrintDraft() {
         <button type="button" class="btn danger" data-print-del="${i}" aria-label="Excluir ${esc(x.row[1])}">✕</button>
       </div>` : `<div class="print-row print-slot">
         <span class="print-main"><b>${x.slot.pos ? esc(POS_PT[x.slot.pos] || x.slot.pos) : 'Vaga'} ${x.slot.overall ?? 'overall a confirmar'}</b>
-        <small>${x.slot.missing ? 'não li esta vaga no print — toque para escolher' : 'no print não tem nome — toque na carta com o mesmo rosto'}${x.slot.overallDoubt?.length ? ' · li ' + x.slot.overallDoubt.join(' ou ') + ', confira' : ''}</small>
+        <small>${x.slot.missing ? 'não li esta vaga no print — toque para escolher' : 'no print não tem nome — toque na carta com o mesmo rosto'}${x.slot.overallDoubt?.length ? ' · li ' + x.slot.overallDoubt.join(' ou ') + ', confira' : ''}${x.slot.posDoubt?.length ? ' · posição: li ' + x.slot.posDoubt.map(p => POS_PT[p] || p).join(' ou ') + ', confira' : ''}</small>
         <label class="print-pos-label">Posição lida
           <select data-print-pos="${i}" aria-label="Trocar posição lida da vaga">
             ${x.slot.pos ? '' : '<option value="" selected>escolha a posição</option>'}

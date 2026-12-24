@@ -211,8 +211,11 @@ export function resolveBadgeVotes(readings) {
   const posVotes = count('pos').filter(([p]) => p), ovrVotes = count('overall');
   const overallDoubt = ovrVotes.length > 1 ? ovrVotes.map(([v]) => v).sort((a, b) => a - b) : [];
   const tied = ovrVotes.length > 1 && ovrVotes[0][1] === ovrVotes[1][1];
+  // E7 .126: empate de posicao tambem nao inventa (antes a 1a leitura
+  // vencia em silencio); pos null = "escolha a posicao" na conferencia.
+  const posTied = posVotes.length > 1 && posVotes[0][1] === posVotes[1][1];
   return {
-    pos: posVotes.length ? posVotes[0][0] : null,
+    pos: posVotes.length && !posTied ? posVotes[0][0] : null,
     posDoubt: posVotes.length > 1 ? posVotes.map(([p]) => p) : [],
     overall: tied ? null : ovrVotes[0][0],
     overallDoubt,
