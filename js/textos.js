@@ -39,3 +39,8 @@ export const BASIC_BOOSTERS = [
   { id:'hard_worker', name:'Motor do Time', attrs:['aggression','acceleration','physical_contact','stamina'] },
   { id:'defending', name:'Defesa', attrs:['defensive_awareness','tackling','acceleration','jumping'] },
 ];
+
+// Ordem dos 26 atributos no fragmento local data/cards (E5 .121:
+// saiu do app.js, valores e ordem iguais). A ordem e o contrato:
+// indice i do fragmento = DETAIL_ATTRS[i]; nao reordenar.
+export const DETAIL_ATTRS = ['attacking_awareness','ball_control','dribbling','tight_possession','low_pass','lofted_pass','finishing','heading','set_piece_taking','curl','speed','acceleration','kicking_power','jumping','physical_contact','balance','stamina','defensive_awareness','tackling','defensive_engagement','aggression','gk_awareness','gk_catching','gk_clearing','gk_reflexes','gk_reach'];

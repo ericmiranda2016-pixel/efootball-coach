@@ -154,3 +154,14 @@ desfazer (revert); próximo portão.
   e aceite do leitor (≥21/23 + 2 prints) seguem pendentes.
 - Próxima fatia (.121): E5 próxima extração pura (DETAIL_ATTRS ou
   VIEWS) ou E6/E7 com defeito provado — uma por publicação.
+
+## Estado 23/12 23:15 (sequência sem pedir) — base .121
+- E5 (7ª fatia): `DETAIL_ATTRS` saiu do app.js (1746→1745 linhas)
+  para `js/textos.js`, valores e ordem idênticos, testado direto:
+  26 atributos sem repetição, todos com nome da tela, ordem do
+  fragmento LABO travada em teste (índice = atributo).
+- Suíte 105/105 (teste .121 falhou antes), validate-data válido,
+  screen-check verde. Visual/comportamento iguais; prova no iPhone
+  e aceite do leitor (≥21/23 + 2 prints) seguem pendentes.
+- Próxima fatia (.122): E5 próxima extração pura (VIEWS) ou E6/E7
+  com defeito provado — uma por publicação, sem esperar pedido.
