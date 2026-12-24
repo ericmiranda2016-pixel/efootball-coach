@@ -132,7 +132,7 @@ test('correção .7: placeholder sem nenhuma sobreposição', () => {
 
 test('correção .7: atualização sem cache preso, banner sem sair da página', () => {
   const sw = read('sw.js'), app = read('js/app.js'), html = read('index.html');
-  assert.ok(sw.includes("ef-coach-v111"));
+  assert.ok(sw.includes("ef-coach-v112"));
   assert.ok(app.includes('setInterval(checkUpdate')); // checa com a página aberta
   assert.ok(app.includes('reg?.waiting || reg?.installing'));
   assert.ok(sw.includes("cache: 'no-cache'")); // shell+dados network-first revalidando
@@ -1096,7 +1096,7 @@ test('.109 remover do elenco + importar print do time (titulares e reservas)', (
   assert.ok(app.includes('squad:removed') && app.includes('data-remove-squad'));
   assert.ok(app.includes('matchPrintText') && app.includes('planPrintImport'));
   assert.ok(storage.includes('squad:removed'), 'backup aceita removidos');
-  assert.ok(sw.includes('ef-coach-v111') && sw.includes('engine/squad-import.js'));
+  assert.ok(sw.includes('ef-coach-v112') && sw.includes('engine/squad-import.js'));
 });
 
 import { parsePosOverallPairs, matchPosOverallSlots } from '../engine/squad-import.js';
@@ -1130,7 +1130,7 @@ test('.110 print real sem nomes: recorte posicao+overall vira vagas com candidat
   assert.ok(app.includes('parsePosOverallPairs') && app.includes('matchPosOverallSlots'));
   assert.ok(app.includes('tessedit_pageseg_mode'), 'OCR esparso nos recortes');
   assert.ok(!app.includes('1600 / bmp.width'), 'nao reduz mais o print');
-  assert.ok(sw.includes('ef-coach-v111'));
+  assert.ok(sw.includes('ef-coach-v112'));
 });
 
 import { pairOcrWords, formatOcrDiagnostic } from '../engine/squad-import.js';
@@ -1158,5 +1158,60 @@ test('.111 OCR aparelho zero: parser tolera colado/invertido e diagnostico visiv
   assert.ok(app.includes('badgeMaskCanvas'), 'mascara branco/amarelo do selo');
   assert.ok(app.includes('benchCellCrops'), 'recorte por carta das reservas');
   assert.ok(app.includes('print-diagnostic'), 'diagnostico visivel na tela');
-  assert.ok(sw.includes('ef-coach-v111'));
+  assert.ok(sw.includes('ef-coach-v112'));
+});
+
+import { findBadgeGroups, voteBadgeGroups, parseBadgeOcr, resolveBadgeVotes,
+  missingStarterSlot, signatureFromPixels, signatureDistance, matchPrintMemory }
+  from '../engine/print-reader.js';
+test('.112 leitor por selo: deteccao, votacao, duvida, memoria de confirmacoes', () => {
+  // Imagem sintetica 1000x500: 3 selos (digitos amarelos 15px = 3% da altura)
+  const W = 1000, H = 500, data = new Uint8ClampedArray(W * H * 4);
+  const paint = (x0, y0, w, h, r, g, b) => {
+    for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) {
+      const i = (y * W + x) * 4; data[i] = r; data[i + 1] = g; data[i + 2] = b; data[i + 3] = 255;
+    }
+  };
+  paint(0, 0, W, H, 20, 60, 30); // gramado
+  const badge = (x, y) => { for (let d = 0; d < 3; d++) paint(x + d * 12, y, 8, 15, 240, 210, 40); };
+  badge(400, 60); badge(600, 60); badge(820, 60); // 2 titulares + 1 reserva (x>75%)
+  paint(80, 400, 120, 60, 240, 210, 40); // bloco amarelo grande: nao e selo
+  const perThr = findBadgeGroups(data, W, H);
+  const vagas = voteBadgeGroups(perThr, W, H);
+  assert.equal(vagas.length, 3, JSON.stringify(vagas));
+  assert.equal(vagas.filter(v => v.role === 'reserva').length, 1);
+  assert.ok(vagas.every(v => v.votes >= 2), 'votacao entre limiares');
+  // OCR do selo: so posicao valida + overall 60-199
+  assert.deepEqual(parseBadgeOcr('107', 'CA'), { pos: 'CF', overall: 107 });
+  assert.deepEqual(parseBadgeOcr('1O7', 'GO'), { pos: 'GK', overall: 107 });
+  assert.equal(parseBadgeOcr('3253', 'CA'), null);
+  assert.equal(parseBadgeOcr('107', 'XX'), null);
+  // votos divergentes no overall: duvida explicita, nunca chute (103 x 105)
+  const doubt = resolveBadgeVotes([
+    { pos: 'CMF', overall: 103 }, { pos: 'CMF', overall: 105 }, { pos: 'AMF', overall: 103 }]);
+  assert.equal(doubt.pos, 'CMF');
+  assert.equal(doubt.overall, 103);
+  assert.deepEqual(doubt.overallDoubt, [103, 105]);
+  const tie = resolveBadgeVotes([{ pos: 'CMF', overall: 103 }, { pos: 'CMF', overall: 105 }]);
+  assert.equal(tie.overall, null, 'empate nao inventa overall');
+  // vaga que faltar: sem goleiro entre 10 titulares -> vaga GOL sem overall
+  const ten = Array.from({ length: 10 }, (_, i) => ({ pos: i ? 'CB' : 'CF', role: 'titular', x: .5, y: .2 + i * .05 }));
+  const missing = missingStarterSlot(ten);
+  assert.equal(missing.pos, 'GK'); assert.equal(missing.overall, null);
+  assert.equal(missingStarterSlot([...ten, { pos: 'GK', role: 'titular', x: .5, y: .9 }]), null);
+  // memoria: assinatura parecida reconhece, diferente nao
+  paint(400, 80, 60, 80, 200, 40, 40);
+  const sigA = signatureFromPixels(data, W, H, { x0: 400, y0: 80, x1: 460, y1: 160 });
+  const sigB = signatureFromPixels(data, W, H, { x0: 402, y0: 81, x1: 462, y1: 161 });
+  paint(600, 80, 60, 80, 40, 40, 220);
+  const sigC = signatureFromPixels(data, W, H, { x0: 600, y0: 80, x1: 660, y1: 160 });
+  assert.ok(signatureDistance(sigA, sigB) < signatureDistance(sigA, sigC));
+  const mem = [{ sig: sigA, cardId: 'card-1' }];
+  assert.equal(matchPrintMemory(sigB, mem)?.cardId, 'card-1');
+  assert.equal(matchPrintMemory(sigC, mem), null);
+  const app = read('js/app.js'), sw = read('sw.js'), storage = read('engine/storage.js');
+  assert.ok(app.includes('findBadgeGroups') && app.includes('print-memory:v1'));
+  assert.ok(app.includes('data-print-pos'), 'trocar posicao lida com um toque');
+  assert.ok(storage.includes('print-memory:v1'), 'backup aceita memoria do print');
+  assert.ok(sw.includes('ef-coach-v112') && sw.includes('engine/print-reader.js'));
 });

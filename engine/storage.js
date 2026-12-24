@@ -30,7 +30,7 @@ export const storage = {
     });
   },
   async importAll(obj) {
-    const allowed = /^(photo:|build:|check:|gameovr:|squad:added$|squad:removed$|lineup:v1$|settings:v1$|favorites:v1$|formations:v1$|skills:v1$|coach-memory:v1$)/;
+    const allowed = /^(photo:|build:|check:|gameovr:|squad:added$|squad:removed$|lineup:v1$|settings:v1$|favorites:v1$|formations:v1$|skills:v1$|coach-memory:v1$|print-memory:v1$)/;
     for (const [k, v] of Object.entries(obj || {})) {
       if (!allowed.test(k)) continue;
       if (JSON.stringify(v)?.length > 2_000_000) continue;

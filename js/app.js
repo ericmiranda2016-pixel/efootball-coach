@@ -11,6 +11,7 @@ import { deriveClubNationPack, deriveClubNationSlug, nationFor, nationForCard } 
 import { squadDiagnosis, boosterGain } from '../engine/diagnosis.js';
 import { prioritize, recordOutcome } from '../engine/coach-ai.js';
 import { matchPrintText, planPrintImport, pruneLineup, visiblePilotCards, parsePosOverallPairs, matchPosOverallSlots, pairOcrWords, formatOcrDiagnostic } from '../engine/squad-import.js';
+import { findBadgeGroups, voteBadgeGroups, badgeCropRects, yellowMask, whiteMask, YELLOW_THRESHOLDS, parseBadgeOcr, resolveBadgeVotes, missingStarterSlot, signatureFromPixels, matchPrintMemory } from '../engine/print-reader.js';
 import { TEAM_STYLES, styleNamePt, styleIdFromPt, findManager, managerProficiency, bestManagerStyle } from '../engine/managers.js';
 const $ = s => document.querySelector(s);
 // Trava o fundo com a ficha aberta: iOS ignora overflow:hidden no body,
@@ -34,7 +35,7 @@ function unlockBodyScroll() {
 }
 const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-let cards = [], filter = 'all', styleNames = {}, photos = {}, thresholds = [], builds = {}, tacticalRules = null, skillCounts = {}, coachMemory = {}, skillCat = 'todos';
+let cards = [], filter = 'all', styleNames = {}, photos = {}, thresholds = [], builds = {}, tacticalRules = null, skillCounts = {}, coachMemory = {}, printMemory = [], skillCat = 'todos';
 let catalogRows = null, catalogShown = 24, squadRows = [], removedPilot = [], printDraft = null, packView = null, managers = [], lineup = null, selectedSlot = null, justDragged = false, compareIds = [], settings = { theme: 'prancheta', density: 'confortavel', textSize: 'normal', motion: 'normal', logo: 'completa', pitchPattern: 'vertical', pinStyle: 'overall', ballPhase: 'com', managerId: 'mikel-arteta-2026-11-12', managerStyleId: 'long_ball_counter', managerStyle: 'Contra-ataque', managerProf: 90 }, favorites = [], savedFormations = []; // packView: {label, rows} // catálogo pesquisável + elenco do usuário (IndexedDB)
 const TYPE_PT = { epic:'Epic', big_time:'Big Time', show_time:'Show Time', highlight:'Highlight', trending:'Trending', standard:'Standard', ballon_dor:'Bola de Ouro', featured:'Featured', legendary:'Legendary' };
 const POS_PT = { GK:'GOL', RB:'LD', LB:'LE', CB:'ZC', DMF:'VOL', CMF:'MLG', AMF:'MAT', SS:'SA', CF:'CA', RWF:'PTD', LWF:'PTE', RMF:'MLD', LMF:'MLE' };
@@ -1278,11 +1279,77 @@ async function ocrPrint(file, onProgress) {
               ...bench.pairs.slice(0, 12).map(p2 => ({ ...p2, role: 'reserva' }))],
     };
   };
+  // Leitor por selo (.112): acha cada selo pela mascara do amarelo
+  // (votacao entre limiares) e le um recorte ampliado 3x por vez
+  // (numero psm 7 so digitos, posicao psm 7 so letras). Mandar a tela
+  // inteira pro OCR esparso achava 5/23 no print real; por selo, 21/23.
+  const maskCrop = (mask, rect) => {
+    const x0 = Math.max(0, rect.x0), y0 = Math.max(0, rect.y0);
+    const x1 = Math.min(src.width, rect.x1), y1 = Math.min(src.height, rect.y1);
+    const scale = 3, pad = 30;
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, x1 - x0) * scale + pad * 2;
+    canvas.height = Math.max(1, y1 - y0) * scale + pad * 2;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#000';
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++)
+      if (mask[y * src.width + x])
+        ctx.fillRect(pad + (x - x0) * scale, pad + (y - y0) * scale, scale, scale);
+    return canvas;
+  };
+  const readBadge = async (canvas, whitelist) => {
+    if (worker) {
+      await worker.setParameters({ tessedit_pageseg_mode: '7', tessedit_char_whitelist: whitelist });
+      const { data } = await worker.recognize(canvas);
+      return data.text || '';
+    }
+    const { data } = await Tesseract.recognize(canvas, 'eng');
+    return data.text || '';
+  };
+  const scanBadges = async () => {
+    const pixels = src.getContext('2d').getImageData(0, 0, src.width, src.height).data;
+    const vagas = voteBadgeGroups(findBadgeGroups(pixels, src.width, src.height), src.width, src.height);
+    passes.push({ label: 'selos achados (votacao)', pairs: vagas.length, raw: vagas.map(v => v.role[0] + v.votes).join(' ') });
+    if (vagas.length < 5) return null;
+    const white = whiteMask(pixels, src.width, src.height);
+    const yellowByThr = new Map();
+    const yellow = thr => {
+      if (!yellowByThr.has(thr)) yellowByThr.set(thr, yellowMask(pixels, src.width, src.height, YELLOW_THRESHOLDS[thr]));
+      return yellowByThr.get(thr);
+    };
+    const pairs = [];
+    for (let i = 0; i < vagas.length; i++) {
+      const vaga = vagas[i], rects = badgeCropRects(vaga.box);
+      const posText = await readBadge(maskCrop(white, rects.position), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ');
+      // Vota entre limiares sem estourar o tempo no aparelho: le de novo
+      // com outro limiar se a 1a leitura falhar, se a vaga teve poucos
+      // votos de deteccao ou se as leituras discordarem (desempate).
+      const thrOrder = [...vaga.thresholds].sort((a, b) => Math.abs(a - 4) - Math.abs(b - 4));
+      const readings = [];
+      for (const thr of thrOrder.slice(0, 3)) {
+        const numText = await readBadge(maskCrop(yellow(thr), rects.number), '0123456789');
+        const reading = parseBadgeOcr(numText, posText);
+        if (reading) readings.push(reading);
+        const resolved = resolveBadgeVotes(readings);
+        if (resolved && !resolved.overallDoubt.length && (readings.length >= 2 || vaga.votes >= 5)) break;
+        if (readings.length >= 2 && resolved && !resolved.overallDoubt.length) break;
+      }
+      const resolved = resolveBadgeVotes(readings);
+      passes.push({ label: `selo ${i + 1} ${vaga.role}`, pairs: resolved ? 1 : 0,
+        raw: resolved ? `${resolved.pos} ${resolved.overall ?? 'a confirmar'}` : `pos="${posText.trim()}" sem leitura valida` });
+      if (!resolved) continue;
+      pairs.push({ ...resolved, role: vaga.role, x: vaga.x, y: vaga.y,
+        sig: signatureFromPixels(pixels, src.width, src.height, rects.face) });
+      onProgress(10 + Math.round(70 * (i + 1) / vagas.length));
+    }
+    return pairs.length >= 5 ? { text: '', pairs } : null;
+  };
   let result = { text: '', pairs: [] };
   try {
     onProgress(10);
     if (src.width > src.height * 1.3) {
-      result = await scanLandscape(src, 'deitado');
+      result = await scanBadges() || await scanLandscape(src, 'deitado');
     } else {
       const whole = await read('imagem inteira mascara', cropCanvas(src, 0, 0, 1, 1, 2200, 'mask'));
       result = { text: whole.text, pairs: whole.pairs.map(p2 => ({ ...p2, role: 'titular' })) };
@@ -1326,7 +1393,7 @@ function renderPrintDraft() {
       ${d.items.map((x, i) => x.row ? `<div class="print-row">
         <img src="https://boooost.jp/img/p/${esc(x.row[0])}.webp" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
         <span class="print-main"><b>${esc(x.row[1])}</b>
-        <small>${esc(POS_PT[x.row[2]] || x.row[2])} · Máx ${x.row[4]}${x.printedOverall ? ' · no print ' + x.printedOverall : ''} · ${esc(TYPE_PT[x.row[3]] || x.row[3])}</small></span>
+        <small>${esc(POS_PT[x.row[2]] || x.row[2])} · Máx ${x.row[4]}${x.printedOverall ? ' · no print ' + x.printedOverall : ''} · ${esc(TYPE_PT[x.row[3]] || x.row[3])}${x.fromMemory ? ' · reconhecida da sua confirmação anterior' : ''}</small></span>
         <span class="print-role" role="group" aria-label="Papel de ${esc(x.row[1])}">
           <button type="button" data-print-role="${i}:titular" class="${x.role !== 'reserva' ? 'active' : ''}">Titular</button>
           <button type="button" data-print-role="${i}:reserva" class="${x.role === 'reserva' ? 'active' : ''}">Reserva</button>
@@ -1334,8 +1401,12 @@ function renderPrintDraft() {
         <button type="button" class="btn" data-print-swap="${i}">Trocar</button>
         <button type="button" class="btn danger" data-print-del="${i}" aria-label="Excluir ${esc(x.row[1])}">✕</button>
       </div>` : `<div class="print-row print-slot">
-        <span class="print-main"><b>${esc(POS_PT[x.slot.pos] || x.slot.pos)} ${x.slot.overall}</b>
-        <small>no print não tem nome — toque na carta com o mesmo rosto</small></span>
+        <span class="print-main"><b>${x.slot.pos ? esc(POS_PT[x.slot.pos] || x.slot.pos) : 'Vaga'} ${x.slot.overall ?? 'overall a confirmar'}</b>
+        <small>${x.slot.missing ? 'não li esta vaga no print — toque para escolher' : 'no print não tem nome — toque na carta com o mesmo rosto'}${x.slot.overallDoubt?.length ? ' · li ' + x.slot.overallDoubt.join(' ou ') + ', confira' : ''}</small>
+        <label class="print-pos-label">Posição lida
+          <select data-print-pos="${i}" aria-label="Trocar posição lida da vaga">
+            ${Object.entries(POS_PT).map(([id, pt]) => `<option value="${id}" ${x.slot.pos === id ? 'selected' : ''}>${pt}</option>`).join('')}
+          </select></label></span>
         <span class="print-role" role="group" aria-label="Papel da vaga">
           <button type="button" data-print-role="${i}:titular" class="${x.role !== 'reserva' ? 'active' : ''}">Titular</button>
           <button type="button" data-print-role="${i}:reserva" class="${x.role === 'reserva' ? 'active' : ''}">Reserva</button>
@@ -1366,6 +1437,12 @@ function renderPrintDraft() {
     const item = d.items[Number(i)];
     const row = item?.slot?.candidates.find(r => r[0] === id);
     if (item && row) { item.row = row; item.printedOverall = item.slot.overall; renderPrintDraft(); }
+  }));
+  host.querySelectorAll('[data-print-pos]').forEach(sel => sel.addEventListener('change', () => {
+    const item = d.items[Number(sel.dataset.printPos)];
+    if (!item?.slot) return;
+    item.slot = matchPosOverallSlots(catalogRows || [], [{ ...item.slot, pos: sel.value }])[0];
+    renderPrintDraft();
   }));
   host.querySelectorAll('[data-print-role]').forEach(b => b.addEventListener('click', () => {
     const [i, role] = b.dataset.printRole.split(':');
@@ -1419,6 +1496,15 @@ async function confirmPrintImport() {
   }
   await storage.put('squad:added', squadRows);
   await storage.put('squad:removed', removedPilot);
+  // Memoria das confirmacoes: assinatura rosto+fundo -> carta confirmada.
+  const learned = d.items.filter(x => x.row && x.sig)
+    .map(x => ({ sig: x.sig, cardId: x.row[0] }));
+  if (learned.length) {
+    const byId = new Map(printMemory.map(m => [m.cardId, m]));
+    for (const m of learned) byId.set(m.cardId, m);
+    printMemory = [...byId.values()].slice(-200);
+    await storage.put('print-memory:v1', printMemory);
+  }
   squadDetailsLoaded = false;
   let mounted = false;
   if (plan.starters.length === 11) {
@@ -1458,9 +1544,16 @@ async function startPrintImport(file) {
         role: i < 11 ? 'titular' : 'reserva' }));
       printDraft.status = `${hits.length} carta(s) reconhecida(s)${printDraft.formation ? ' · formação ' + printDraft.formation : ''}. Confira nome, versão e papel — a leitura pode errar.`;
     } else if (pairs.length) {
-      const slots = matchPosOverallSlots(catalogRows, pairs);
-      printDraft.items = slots.map((slot, i) => ({ row: null, slot,
-        printedOverall: slot.overall, role: pairs[i].role }));
+      const missing = missingStarterSlot(pairs);
+      const allPairs = missing ? [...pairs, missing] : pairs;
+      const slots = matchPosOverallSlots(catalogRows, allPairs);
+      printDraft.items = slots.map((slot, i) => {
+        const sig = allPairs[i].sig || null;
+        const remembered = sig ? matchPrintMemory(sig, printMemory) : null;
+        const row = remembered ? (catalogRows || []).find(r => r[0] === remembered.cardId) : null;
+        return { row: row || null, slot, sig, fromMemory: !!row,
+          printedOverall: slot.overall, role: allPairs[i].role };
+      });
       const tit = pairs.filter(p2 => p2.role !== 'reserva').length;
       printDraft.status = `Li ${pairs.length} vaga(s) do print (${tit} titulares + ${pairs.length - tit} reservas) pela posição e overall — nesse print a carta não tem nome, então toque na carta com o mesmo rosto em cada vaga.`;
     } else {
@@ -1558,7 +1651,7 @@ async function boot() {
   try { tacticalRules = await (await fetch('data/meta/tactical_rules.json')).json(); } catch {}
   try {
     const all = await storage.exportAll();
-    for (const [k, v] of Object.entries(all || {})) { if (k.startsWith('photo:')) photos[k.slice(6)] = v; if (k.startsWith('build:')) builds[k.slice(6)] = v; if (k === 'squad:added' && Array.isArray(v)) squadRows = v; if (k === 'squad:removed' && Array.isArray(v)) removedPilot = v; if (k === 'lineup:v1') lineup = v; if (k === 'settings:v1' && v) settings = { ...settings, ...v }; if (k === 'favorites:v1' && Array.isArray(v)) favorites = v; if (k === 'formations:v1' && Array.isArray(v)) savedFormations = v; if (k === 'skills:v1' && v && typeof v === 'object') skillCounts = v; if (k === 'coach-memory:v1' && v && typeof v === 'object') coachMemory = v; }
+    for (const [k, v] of Object.entries(all || {})) { if (k.startsWith('photo:')) photos[k.slice(6)] = v; if (k.startsWith('build:')) builds[k.slice(6)] = v; if (k === 'squad:added' && Array.isArray(v)) squadRows = v; if (k === 'squad:removed' && Array.isArray(v)) removedPilot = v; if (k === 'lineup:v1') lineup = v; if (k === 'settings:v1' && v) settings = { ...settings, ...v }; if (k === 'favorites:v1' && Array.isArray(v)) favorites = v; if (k === 'formations:v1' && Array.isArray(v)) savedFormations = v; if (k === 'skills:v1' && v && typeof v === 'object') skillCounts = v; if (k === 'coach-memory:v1' && v && typeof v === 'object') coachMemory = v; if (k === 'print-memory:v1' && Array.isArray(v)) printMemory = v; }
   } catch { /* sem IndexedDB: app segue sem foto local */ }
   const types = ['all', 'epic', 'big_time', 'show_time', 'highlight', 'trending', 'featured', 'legendary', 'standard'];
   $('#chips').innerHTML = types.map(t => `<button data-t="${t}" class="${t === 'all' ? 'active' : ''}">${t === 'all' ? 'Todas' : TYPE_PT[t] || t}</button>`).join('');

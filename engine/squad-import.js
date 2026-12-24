@@ -121,18 +121,21 @@ export function matchPosOverallSlots(rows, pairs, { limit = 40 } = {}) {
     // Overall do print varia com tecnico/ficha (Ferdinand 107 no print,
     // 108/106 no catalogo). Score = distancia do overall + raridade;
     // uma versao por jogador (a de melhor score) para nao lotar de xaras.
-    const score = r => Math.abs(r[4] - pair.overall) * 2 + (RARITY[r[3]] ?? 9) -
-      (r[2] === pair.pos ? 1 : 0);
+    // Overall em duvida/ausente (vaga que faltou): candidatos so pela
+    // posicao, ordenados por raridade; posicao ausente = sem candidato.
+    const score = r => (pair.overall == null ? 0 : Math.abs(r[4] - pair.overall) * 2) +
+      (RARITY[r[3]] ?? 9) - (r[2] === pair.pos ? 1 : 0);
     const byPlayer = new Map();
     for (const r of rows || []) {
-      if (!sector.includes(r[2]) || Math.abs(r[4] - pair.overall) > 3) continue;
+      if (!pair.pos || !sector.includes(r[2])) continue;
+      if (pair.overall != null && Math.abs(r[4] - pair.overall) > 3) continue;
       const cur = byPlayer.get(norm(r[1]));
       if (!cur || score(r) < score(cur)) byPlayer.set(norm(r[1]), r);
     }
     const candidates = [...byPlayer.values()]
       .sort((a, b) => score(a) - score(b) || b[4] - a[4])
       .slice(0, limit);
-    return { pos: pair.pos, overall: pair.overall, candidates };
+    return { pos: pair.pos, overall: pair.overall, overallDoubt: pair.overallDoubt || [], missing: !!pair.missing, candidates };
   });
 }
 

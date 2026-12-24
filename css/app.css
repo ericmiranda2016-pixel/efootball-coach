@@ -884,3 +884,7 @@ html{scroll-padding-bottom:124px}
 .print-diagnostic{margin:8px 0;border:1px dashed var(--border-subtle);border-radius:12px;padding:8px 10px}
 .print-diagnostic summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
 .print-diagnostic pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.45;margin:6px 0;user-select:text}
+
+/* .112 leitor por selo: trocar posicao lida sem estourar a linha */
+.print-pos-label{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:.85rem}
+.print-pos-label select{min-height:44px;font-size:16px;max-width:100%}
