@@ -55,3 +55,13 @@ export function attrCategoryMap(categories) {
 export function defaultSettings() {
   return { theme: 'prancheta', density: 'confortavel', textSize: 'normal', motion: 'normal', logo: 'completa', pitchPattern: 'vertical', pinStyle: 'overall', ballPhase: 'com', managerId: 'mikel-arteta-2026-11-12', managerStyleId: 'long_ball_counter', managerStyle: 'Contra-ataque', managerProf: 90 };
 }
+// E7 .128: excluir pede 2o toque (mesmo padrao do remover do elenco).
+// 1o toque arma ("Excluir?") e retorna false; 2o confirma. Sem toque
+// em 3s, desarma e volta o rotulo original.
+export function armConfirm(btn, label = 'Excluir?') {
+  if (btn.dataset.armed) return true;
+  const original = btn.textContent;
+  btn.dataset.armed = '1'; btn.textContent = label; btn.classList.add('armed');
+  setTimeout(() => { if (btn.isConnected) { delete btn.dataset.armed; btn.textContent = original; btn.classList.remove('armed'); } }, 3000);
+  return false;
+}

@@ -893,3 +893,6 @@ html{scroll-padding-bottom:124px}
 #storage-alert{position:fixed;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:61;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#2A1710;border:1px solid var(--sem-err,#F07E6F);border-radius:14px;padding:10px 12px;box-shadow:0 12px 32px rgba(0,0,0,.5);font-size:14px;font-weight:700}
 #storage-alert[hidden]{display:none}
 #storage-alert button{min-height:44px;flex:0 0 auto}
+
+/* .128 E7: excluir armado (2o toque confirma) */
+.btn.danger.armed{background:#B02A1E;color:#fff;border-color:transparent}

@@ -234,3 +234,13 @@ desfazer (revert); próximo portão.
   Prova no iPhone e aceite do leitor (≥21/23 + 2 prints) pendentes.
 - Próxima: E6 próxima tela ou E7 com defeito provado (ex.: apagar
   build/formação sem confirmação; toque duplo salva duplicado).
+
+## Estado 23/12 23:35 (sequência E6/E7) — base .128
+- E7 (excluir em 2 toques): Excluir build (ficha) e Excluir formação
+  (Time) não apagam mais no 1º toque — arma "Excluir?" vermelho por
+  3s, 2º toque confirma (mesmo padrão do remover do elenco .109).
+  Trava pura `armConfirm` em `js/util.js`, testada direto.
+- Suíte 112/112 (teste .128 falhou antes), validate-data válido,
+  screen-check verde. Prova no iPhone e aceite do leitor pendentes.
+- Próxima: E6 próxima tela ou E7 toque duplo salva duplicado
+  (Salvar como nova / Salvar formação).

@@ -14,7 +14,7 @@ import { matchPrintText, planPrintImport, pruneLineup, visiblePilotCards, parseP
 import { findBadgeGroups, voteBadgeGroups, badgeCropRects, yellowMask, whiteMask, WHITE_THRESHOLDS, YELLOW_THRESHOLDS, parseBadgeOcr, resolveBadgeVotes, missingStarterSlot, signatureFromPixels, matchPrintMemory } from '../engine/print-reader.js';
 import { TEAM_STYLES, styleNamePt, styleIdFromPt, findManager, managerProficiency, bestManagerStyle } from '../engine/managers.js';
 import { TYPE_PT, POS_PT, ATTR_PT, GROUPS, MINI, CAT_SHORT, SKILL_GROUPS, BASIC_BOOSTERS, DETAIL_ATTRS, VIEWS } from './textos.js';
-import { norm, esc, tier, initials, prettyVersion, fichaStatus, groupDiagAlerts, groupOpportunities, attrCategoryMap, defaultSettings } from './util.js';
+import { norm, esc, tier, initials, prettyVersion, fichaStatus, groupDiagAlerts, groupOpportunities, attrCategoryMap, defaultSettings, armConfirm } from './util.js';
 const $ = s => document.querySelector(s);
 // E7 (.127): salvar que falha aparece na tela, em qualquer aba/ficha.
 setStorageErrorHandler(text => {
@@ -590,6 +590,7 @@ function renderSimulator(c) {
       msg = `Build “${chosen?.name || ''}” aplicada ✓`; draw();
     }));
     buildsPanel.querySelectorAll('[data-build-del]').forEach(b => b.addEventListener('click', async () => {
+      if (!armConfirm(b)) return;
       builds[c.card_id].list.splice(Number(b.dataset.buildDel), 1);
       await persistBuilds(); draw();
     }));
@@ -973,6 +974,7 @@ function renderLineup() {
     await saveLineup(); renderLineup();
   }));
   host.querySelectorAll('[data-formation-del]').forEach(b => b.addEventListener('click', async () => {
+    if (!armConfirm(b)) return;
     savedFormations.splice(Number(b.dataset.formationDel), 1);
     await storage.put('formations:v1', savedFormations); renderLineup();
   }));
