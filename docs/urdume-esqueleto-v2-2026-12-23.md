@@ -473,3 +473,47 @@ desfazer (revert); próximo portão.
 - Nao verificado: iPhone do Eric 390px fonte grande (busca
   expandindo sem pular, rostinho/camada do tecnico, Salvar sem
   cobrir, zoom menor) e escolha do tema na previa.
+
+## Estado 24/12 (sem Trocar tecnico no Coach) — base .139
+- Navegador na .138: rostinho abre selecionar treinador, mas ainda
+  havia botao de trocar tecnico na secao Coach abaixo do campo.
+  Localizados todos os pontos: rostinho barra do Time, rostinho
+  ficha e botao redundante no Coach. Removido so o do Coach
+  (foto/nome/estilo/boosters/estilos mantidos, sem acao); trocar
+  tecnico so pelo rostinho. Outros Trocar intactos: banco em
+  1 toque, print, foto/print.
+- Suite 122/122 (teste .139 falhou antes), validate-data valido,
+  screen-check 9/9. Nao verificado: iPhone do Eric.
+
+## Estado 24/12 (confirmacao print drastica) — base .140
+- Inclui .139 local (sem Trocar tecnico redundante no Coach), cuja
+  publicacao expirou; sobe junto neste bloco.
+- Prints Eric 03:18: confirmacao densa/generica. Resumo vira 1 linha
+  de chips (✓/?/duvida/sem candidato/nao lida), diagnostico fechado
+  por padrao, vaga compacta posicao+overall+chip rosto, sem texto
+  repetido, candidatos em grade que quebra (nome sem corte na borda),
+  Titular/Reserva segmented pequeno, speed dial + some durante a
+  confirmacao. Nada salva sem confirmar; dado nao muda.
+- Previa 2 direcoes drasticas ficha+confirmacao:
+  preview/direcoes-drasticas.html (A Arena Broadcast x B Liquid
+  Premium). Gap processo registrado na previa: remendo sem direcao
+  visual unica aprovada em imagem antes do codigo.
+- Suite 123/123 (teste .140 falhou antes), validate-data valido,
+  screen-check 9/9. Nao verificado: iPhone Eric fonte grande e
+  escolha da direcao.
+
+## Estado 24/12 (direcao B Liquid Premium) — base .141
+- Eric 24/12 09:10 aprovou publicar .140 e travou direcao B
+  Liquid Premium (previa direcoes-drasticas.html). .140 sobe
+  junto neste bloco (.141 = .139+.140+B, uma publicacao).
+- B como tema principal: default liquid, salvo prancheta/gramado
+  migra p/ liquid, picker Liquid Premium primeiro (noturno/
+  ardosia seguem alternativas). Tokens B: fundo #0b0d10, halo
+  latao rgba(201,168,106,.28), vidro rgba(255,255,255,.07),
+  linha rgba(255,255,255,.16), latao #c9a86a dono da acao,
+  raios 22-30, respiro. Aplicado ficha+confirmacao+dock/cards;
+  vidro so superficie/overlay (custo GPU iPhone).
+- Regra travada: tela nova nasce dos tokens B; direcao A Arena
+  Broadcast descartada. Dado ficha intocado (checklist teste).
+- Suite 124/124 (teste .141 falhou antes), validate-data valido,
+  screen-check 9/9. Nao verificado: iPhone Eric fonte grande.

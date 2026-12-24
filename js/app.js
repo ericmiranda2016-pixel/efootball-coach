@@ -904,7 +904,7 @@ function bindPitchDrag(pitchEl) {
   pitchEl.addEventListener('pointerup', () => finish(true));
   pitchEl.addEventListener('pointercancel', () => finish(false));
 }
-function applyTheme(theme) { document.body.dataset.theme = ({gramado:'prancheta',giz:'ardosia'})[theme] || theme || 'prancheta'; document.body.dataset.density = settings.density || 'confortavel'; document.body.dataset.text = settings.textSize || 'normal'; document.body.dataset.motion = settings.motion || 'normal'; document.body.dataset.logo = settings.logo || 'completa'; document.body.dataset.pitch = settings.pitchPattern || 'vertical'; document.body.dataset.pin = settings.pinStyle || 'overall'; }
+function applyTheme(theme) { document.body.dataset.theme = ({gramado:'liquid',prancheta:'liquid',giz:'ardosia'})[theme] || theme || 'liquid'; document.body.dataset.density = settings.density || 'confortavel'; document.body.dataset.text = settings.textSize || 'normal'; document.body.dataset.motion = settings.motion || 'normal'; document.body.dataset.logo = settings.logo || 'completa'; document.body.dataset.pitch = settings.pitchPattern || 'vertical'; document.body.dataset.pin = settings.pinStyle || 'overall'; }
 let squadDetailsLoaded = false;
 
 function renderLineup() {
@@ -982,7 +982,7 @@ function renderLineup() {
       <p><b>Formação recomendada: ${best.formation}</b> (encaixe ${best.score}/100${best.formation === lineup.formation ? ' — é a atual ✓' : `, contra ${score}/100 da atual`}).</p>
       <p class="hint">Encaixe: posição 60 + função 35 + estilo 5. Critério do app.</p>
       <div class="manager-sheet" id="manager-sheet">
-        <div class="manager-row"><button type="button" class="manager-face" id="coach-mgr-face" aria-label="Técnico ${esc(mgr?.name || '')} — toque para selecionar treinador" title="Selecionar treinador"><span class="manager-photo manager-photo-lg">${managerPhotoHTML(mgr)}</span></button>
+        <div class="manager-row"><span class="manager-photo manager-photo-lg" aria-hidden="true">${managerPhotoHTML(mgr)}</span>
           <span class="manager-info"><b>${esc(mgr?.name || 'Técnico')}</b><small>${esc(settings.managerStyle)} · prof. ${settings.managerProf}</small></span></div>
         ${mgr?.boosts ? `<h4>BOOSTERS DO TIME</h4><p class="hint">Cada um dá +1 a todos os jogadores do elenco.</p>
         <div class="mgr-boosts">${mgr.boosts.split('·').map(x => { const m = x.trim().match(/^(.*?)\s*\+(\d+)$/); return m ? `<span>${esc(m[1])}<b>+${m[2]}</b></span>` : `<span>${esc(x.trim())}</span>`; }).join('')}</div>` : ''}
@@ -1078,7 +1078,7 @@ function renderLineup() {
     savedFormations.splice(Number(b.dataset.formationDel), 1);
     await storage.put('formations:v1', savedFormations); renderLineup();
   }));
-  $('#coach-mgr-face')?.addEventListener('click', () => openManagerLayer(() => renderLineup())); host.querySelectorAll('[data-mgr-style]').forEach(b=>b.addEventListener('click', async()=>{await applyManager(settings.managerId,b.dataset.mgrStyle);renderLineup();})); host.querySelectorAll('[data-phase]').forEach(b=>b.addEventListener('click', async()=>{settings.ballPhase=b.dataset.phase;await storage.put('settings:v1',settings);renderLineup();}));
+  host.querySelectorAll('[data-mgr-style]').forEach(b=>b.addEventListener('click', async()=>{await applyManager(settings.managerId,b.dataset.mgrStyle);renderLineup();})); host.querySelectorAll('[data-phase]').forEach(b=>b.addEventListener('click', async()=>{settings.ballPhase=b.dataset.phase;await storage.put('settings:v1',settings);renderLineup();}));
   host.querySelectorAll('[data-formation]').forEach(b => b.addEventListener('click', async () => {
     const prev = structuredClone({ formation: lineup.formation, slots: lineup.slots });
     lineup = { ...lineupFromAssignment(assignBest(pool, b.dataset.formation)), prev };
@@ -1282,7 +1282,7 @@ document.addEventListener('touchend', e => {
 // controles que ja existem, sem duplicar fluxo.
 function syncSpeedDial() {
   const dial = $('#speed-dial'); if (!dial) return;
-  dial.hidden = !speedDialVisible(currentView, !!($('#sheet-host')?.innerHTML.trim() || $('#compare-host')?.querySelector('.compare-page')));
+  dial.hidden = !speedDialVisible(currentView, !!($('#sheet-host')?.innerHTML.trim() || $('#compare-host')?.querySelector('.compare-page'))) || !!printDraft;
   if (dial.hidden) dial.classList.remove('open');
 }
 document.addEventListener('click', e => {
@@ -1559,38 +1559,37 @@ async function ocrPrint(file, onProgress) {
 // .129: resumo em linguagem clara do que a leitura entregou/falhou.
 function printSummaryText(sum) {
   if (!sum) return '';
-  const parts = [`${sum.chosen} carta(s) já escolhida(s)`, `${sum.pending} vaga(s) esperando sua escolha`];
-  if (sum.posDoubt) parts.push(`${sum.posDoubt} com posição em dúvida`);
-  if (sum.overallDoubt) parts.push(`${sum.overallDoubt} com overall em dúvida/ausente`);
-  if (sum.noCandidate) parts.push(`${sum.noCandidate} sem candidato no catálogo (busque pelo nome)`);
-  if (sum.missing) parts.push(`${sum.missing} vaga(s) que não li no print`);
-  return 'Resumo da leitura: ' + parts.join(' · ') + '. Nada é salvo antes de você confirmar.';
+  const parts = []; parts.push(`✓ ${sum.chosen}`); parts.push(`? ${sum.pending}`);
+  if (sum.posDoubt || sum.overallDoubt) parts.push(`dúvida ${sum.posDoubt + sum.overallDoubt}`);
+  if (sum.noCandidate) parts.push(`sem candidato ${sum.noCandidate}`);
+  if (sum.missing) parts.push(`não lida ${sum.missing}`);
+  return parts.join(' · ');
 }
 function renderPrintDraft() {
   const host = $('#print-host'); if (!host) return;
-  if (!printDraft) { host.innerHTML = ''; return; }
+  if (!printDraft) { host.innerHTML = ''; syncSpeedDial(); return; }
   const d = printDraft;
   const plan = planPrintImport(d.items);
   const inDraft = new Set(d.items.filter(x => x.row).map(x => x.row[0]));
   const results = d.query.trim() && catalogRows
     ? searchCatalog(catalogRows, d.query, { limit: 24 }).page.filter(r => !inDraft.has(r[0])).slice(0, 8) : [];
-  const step = printStep(d);
+  const step = printStep(d); syncSpeedDial();
   host.innerHTML = `<section class="print-import" aria-label="Conferir time do print">
-    <h3>📷 Time do print — confira antes de salvar</h3>
-    <ol class="print-stepper" aria-label="Etapas da importação">${['Ler o print','Conferir as vagas','Salvar no elenco'].map((label, i) =>
+    <h3>Conferir print</h3>
+    <ol class="print-stepper" aria-label="Etapas da importação">${['Ler','Conferir','Salvar'].map((label, i) =>
       `<li class="${i < step ? 'done' : i === step ? 'current' : ''}" ${i === step ? 'aria-current="step"' : ''}><span>${i < step ? '✓' : i + 1}</span>${label}</li>`).join('')}</ol>
     ${d.previewUrl ? `<img class="print-preview" src="${d.previewUrl}" alt="Print do time enviado">` : ''}
-    <p class="hint" role="status">${esc(d.status)}</p>
+    ${d.reading ? `<p class="hint" role="status">${esc(d.status)}</p>` : ''}
     ${d.reading && d.progress ? `<div class="print-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${d.progress.pct}" aria-label="Progresso da leitura do print">
       <div class="print-progress-head"><b>${esc(d.progress.stage)}</b><span>${d.progress.pct}%</span></div>
       <div class="print-progress-track"><i style="width:${d.progress.pct}%"></i></div>
       <div class="bar-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
       ${d.progress.detail ? `<p class="hint">${esc(d.progress.detail)}</p>` : ''}
       ${d.progress.log?.length ? `<ol class="print-progress-log">${d.progress.log.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}
-      <p class="hint">A leitura roda neste aparelho — a imagem não sai do celular. Se travar numa etapa, é essa etapa que falhou.</p>
+      <p class="hint">No aparelho · imagem não sai do celular</p>
     </div>` : ''}
     ${!d.reading && d.summary ? `<p class="print-summary" role="status">${esc(printSummaryText(d.summary))}</p>` : ''}
-    ${d.diagnostic ? `<details class="print-diagnostic" ${d.summary?.pending || !d.items.length ? 'open' : ''}><summary>Diagnóstico da leitura${d.summary?.pending ? ` — ${d.summary.pending} vaga(s) esperando escolha` : ' — detalhe por passada'}</summary><pre>${esc(d.diagnostic)}</pre></details>` : ''}
+    ${d.diagnostic ? `<details class="print-diagnostic"><summary>Diagnóstico</summary><pre>${esc(d.diagnostic)}</pre></details>` : ''}
     <div class="print-list">
       ${d.items.map((x, i) => x.row ? `<div class="print-row">
         <img src="https://boooost.jp/img/p/${esc(x.row[0])}.webp" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
@@ -1603,9 +1602,8 @@ function renderPrintDraft() {
         <button type="button" class="btn" data-print-swap="${i}">Trocar</button>
         <button type="button" class="btn danger" data-print-del="${i}" aria-label="Excluir ${esc(x.row[1])}">✕</button>
       </div>` : `<div class="print-row print-slot">
-        <span class="print-main"><b>${x.slot.pos ? esc(POS_PT[x.slot.pos] || x.slot.pos) : 'Vaga'} ${x.slot.overall ?? 'overall a confirmar'}</b>
-        <small>${x.slot.missing ? 'não li esta vaga no print — toque para escolher' : 'no print não tem nome — toque na carta com o mesmo rosto'}${x.slot.overallDoubt?.length ? ' · li ' + x.slot.overallDoubt.join(' ou ') + ', confira' : ''}${x.slot.posDoubt?.length ? ' · posição: li ' + x.slot.posDoubt.map(p => POS_PT[p] || p).join(' ou ') + ', confira' : ''}</small>
-        <label class="print-pos-label">Posição lida
+        <span class="print-main"><span class="print-slot-head"><b>${x.slot.pos ? esc(POS_PT[x.slot.pos] || x.slot.pos) : 'Vaga'}</b><strong>${x.slot.overall ?? '?'}</strong><span class="print-face-chip" title="Toque na carta com o mesmo rosto" aria-label="Toque na carta com o mesmo rosto">◉ rosto</span>${x.slot.missing ? '<span class="print-face-chip warn">não lida</span>' : ''}${x.slot.overallDoubt?.length ? `<span class="print-face-chip warn">${x.slot.overallDoubt.join('/') }?</span>` : ''}${x.slot.posDoubt?.length ? `<span class="print-face-chip warn">${x.slot.posDoubt.map(p => POS_PT[p] || p).join('/') }?</span>` : ''}</span>
+        <label class="print-pos-label"><span class="sr-only">Posição lida</span>
           <select data-print-pos="${i}" aria-label="Trocar posição lida da vaga">
             ${x.slot.pos ? '' : '<option value="" selected>escolha a posição</option>'}
             ${Object.entries(POS_PT).map(([id, pt]) => `<option value="${id}" ${x.slot.pos === id ? 'selected' : ''}>${pt}</option>`).join('')}
@@ -1619,10 +1617,10 @@ function renderPrintDraft() {
         <span class="print-cands">${x.slot.candidates.filter(r => !inDraft.has(r[0])).map(r => `<button type="button" class="print-cand" data-print-pick="${i}:${esc(r[0])}">
           <img src="https://boooost.jp/img/p/${esc(r[0])}.webp" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
           <span>${esc(r[1])}</span><small>${esc(POS_PT[r[2]] || r[2])} · Máx ${r[4]}</small></button>`).join('')
-          || '<small>Nenhum candidato com essa posição/overall — busque abaixo.</small>'}</span>
-      </div>`).join('') || '<p class="hint">Nenhuma carta reconhecida ainda — busque abaixo para montar manualmente.</p>'}
+          || '<small>Sem candidato — busque abaixo.</small>'}</span>
+      </div>`).join('') || '<p class="hint">Nenhuma carta — busque abaixo.</p>'}
     </div>
-    <label class="print-search-label">${d.swapIndex != null ? 'Trocar por qual carta?' : 'Adicionar carta (busca no catálogo)'}
+    <label class="print-search-label">${d.swapIndex != null ? 'Trocar por' : 'Buscar carta'}
       <input id="print-search" type="search" placeholder="Nome do jogador…" value="${esc(d.query)}" aria-label="Buscar carta para o time do print" ${d.reading ? 'disabled' : ''}></label>
     <div class="print-results">${results.map(r => `<button type="button" class="row-card" data-print-add="${esc(r[0])}">
       <img class="row-art" src="https://boooost.jp/img/p/${esc(r[0])}.webp" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
@@ -1633,7 +1631,7 @@ function renderPrintDraft() {
         Adicionar ao elenco — ${plan.starters.length} titulares + ${plan.bench.length} reservas</button>
       <button type="button" class="btn" id="print-cancel">Cancelar</button>
     </div>
-    <p class="hint">Com 11 titulares, a escalação do Time já sai montada (formação do print se lida, senão a de melhor encaixe). Nada é salvo antes de confirmar.</p>
+    <p class="hint">Nada salvo até confirmar.</p>
   </section>`;
   host.querySelectorAll('[data-print-pick]').forEach(b => b.addEventListener('click', () => {
     const [i, id] = b.dataset.printPick.split(':');
@@ -1900,7 +1898,7 @@ async function boot() {
     if (pr != null) { settings.managerProf = pr; settings.managerStyle = styleNamePt(settings.managerStyleId); settings.managerId = currentManager().manager_id; } }
   applyTheme(settings.theme);
   const themeSel = $('#theme-picker');
-  if (themeSel) { themeSel.value = ({gramado:'prancheta',giz:'ardosia'})[settings.theme] || settings.theme;
+  if (themeSel) { themeSel.value = ({gramado:'liquid',prancheta:'liquid',giz:'ardosia'})[settings.theme] || settings.theme || 'liquid';
     themeSel.addEventListener('change', async () => { settings.theme = themeSel.value; applyTheme(settings.theme); await storage.put('settings:v1', settings); }); }
   for (const [id, key] of [['density-picker','density'],['text-picker','textSize'],['motion-picker','motion'],['logo-picker','logo'],['pitch-picker','pitchPattern'],['pin-picker','pinStyle']]) {
     const el = $('#'+id); if (!el) continue; el.value = settings[key] || el.value;

@@ -53,7 +53,7 @@ export function attrCategoryMap(categories) {
 // Valores identicos aos que viviam inline no app.js; settings salvo
 // continua vencendo no merge do boot (formato intacto).
 export function defaultSettings() {
-  return { theme: 'prancheta', density: 'confortavel', textSize: 'normal', motion: 'normal', logo: 'completa', pitchPattern: 'vertical', pinStyle: 'overall', ballPhase: 'com', managerId: 'mikel-arteta-2026-11-12', managerStyleId: 'long_ball_counter', managerStyle: 'Contra-ataque', managerProf: 90 };
+  return { theme: 'liquid', density: 'confortavel', textSize: 'normal', motion: 'normal', logo: 'completa', pitchPattern: 'vertical', pinStyle: 'overall', ballPhase: 'com', managerId: 'mikel-arteta-2026-11-12', managerStyleId: 'long_ball_counter', managerStyle: 'Contra-ataque', managerProf: 90 };
 }
 // E7 .128: excluir pede 2o toque (mesmo padrao do remover do elenco).
 // 1o toque arma ("Excluir?") e retorna false; 2o confirma. Sem toque
