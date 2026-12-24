@@ -133,3 +133,14 @@ desfazer (revert); próximo portão.
   e aceite do leitor (≥21/23 + 2 prints) seguem pendentes.
 - Próxima fatia (.119): E5 próxima extração pura (SKILL_GROUPS p/
   textos.js) ou E6/E7 com defeito provado — uma por publicação.
+
+## Estado 23/12 23:06 (sequência sem pedir) — base .119
+- E5 (5ª fatia): `SKILL_GROUPS` saiu do app.js (1766→1757 linhas)
+  para `js/textos.js`, valores idênticos, testado direto: 6 grupos,
+  66 habilidades sem repetição, grupo goleiro presente (renderTools
+  depende dele sem guarda).
+- Suíte 103/103 (teste .119 falhou antes), validate-data válido,
+  screen-check verde. Visual/comportamento iguais; prova no iPhone
+  e aceite do leitor (≥21/23 + 2 prints) seguem pendentes.
+- Próxima fatia (.120): E5 próxima extração pura ou E6/E7 com
+  defeito provado — uma por publicação, sem esperar pedido.

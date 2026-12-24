@@ -17,3 +17,14 @@ export const MINI = { CF:[['speed','VEL'],['finishing','FIN'],['acceleration','A
   CMF:[['low_pass','PAS'],['stamina','RES'],['ball_control','CTR']], CB:[['defensive_awareness','DEF'],['physical_contact','FIS'],['speed','VEL']],
   RB:[['speed','VEL'],['stamina','RES'],['lofted_pass','CRU']], LB:[['speed','VEL'],['stamina','RES'],['lofted_pass','CRU']], GK:[] };
 export const CAT_SHORT = { shooting:'CHU', passing:'PAS', dribbling:'DRI', dexterity:'DES', lower_body:'PER', aerial:'AÉR', defending:'DEF', goalkeeping:'GOL' };
+
+// Registro de habilidades (E5 .119: saiu do app.js, valores iguais).
+// Vocabulario = habilidades presentes nas fichas locais (LABO PT).
+export const SKILL_GROUPS = [
+  ['drible','Drible','▲',['Pedalada','Toque Duplo','Elástico','Roleta','Chapéu','Corte Acrobático','Giro de Corpo','Giro de Borda','Loop Controlado','Controle com a Sola','Truque de Calcanhar','Truque de Toque','Rabona','Malícia']],
+  ['finalizacao','Finalização','◎',['Chute de Longe','Chute de Primeira','Chute Ascendente','Finalização Acrobática','Cabeceio','Especialista em Pênalti','Chute com a Parte Externa','Chute sem Efeito','Efeito Controlado','Chute Rasteiro Potente','Curva Relâmpago','Finalização Fenomenal','Cabeçada Bala','Chute Rápido']],
+  ['passe','Passe','⚽',['Passe de Primeira','Passe em Profundidade','Cruzamento Preciso','Passe Alto com Efeito','Passe Alto Baixo','Passe sem Olhar','Passe Fenomenal','Passe Visionário','Passe Decisivo','Assistência Cirúrgica','Cruzamento de Borda']],
+  ['defesa','Defesa','🛡',['Marcação Individual','Perseguição','Interceptação','Bloqueador','Carrinho','Superioridade Aérea','Desarme de Longo Alcance','Desarme Potente','Fortaleza Aérea']],
+  ['outros','Outros','⇧',['Espírito Guerreiro','Capitão','Super Substituto','Lateral Longo','Drible de Impulso','Explosão de Aceleração','Fortaleza','Pés Ímã','Caça Sombra','Impulso de Ataque','Força de Vontade','Gatilho de Ataque']],
+  ['goleiro','Goleiro','🧤',['Pegador de Pênalti','Tiro de Meta Baixo','Tiro de Meta Alto','Lançamento Longo de Goleiro','Goleiro Organizador','Rugido do Goleiro']],
+];

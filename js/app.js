@@ -13,7 +13,7 @@ import { prioritize, recordOutcome } from '../engine/coach-ai.js';
 import { matchPrintText, planPrintImport, pruneLineup, visiblePilotCards, parsePosOverallPairs, matchPosOverallSlots, pairOcrWords, formatOcrDiagnostic } from '../engine/squad-import.js';
 import { findBadgeGroups, voteBadgeGroups, badgeCropRects, yellowMask, whiteMask, WHITE_THRESHOLDS, YELLOW_THRESHOLDS, parseBadgeOcr, resolveBadgeVotes, missingStarterSlot, signatureFromPixels, matchPrintMemory } from '../engine/print-reader.js';
 import { TEAM_STYLES, styleNamePt, styleIdFromPt, findManager, managerProficiency, bestManagerStyle } from '../engine/managers.js';
-import { TYPE_PT, POS_PT, ATTR_PT, GROUPS, MINI, CAT_SHORT } from './textos.js';
+import { TYPE_PT, POS_PT, ATTR_PT, GROUPS, MINI, CAT_SHORT, SKILL_GROUPS } from './textos.js';
 import { norm, esc, tier, initials, prettyVersion, fichaStatus, groupDiagAlerts, groupOpportunities } from './util.js';
 const $ = s => document.querySelector(s);
 // Trava o fundo com a ficha aberta: iOS ignora overflow:hidden no body,
@@ -1533,15 +1533,6 @@ async function startPrintImport(file) {
 }
 
 // ---- Ferramentas + Registro de habilidades (foto Eric 23/12) ----
-// Vocabulario = habilidades presentes nas fichas locais (LABO PT).
-const SKILL_GROUPS = [
-  ['drible','Drible','▲',['Pedalada','Toque Duplo','Elástico','Roleta','Chapéu','Corte Acrobático','Giro de Corpo','Giro de Borda','Loop Controlado','Controle com a Sola','Truque de Calcanhar','Truque de Toque','Rabona','Malícia']],
-  ['finalizacao','Finalização','◎',['Chute de Longe','Chute de Primeira','Chute Ascendente','Finalização Acrobática','Cabeceio','Especialista em Pênalti','Chute com a Parte Externa','Chute sem Efeito','Efeito Controlado','Chute Rasteiro Potente','Curva Relâmpago','Finalização Fenomenal','Cabeçada Bala','Chute Rápido']],
-  ['passe','Passe','⚽',['Passe de Primeira','Passe em Profundidade','Cruzamento Preciso','Passe Alto com Efeito','Passe Alto Baixo','Passe sem Olhar','Passe Fenomenal','Passe Visionário','Passe Decisivo','Assistência Cirúrgica','Cruzamento de Borda']],
-  ['defesa','Defesa','🛡',['Marcação Individual','Perseguição','Interceptação','Bloqueador','Carrinho','Superioridade Aérea','Desarme de Longo Alcance','Desarme Potente','Fortaleza Aérea']],
-  ['outros','Outros','⇧',['Espírito Guerreiro','Capitão','Super Substituto','Lateral Longo','Drible de Impulso','Explosão de Aceleração','Fortaleza','Pés Ímã','Caça Sombra','Impulso de Ataque','Força de Vontade','Gatilho de Ataque']],
-  ['goleiro','Goleiro','🧤',['Pegador de Pênalti','Tiro de Meta Baixo','Tiro de Meta Alto','Lançamento Longo de Goleiro','Goleiro Organizador','Rugido do Goleiro']],
-];
 function renderTools() {
   const host = $('#tools'); if (!host) return;
   const buildsCount = Object.values(builds).reduce((n, b) => n + (b?.list?.length || (b?.alloc ? 1 : 0)), 0);
