@@ -1881,7 +1881,7 @@ async function boot() {
     $('#search-clear').tabIndex = open ? 0 : -1;
     if (open) searchInput.focus();
   };
-  $('#search-toggle').addEventListener('click', () => setSearchOpen(true));
+  $('#search-toggle').addEventListener('click', () => { if (currentView !== 'catalogo') setView('catalogo'); setSearchOpen(true); });
   $('#search-clear').addEventListener('click', () => {
     searchInput.value = ''; catalogShown = 24; packView = null; render();
     setSearchOpen(false); $('#search-toggle').focus();
@@ -1991,16 +1991,43 @@ document.addEventListener('click', e => {
   }
 }, true);
 // Atualização confiável: nunca ficar preso em versão antiga nem apagar o IndexedDB.
+// .142: 1 toque aplica. Causa dos 2 toques: reload cego em 600ms
+// podia cair antes do SW novo ativar/assumir; a pagina voltava sob
+// o controlador antigo, com o aviso de novo. Agora espera a troca
+// (controllerchange, teto 3s) e so entao recarrega uma vez.
+async function applyUpdateOnce(reg, btn) {
+  if (!btn || btn.disabled) return;
+  btn.disabled = true; btn.textContent = 'Atualizando…';
+  sessionStorage.setItem('ef-update-accepted', '1');
+  try {
+    const fresh = (await navigator.serviceWorker.getRegistration()) || reg;
+    let worker = fresh?.waiting;
+    if (!worker && fresh) { await fresh.update().catch(() => {}); worker = fresh.waiting || fresh.installing; }
+    if (worker) {
+      const changed = new Promise(resolve => {
+        const timer = setTimeout(resolve, 3000);
+        navigator.serviceWorker.addEventListener('controllerchange',
+          () => { clearTimeout(timer); resolve(); }, { once: true });
+      });
+      if (worker.state === 'installing') {
+        await new Promise(resolve => {
+          const timer = setTimeout(resolve, 3000);
+          worker.addEventListener('statechange', () => {
+            if (worker.state === 'installed' || worker.state === 'activated') { clearTimeout(timer); resolve(); }
+          });
+        });
+      }
+      worker.postMessage({ type: 'SKIP_WAITING' });
+      await changed;
+    }
+  } catch { /* sem SW esperando: reload network-first pega a base nova */ }
+  location.reload();
+}
 function showUpdateBanner(reg) {
-  const banner = $('#update-banner'); if (!banner || !banner.hidden) return;
+  const banner = $('#update-banner'); if (!banner) return;
   banner.hidden = false;
-  $('#update-now').onclick = () => {
-    sessionStorage.setItem('ef-update-accepted', '1');
-    const waiting = reg?.waiting || reg?.installing;
-    if (waiting) waiting.postMessage({ type: 'SKIP_WAITING' });
-    // controllerchange recarrega; se não houver troca, recarrega direto.
-    setTimeout(() => location.reload(), 600);
-  };
+  const btn = $('#update-now');
+  btn.onclick = () => applyUpdateOnce(reg, btn);
 }
 if ('serviceWorker' in navigator) {
   let reloading = false;

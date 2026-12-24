@@ -517,3 +517,28 @@ desfazer (revert); próximo portão.
   Broadcast descartada. Dado ficha intocado (checklist teste).
 - Suite 124/124 (teste .141 falhou antes), validate-data valido,
   screen-check 9/9. Nao verificado: iPhone Eric fonte grande.
+
+## Estado 24/12 (busca/engrenagem vidro B + aviso 1 toque) — base .142
+- Navegador na .141: tema/ficha OK; busca topo nao liquid
+  (quadrado cinza, expandida retangulo verde opaco), engrenagem
+  quadrada, aviso atualizacao precisou 2 toques.
+- Causa visual: regra antiga *{border-radius:4px!important}
+  vencia .search-shell/.aparencia-btn sem !important; #search
+  herdava fundo opaco de camadas velhas. Busca tambem vivia na
+  secao catalogo, nao no topo.
+- Correcao: busca movida p/ header ao lado da engrenagem; as
+  duas capsulas vidro B (blur 18, linha clara, raio 999/50%
+  !important, 48px); expandida pilula vidro flex:1 no topo
+  (h1 some via :has), input transparente; toque na busca fora
+  do catalogo volta p/ Inicio. Mesmo *4px pode afetar outros
+  redondos antigos (ex. manager-face) — nao mexido neste bloco.
+- Causa 2 toques: reload cego em 600ms podia cair antes do SW
+  novo ativar/assumir; pagina voltava sob controlador antigo e
+  o aviso reaparecia. Agora applyUpdateOnce: trava botao
+  (Atualizando…), registro fresco getRegistration, espera
+  installing->installed se preciso, SKIP_WAITING, espera
+  controllerchange (teto 3s), recarrega 1 vez. Banner ja
+  visivel atualiza o onclick p/ registro mais novo.
+- Suite 125/125 (teste .142 falhou antes; pin .7 atualizado p/
+  registro fresco), validate-data valido, screen-check 9/9.
+- Nao verificado: navegador publicado e iPhone Eric (parent).
