@@ -14,7 +14,7 @@ import { matchPrintText, planPrintImport, pruneLineup, visiblePilotCards, parseP
 import { findBadgeGroups, voteBadgeGroups, badgeCropRects, yellowMask, whiteMask, WHITE_THRESHOLDS, YELLOW_THRESHOLDS, parseBadgeOcr, resolveBadgeVotes, missingStarterSlot, signatureFromPixels, matchPrintMemory } from '../engine/print-reader.js';
 import { TEAM_STYLES, styleNamePt, styleIdFromPt, findManager, managerProficiency, bestManagerStyle } from '../engine/managers.js';
 import { TYPE_PT, POS_PT, ATTR_PT } from './textos.js';
-import { norm, esc, tier, initials } from './util.js';
+import { norm, esc, tier, initials, prettyVersion, fichaStatus, groupDiagAlerts, groupOpportunities } from './util.js';
 const $ = s => document.querySelector(s);
 // Trava o fundo com a ficha aberta: iOS ignora overflow:hidden no body,
 // entao fixa o body na posicao atual e restaura ao fechar.
@@ -102,13 +102,6 @@ function cardHTML(c, i) {
       ${un && !c.catalog_id ? `<p class="unverified"><span class="dot"></span>${un} a confirmar</p>` : ''}
     </div>
   </button>`;
-}
-function prettyVersion(c) {
-  let v = ' ' + (c.version_label || c.box_origin || '') + ' ';
-  for (const w of norm(c.player_name).split(/\s+/)) v = v.replace(new RegExp('\\b' + w + '\\b', 'g'), ' ');
-  v = v.replace(/\b\d{1,2} (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec) \d{2}\b/g, ' ')
-       .replace(/\s+/g, ' ').trim();
-  return v.replace(/\b\w/g, ch => ch.toUpperCase()) || 'Versão do catálogo';
 }
 const pilotByArtId = () => new Map(cards.map(c => [c.external_refs?.efhub_id, c]).filter(([k]) => k));
 const visibleCards = () => visiblePilotCards(cards, removedPilot);
@@ -199,13 +192,6 @@ function attrRows(c, keys) {
   const rows = keys.filter(k => a[k] != null).map(k =>
     `<div class="attr"><label>${ATTR_PT[k] || k}</label><b class="t${tier(a[k])}">${a[k]}</b><div class="bar"><i class="bg${tier(a[k])}" style="width:${Math.min(100, a[k])}%"></i></div></div>`).join('');
   return rows || '<p class="hint">Atributos a confirmar — sem fonte, sem número inventado.</p>';
-}
-function fichaStatus(c) {
-  const pending = (c.unverified_fields || []).length;
-  const blocked = c.progression_points_total == null || !c.base_attributes;
-  if (blocked) return { ok: false, label: '⚠ Ficha pendente', detail: 'atributos/orçamento a confirmar' };
-  if (pending) return { ok: false, label: `⚠ Ficha com ${pending} a confirmar`, detail: 'dados parciais confirmados em fonte' };
-  return { ok: true, label: '✓ Ficha confirmada', detail: 'dados conferidos em fonte' };
 }
 // Ficha no padrão conhecido (mapa eFootBase 22/12, aprovado pelo Eric):
 // página cheia, cabeçalho nome/estilos/overall com legenda única, abas
@@ -835,27 +821,6 @@ function bindPitchDrag(pitchEl) {
 function applyTheme(theme) { document.body.dataset.theme = ({gramado:'prancheta',giz:'ardosia'})[theme] || theme || 'prancheta'; document.body.dataset.density = settings.density || 'confortavel'; document.body.dataset.text = settings.textSize || 'normal'; document.body.dataset.motion = settings.motion || 'normal'; document.body.dataset.logo = settings.logo || 'completa'; document.body.dataset.pitch = settings.pitchPattern || 'vertical'; document.body.dataset.pin = settings.pinStyle || 'overall'; }
 let squadDetailsLoaded = false;
 
-// .105 Coach em linguagem clara: agrupa alertas iguais (ex.: 2 jogadores
-// cansando na pressao) num card so e oportunidades por jogador, pelo nome.
-// ID tecnico nunca vai pra tela.
-function groupDiagAlerts(alerts) {
-  const groups = new Map();
-  for (const a of alerts) {
-    const key = a.id + '|' + a.severity;
-    if (!groups.has(key)) groups.set(key, { ...a, triggers: [] });
-    groups.get(key).triggers.push(a.trigger);
-  }
-  return [...groups.values()];
-}
-function groupOpportunities(opps) {
-  const groups = new Map();
-  for (const o of opps) {
-    const name = o.player_name || 'Jogador';
-    if (!groups.has(name)) groups.set(name, []);
-    groups.get(name).push(o);
-  }
-  return [...groups.entries()].map(([name, items]) => ({ name, items }));
-}
 function renderLineup() {
   if (!squadDetailsLoaded && squadRows.length) {
     squadDetailsLoaded = true;

@@ -107,3 +107,18 @@ desfazer (revert); próximo portão.
   screen-check verde. Aceite do leitor (≥21/23 + 2 prints) e prova
   no iPhone seguem pendentes; E5 resto da divisão e E6 prévia por
   tela são as próximas fatias.
+
+## Estado 23/12 22:59 (Eric: continuar sem pedir, mostrar sequência) — base .117
+- Sequência visível: E5 fatias (módulos) → E6 tokens/telas → E7 coach/leitor,
+  uma fatia por publicação, sem esperar pedido; portões de prova seguem.
+- E5 (3ª fatia): `prettyVersion/fichaStatus/groupDiagAlerts/groupOpportunities`
+  saíram do app.js (1812→1777 linhas) para `js/util.js`, testados direto.
+  Correção junto: prettyVersion agora normaliza os dois lados ('Rui Costa
+  Epic 14 dec 26' → 'Epic'; antes o nome vazava na versão).
+- E6 (3ª fatia): token `--radius-card:18px` em uso (.card/.hero), visual igual.
+- E7 (fatia): oportunidade repetida do mesmo jogador/atributo não duplica
+  mais no Coach (dedupe em groupOpportunities).
+- Suíte 101/101 (teste .117 falhou antes), validate-data válido,
+  screen-check verde. Próxima fatia (.118): E5 próxima extração pura
+  (GROUPS/MINI/CAT_SHORT p/ textos.js) ou E7 banco/coach — a que tiver
+  defeito provado primeiro. Aceite do leitor e prova no iPhone pendentes.

@@ -4,3 +4,40 @@ export const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u03
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 export const tier = v => v >= 90 ? '90' : v >= 80 ? '80' : v >= 70 ? '70' : v >= 60 ? '60' : 'low';
 export const initials = name => name.split(/\s+/).map(w => w[0]).join('').slice(0,2).toUpperCase();
+
+export function prettyVersion(c) {
+  let v = ' ' + norm(c.version_label || c.box_origin || '') + ' '; // .117: norm nos dois lados, senao 'Rui' nao casava com 'rui'
+  for (const w of norm(c.player_name).split(/\s+/)) v = v.replace(new RegExp('\\b' + w + '\\b', 'g'), ' ');
+  v = v.replace(/\b\d{1,2} (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec) \d{2}\b/g, ' ')
+       .replace(/\s+/g, ' ').trim();
+  return v.replace(/\b\w/g, ch => ch.toUpperCase()) || 'Versão do catálogo';
+}
+export function fichaStatus(c) {
+  const pending = (c.unverified_fields || []).length;
+  const blocked = c.progression_points_total == null || !c.base_attributes;
+  if (blocked) return { ok: false, label: '⚠ Ficha pendente', detail: 'atributos/orçamento a confirmar' };
+  if (pending) return { ok: false, label: `⚠ Ficha com ${pending} a confirmar`, detail: 'dados parciais confirmados em fonte' };
+  return { ok: true, label: '✓ Ficha confirmada', detail: 'dados conferidos em fonte' };
+}
+// Coach em linguagem clara (.105): agrupa alertas iguais num card so e
+// oportunidades por jogador, pelo nome. ID tecnico nunca vai pra tela.
+export function groupDiagAlerts(alerts) {
+  const groups = new Map();
+  for (const a of alerts) {
+    const key = a.id + '|' + a.severity;
+    if (!groups.has(key)) groups.set(key, { ...a, triggers: [] });
+    groups.get(key).triggers.push(a.trigger);
+  }
+  return [...groups.values()];
+}
+export function groupOpportunities(opps) {
+  const groups = new Map();
+  for (const o of opps) {
+    const name = o.player_name || 'Jogador';
+    if (!groups.has(name)) groups.set(name, []);
+    const items = groups.get(name);
+    // E7 .117: mesma oportunidade repetida nao duplica na tela.
+    if (!items.some(x => x.attribute === o.attribute && x.from === o.from && x.to === o.to)) items.push(o);
+  }
+  return [...groups.entries()].map(([name, items]) => ({ name, items }));
+}
