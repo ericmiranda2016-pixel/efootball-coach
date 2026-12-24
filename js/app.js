@@ -14,7 +14,7 @@ import { matchPrintText, planPrintImport, pruneLineup, visiblePilotCards, parseP
 import { findBadgeGroups, voteBadgeGroups, badgeCropRects, yellowMask, whiteMask, WHITE_THRESHOLDS, YELLOW_THRESHOLDS, parseBadgeOcr, resolveBadgeVotes, missingStarterSlot, signatureFromPixels, matchPrintMemory } from '../engine/print-reader.js';
 import { TEAM_STYLES, styleNamePt, styleIdFromPt, findManager, managerProficiency, bestManagerStyle } from '../engine/managers.js';
 import { TYPE_PT, POS_PT, ATTR_PT, GROUPS, MINI, CAT_SHORT, SKILL_GROUPS, BASIC_BOOSTERS, DETAIL_ATTRS, VIEWS } from './textos.js';
-import { norm, esc, tier, initials, prettyVersion, fichaStatus, groupDiagAlerts, groupOpportunities, attrCategoryMap, defaultSettings, armConfirm, fichaClearance, skillCategory, guardOnce, sanitizeFavorites, sanitizeBuilds, swipeAction, pullRefresh, printStep, speedDialVisible } from './util.js';
+import { norm, esc, tier, initials, prettyVersion, fichaStatus, groupDiagAlerts, groupOpportunities, attrCategoryMap, defaultSettings, armConfirm, fichaClearance, skillCategory, guardOnce, sanitizeFavorites, sanitizeBuilds, swipeAction, pullRefresh, printStep, speedDialVisible, odometerPlan, odometerValue } from './util.js';
 const $ = s => document.querySelector(s);
 // E7 (.127): salvar que falha aparece na tela, em qualquer aba/ficha.
 setStorageErrorHandler(text => {
@@ -33,6 +33,25 @@ function showToast(text, kind = 'success') {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { t.hidden = true; }, 3200);
 }
+// .134 Number Odometer: numero final ja esta no aria-label do pai;
+// o visual rola em 240ms, interruptivel (novo valor cancela o anterior).
+const reducedMotion = () => settings.motion === 'reduzido' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+function animateOdometer(el, from, to) {
+  if (!el) return;
+  const plan = odometerPlan(from, to, reducedMotion());
+  const token = (el._odoToken = (el._odoToken || 0) + 1);
+  el.textContent = plan.from;
+  if (!plan.duration) { el.textContent = plan.to; return; }
+  const t0 = performance.now();
+  const frame = now => {
+    if (el._odoToken !== token || !el.isConnected) return; // interrompido
+    const p = (now - t0) / plan.duration;
+    el.textContent = odometerValue(plan.from, plan.to, p);
+    if (p < 1) requestAnimationFrame(frame); else el.textContent = plan.to;
+  };
+  requestAnimationFrame(frame);
+}
+let prevTeamOverall = null, prevTeamScore = null;
 // .131 Etapa 3 Skeleton: forma do conteudo enquanto carrega (Pulse leve).
 const skeletonHTML = (n = 4, label = 'Carregando…') =>
   `<div class="skeleton-wrap" role="status" aria-label="${label}">${'<div class="skeleton"><span class="pulse-dot"></span><i></i><i class="short"></i></div>'.repeat(n)}</div>`;
@@ -621,7 +640,8 @@ function renderSimulator(c) {
       await persistBuilds();
       msg = 'Ficha salva neste aparelho ✓'; draw();
       const sv = $('#sim-save');
-      if (sv) { sv.classList.add('morphing', 'done'); sv.textContent = '✓ Salvo'; }
+      if (sv) { sv.classList.add('morphing', 'done');
+        sv.innerHTML = '<svg class="check-draw" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg> Salvo'; }
       showToast('Ficha salva neste aparelho');
     });
     const saveNew = $('#build-save-new');
@@ -895,7 +915,7 @@ function renderLineup() {
       ${Object.keys(FORMATIONS).map(f => `<button type="button" data-formation="${f}" class="${f === lineup.formation ? 'active' : ''}">${f}</button>`).join('')}
     </div>
     <div class="team-bar">
-      <span class="team-bar-ovr"><b>${teamOverall}</b><small>OVERALL<br>DO TIME</small></span>
+      <span class="team-bar-ovr" aria-label="Overall do time ${teamOverall}"><b data-odometer="team" aria-hidden="true">${teamOverall}</b><small>OVERALL<br>DO TIME</small></span>
       <span class="phase-toggle segmented" role="group" aria-label="Fase">
         <button type="button" data-phase="com" aria-pressed="${settings.ballPhase!=='sem'}" class="${settings.ballPhase!=='sem'?'active':''}">⚔ ATAQUE</button>
         <button type="button" data-phase="sem" aria-pressed="${settings.ballPhase==='sem'}" class="${settings.ballPhase==='sem'?'active':''}" aria-label="Defesa">🛡</button>
@@ -918,7 +938,7 @@ function renderLineup() {
       <div class="coach-meter" data-band="${score >= 85 && !alerts.some(a => a.level === 'alerta') ? 'good' : score >= 65 ? 'mid' : 'low'}" role="region" aria-label="Resumo do encaixe do coach">
         <div class="coach-meter-top">
           <span class="coach-meter-label">Encaixe do time</span>
-          <strong class="coach-meter-val">${score}/100</strong>
+          <strong class="coach-meter-val" aria-label="Encaixe ${score} de 100"><span data-odometer="score" aria-hidden="true">${score}</span>/100</strong>
           <span class="coach-meter-delta ${best.score > score ? 'is-up' : 'is-flat'}">${best.score > score ? 'recomendado +' + (best.score - score) : score > best.score ? 'acima da recomendação ✓' : 'na recomendação ✓'}</span>
         </div>
         <div class="coach-meter-track" aria-hidden="true"><i class="coach-meter-fill" style="width:${score}%"></i></div>
@@ -1073,6 +1093,9 @@ function renderLineup() {
     await storage.put('coach-memory:v1', coachMemory); renderLineup();
   }));
   bindPitchDrag(host.querySelector('.pitch'));
+  animateOdometer(host.querySelector('[data-odometer="team"]'), prevTeamOverall, teamOverall);
+  animateOdometer(host.querySelector('[data-odometer="score"]'), prevTeamScore, score);
+  prevTeamOverall = teamOverall; prevTeamScore = score;
   const tbm = $('#team-bar-mgr'); if (tbm) tbm.addEventListener('click', () => $('#manager-sheet')?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
   const share = $('#lineup-share');
   if (share) share.addEventListener('click', async () => {

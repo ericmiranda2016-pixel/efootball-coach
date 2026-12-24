@@ -129,3 +129,20 @@ export function printStep(draft) {
 export function speedDialVisible(view, sheetOpen) {
   return view === 'elenco' && !sheetOpen;
 }
+
+// .134 Number Odometer: plano puro. Sem valor anterior, igual ou
+// reduced-motion = valor final direto (nunca conta do zero nem
+// atrasa a leitura); mudanca real anima em 240ms (<300ms).
+export function odometerPlan(from, to, reduced = false) {
+  const end = Number(to);
+  if (!Number.isFinite(end)) return { duration: 0, from: 0, to: 0 };
+  const start = from == null || from === '' ? NaN : Number(from);
+  if (reduced || !Number.isFinite(start) || start === end)
+    return { duration: 0, from: end, to: end };
+  return { duration: 240, from: start, to: end };
+}
+export function odometerValue(from, to, progress) {
+  const p = Math.min(1, Math.max(0, Number(progress) || 0));
+  const eased = 1 - Math.pow(1 - p, 3); // ease-out: chega rapido, assenta
+  return Math.round(from + (to - from) * eased);
+}

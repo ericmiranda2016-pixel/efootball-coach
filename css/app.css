@@ -1024,3 +1024,25 @@ body[data-motion="reduzido"] .coach-sparkle{animation:none!important}
 .btn.liquid:active{transform:scale(.97)}
 @media (prefers-reduced-motion:reduce){.btn.liquid::after{transition:none!important}}
 body[data-motion="reduzido"] .btn.liquid::after{transition:none!important}
+
+/* .134 animacoes nomeadas (Eric 24/12): Drag Lift, Number Odometer,
+   Checkmark Draw. Swipe Actions ja existia (.131), conferido.
+   Leve: transform/opacity, <300ms, interruptivel (transition),
+   reduced-motion no bloco global + escolha no app abaixo. */
+/* Drag Lift: card levanta da escalacao; posicao segue o dedo sem
+   transicao (left/top fora), so o card interno anima. */
+.pitch-card{transition:transform .16s ease,box-shadow .16s ease}
+.pitch-slot.is-dragging .pitch-card{transform:translateY(-6px) scale(1.12) rotate(-2deg);box-shadow:0 18px 32px rgba(0,0,0,.6);outline:3px solid var(--brass)}
+.pitch-slot.is-dragging .slot-name{opacity:.75}
+/* Number Odometer: tabular p/ nao pular largura enquanto rola. */
+[data-odometer]{font-variant-numeric:tabular-nums}
+/* Checkmark Draw: traco do check desenhando ao salvar. */
+.check-draw{width:20px;height:20px;vertical-align:-4px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.check-draw path{stroke-dasharray:24;stroke-dashoffset:24;animation:check-draw .28s ease forwards}
+@keyframes check-draw{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){
+  .pitch-card{transition:none!important}
+  .check-draw path{animation:none!important;stroke-dashoffset:0}
+}
+body[data-motion="reduzido"] .pitch-card{transition:none!important}
+body[data-motion="reduzido"] .check-draw path{animation:none!important;stroke-dashoffset:0}

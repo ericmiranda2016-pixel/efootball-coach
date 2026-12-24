@@ -390,3 +390,25 @@ desfazer (revert); próximo portão.
   screen-check 9/9. Nao verificado: visual publicado/iPhone do
   Eric (fonte grande) e medicao de pixel real; aceite do leitor
   de print segue pendente.
+
+## Estado 24/12 (animacoes nomeadas) — base .134
+- Aplicadas as que servem: Drag Lift na escalacao (card interno
+  levanta scale/sombra/rotacao 160ms; posicao segue o dedo sem
+  transicao), Number Odometer no overall do time e no encaixe
+  (plano puro odometerPlan/odometerValue, 240ms, interruptivel por
+  token, valor final no aria-label desde o inicio, sem contar do
+  zero sem valor anterior, reduced-motion/sistema/app = direto),
+  Checkmark Draw no Salvar ficha (SVG stroke-dashoffset 280ms,
+  reduced-motion mostra pronto).
+- Swipe Actions conferido: ja existia (.131, regra pura + revelar
+  comparar/remover, remover pede 2o toque) — sem mudanca.
+- Resto catalogado nomeado nas skills motion-design e
+  animacao-gsap (Skeleton Pulse, Bar Wave, Toast Slide, Bottom
+  Sheet Rise, Tab Indicator Slide, Speed Dial Expand, Button
+  Press/Tactile, Morphing Success, Liquid Fill, Pull to Refresh,
+  Stepper Progress, Search Expand, Sparkles) com onde serve/nao
+  usar; nada decorativo novo aplicado.
+- Nao mexido: motores, formato salvo, nomes do jogo, orcamento
+  60/30/10. Suite/teste .134 falhou antes; prova no iPhone
+  pendente (arrastar carta, trocar titular e ver numeros rolarem,
+  salvar e ver check desenhando, fonte grande).
