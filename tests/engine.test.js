@@ -2528,3 +2528,47 @@ test('.167 motion <=280ms, stagger 2x20ms e OVR campinho 11px', () => {
   assert.ok(sw.includes("mode: 'cors'") && !sw.includes('style-registry'), 'CORS sem modulo da Fatia C');
   assert.ok(versionConsistent());
 });
+
+// .168 Fatia B1 do patch externo: selo por vaga (slot-flag) ligado ao
+// campinho e impeto antes->depois (impeto-view) ligado a ficha.
+test('.168 slotFlag: um sinal por vaga, o mais grave', async () => {
+  const { slotFlag } = await import('../engine/slot-flag.js');
+  assert.equal(slotFlag({ natural: true }, 'fit'), null);
+  assert.equal(slotFlag({ natural: false }, 'fit'), null, 'aptidao cheia nao alarma');
+  assert.equal(slotFlag({ natural: false }, 'sub').level, 'warn');
+  assert.equal(slotFlag({ natural: false }, 'none').level, 'bad');
+  assert.equal(slotFlag({ natural: false }, null).level, 'warn');
+  assert.equal(slotFlag(null, 'none'), null, 'vaga vazia sem selo');
+  const time = read('js/ui/time.js');
+  assert.ok(time.includes("from '../../engine/slot-flag.js'") && time.includes('slotFlag(s.fit'), 'selo ligado ao campinho');
+  assert.ok(time.includes('pitch-flag') && time.includes('esc(flag.label)'), 'selo com texto escapado p/ leitor de tela');
+  assert.ok(!time.includes('pitch-alert'), 'sinal generico antigo fora');
+});
+test('.168 impetoView: sem booster_effects nao inventa ganho', async () => {
+  const { impetoView } = await import('../engine/impeto-view.js');
+  const base = { base_attributes: { finishing: 80, curl: 70 }, fixed_booster: 'Accuracy +4' };
+  const sem = impetoView(base, {}, effectiveAttributes);
+  assert.equal(sem.state, 'sem_efeito'); assert.deepEqual(sem.rows, []);
+  const com = impetoView({ ...base, booster_effects: [{ attributes: ['finishing'], value: 2 }] }, {}, effectiveAttributes);
+  assert.deepEqual(com.rows, [{ attr: 'finishing', before: 80, after: 82, delta: 2 }]);
+  assert.equal(com.origin, 'calculo');
+  assert.equal(impetoView({ base_attributes: {} }, {}, effectiveAttributes).state, 'sem_impeto');
+  const ficha = read('js/ui/ficha.js');
+  assert.ok(ficha.includes("from '../../engine/impeto-view.js'") && ficha.includes('impetoView(c,'), 'antes->depois ligado a ficha');
+  assert.ok(ficha.includes('impacto-row') && ficha.includes('esc(ATTR_PT[r.attr]'), 'linha antes/depois escapada');
+});
+test('.168 patch.css linkado, no SHELL, sem !important nem blur novo', () => {
+  const patch = read('css/patch.css');
+  assert.ok(!patch.includes('!important'), 'sem !important novo');
+  assert.ok(!patch.includes('backdrop-filter'), 'blur segue nos 3 usos da .166');
+  assert.ok(patch.includes('.pitch-flag') && patch.includes('.impacto'), 'classes usadas presentes');
+  assert.ok(!patch.includes('.meter') && !patch.includes('.sk-') && !patch.includes('.picker-'),
+    'classes de fatias futuras fora');
+  const html = read('index.html');
+  assert.ok(html.indexOf('css/patch.css') > html.indexOf('css/app.css'), 'patch.css depois do app.css');
+  const sw = read('sw.js');
+  for (const f of ['css/patch.css', 'engine/slot-flag.js', 'engine/impeto-view.js'])
+    assert.ok(sw.includes(f), f + ' no SHELL');
+  assert.ok(!sw.includes('style-registry') && !sw.includes('meters.js'), 'fatias futuras fora do SHELL');
+  assert.ok(versionConsistent());
+});

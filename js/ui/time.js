@@ -15,6 +15,7 @@ import { searchCatalog, addToSquad } from '../../engine/catalog.js';
 import { FORMATIONS, fitScore, assignBest, formationScore, evaluateFormations, coachAlerts, compatibility } from '../../engine/coach.js';
 import { deriveZonePosition, clampPct, encodeLineup, normalizeLineup, displayPositions, ZONE_RECTS, snapToZoneCenter, nearestSwapTarget } from '../../engine/lineup.js';
 import { aptTier, overallAtPosition, autoAlloc, trainedAttrs, DROP_ALERT } from '../../engine/position-rating.js';
+import { slotFlag } from '../../engine/slot-flag.js'; // .168 selo por vaga
 import { squadDiagnosis } from '../../engine/diagnosis.js';
 import { prioritize, recordOutcome } from '../../engine/coach-ai.js';
 import { TEAM_STYLES, managerProficiency } from '../../engine/managers.js';
@@ -272,6 +273,7 @@ function renderLineup() {
     pendentes.forEach(c => teamDetailTried.add(c.card_id));
     Promise.all(pendentes.map(c => loadCardDetail(c))).then(() => { ratingCache.clear(); renderLineup(); });
   }
+  if (!aptMap) loadApt().then(m => { if (m) renderLineup(); }); // .168 faixa real p/ selo da vaga
   const host = $('#lineup'); if (!host) return;
   const pool = squadCards();
   const assignment = currentAssignment();
@@ -293,7 +295,8 @@ function renderLineup() {
       aria-label="${posPt}: ${s.card ? esc(s.card.player_name) : 'vaga vazia'}">
       ${s.card ? `<span class="pitch-card">${url ? `<img src="${esc(url)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : `<span class="pitch-card-ph">${esc(initials(s.card.player_name))}</span>`}
         <span class="pitch-card-ovr"><span class="pitch-card-pos">${posPt}</span><b>${s.card.overall_max_confirmed ?? '—'}</b></span>
-        ${s.fit && !s.fit.natural ? '<span class="pitch-alert">!</span>' : ''}</span>
+        ${(() => { const flag = slotFlag(s.fit, s.card ? aptTier(aptMap?.[s.card.card_id], s.pos) : null);
+          return flag ? `<span class="pitch-flag" data-level="${esc(flag.level)}" role="img" aria-label="${esc(flag.label)}" title="${esc(flag.label)}">${esc(flag.mark)}</span>` : ''; })()}</span>
       <span class="slot-name">${esc(s.card.player_name.length <= 14 ? s.card.player_name : s.card.player_name.split(' ').slice(-1)[0])}</span>`
       : `<span class="pitch-empty"><span class="pitch-plus">+</span><span class="pitch-empty-pos">${posPt}</span></span>`}
     </button>`;

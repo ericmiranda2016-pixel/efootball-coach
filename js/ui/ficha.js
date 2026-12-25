@@ -17,6 +17,7 @@ import { CATEGORIES, CATEGORY_MAX, allocationCost, levelCost, effectiveAttribute
 import { addToSquad, removeFromSquad, inSquad } from '../../engine/catalog.js';
 import { suggestBuild } from '../../engine/roles.js';
 import { boosterGain } from '../../engine/diagnosis.js';
+import { impetoView } from '../../engine/impeto-view.js'; // .168 impeto antes->depois
 import { managerProficiency } from '../../engine/managers.js';
 import { TYPE_PT, POS_PT, ATTR_PT, GROUPS, CAT_SHORT, SKILL_GROUPS, BASIC_BOOSTERS, DETAIL_ATTRS } from '../textos.js';
 import { norm, esc, tier, fichaStatus, attrCategoryMap, armConfirm, fichaClearance, skillCategory, guardOnce, sanitizeBuilds, needsCardDetail } from '../util.js';
@@ -302,7 +303,10 @@ function renderSimulator(c) {
         <span class="impeto-chip">⬡ <b>${esc(c.fixed_booster ? c.fixed_booster.toUpperCase() + (boosterGain(c) ? ' · ' + boosterGain(c).label : '') : (c.booster_code ? 'ÍMPETO A CONFIRMAR' : 'SEM ÍMPETO FIXO'))}</b></span>
         ${c.second_booster_slot && !fixedSecond ? `<button type="button" class="impeto-chip impeto-select" id="sim-booster2-btn">⬡ <b>${sim.secondBoosterId ? esc(boosterById(sim.secondBoosterId).name.toUpperCase()) + ' +1' : 'SELECIONAR ÍMPETO'}</b></button>` : ''}
       </div>
-      ${c.fixed_booster && !boosterGain(c) ? '<p class="hint" title="Definição a confirmar">efeito não somado ⓘ</p>' : ''}
+      ${(() => { const iv = impetoView(c, sim.alloc, effectiveAttributes, { proficiency: sim.proficiency, thresholds: state.thresholds, secondBoosterAttr: sim.secondBoosterId ? null : (sim.secondBoosterAttr || null), secondBoosterAttrs: boosterById(sim.secondBoosterId)?.attrs || [] });
+        if (iv.state === 'com_efeito' && iv.rows.length) return `<div class="impacto" aria-label="Efeito do ímpeto, antes e depois">${iv.rows.map(r => `<div class="impacto-row"><span>${esc(ATTR_PT[r.attr] || r.attr)}</span><span>${r.before} → ${r.after}</span><b>+${r.delta}</b></div>`).join('')}</div>`;
+        if (iv.state === 'sem_efeito') return `<div class="impacto is-unknown">Ímpeto ${esc(iv.name || '')}: efeito a confirmar — ganho não somado, sem origem confirmada.</div>`;
+        return ''; })()}
       ${impetoOpen ? `<div class="impeto-sheet" role="dialog" aria-label="Selecionar ímpeto">
         <div class="sheet-handle" aria-hidden="true"><span></span></div>
         <h3>SELECIONAR ÍMPETO</h3>

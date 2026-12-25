@@ -737,7 +737,6 @@ body[data-pitch=horizontal] .pitch{background:repeating-linear-gradient(0deg,#1E
 .pitch-card-ph{display:grid;place-items:center;height:100%;font-weight:900;color:var(--brass);background:var(--sheet)}
 .pitch-card-ovr{position:absolute;left:3px;top:2px;display:flex;flex-direction:column;line-height:1;font-size:11px;font-weight:800;text-shadow:0 1px 4px #000}
 .pitch-card-ovr b{font-size:17px;color:#FFE45C}
-.pitch-alert{position:absolute;right:-2px;top:-2px;width:18px;height:18px;border-radius:50%!important;background:#E84C3D;color:#fff;font-weight:900;font-size:12px;display:grid;place-items:center}
 .pitch-slot.selected .pitch-card{outline:3px solid var(--brass)}
 .pitch-slot.out-of-pos .pitch-card{border-color:#E84C3D}
 .slot-name{font-size:11.5px;max-width:72px}

@@ -1,0 +1,15 @@
+/* .168 Fatia B1 do patch externo: carregar DEPOIS de app.css.
+   So classes usadas nesta fatia (selo por vaga + impeto antes->depois);
+   skeleton/meter/picker entram nas fatias deles. Sem important novo, sem blur. */
+:root{--fs-min:12px;--fs-body:16px}
+
+/* Impeto: antes -> depois */
+.impacto{padding:12px;border-radius:var(--r-card);background:var(--bg-surface);border:1px solid var(--accent-border)}
+.impacto-row{display:grid;grid-template-columns:1fr auto auto;gap:12px;min-height:32px;align-items:center;font-size:var(--fs-body);font-variant-numeric:tabular-nums}
+.impacto-row b{color:var(--good)}
+.impacto.is-unknown{border-style:dashed;font-size:var(--fs-min);color:var(--text-secondary)}
+
+/* Campo: um sinal por vaga (cor nunca e o unico canal: marca + texto) */
+.pitch-flag{position:absolute;right:-4px;top:-4px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:900 13px/1 system-ui;z-index:2}
+.pitch-flag[data-level="warn"]{background:var(--warn);color:var(--accent-ink)}
+.pitch-flag[data-level="bad"]{background:var(--bad);color:var(--accent-ink)}
