@@ -2357,3 +2357,30 @@ test('.161 modularização: home.js existe, app importa, Home fora do app', asyn
   assert.ok(read('sw.js').includes('js/ui/home.js'), 'home no SHELL do sw');
   assert.ok(versionConsistent());
 });
+
+// .162 correção: catalogo travado da .161. bindCatalogControls carregava
+// linha orfa do boot (settings/styleIdFromPt fora de escopo no modulo):
+// ReferenceError abortava boot() antes do fetch do catalogo. Teste EXECUTA
+// bind + render de busca com stubs de DOM, nao so le o fonte.
+test('.162 boot da Home executa: bind nao aborta e busca retorna carta', async () => {
+  const { initHome } = await import('../js/ui/home.js');
+  const el = () => ({ innerHTML: '', textContent: '', hidden: false, value: '', className: '',
+    classList: { toggle() {}, add() {}, remove() {} }, setAttribute() {}, addEventListener() {},
+    querySelectorAll: () => [], querySelector: () => null, focus() {} });
+  const els = {}; const $ = s => els[s] ??= el();
+  const state = { photos: {}, catalogRows: null, squadRows: [], packView: null,
+    catalogShown: 24, filter: 'all', settings: {}, thresholds: [], tacticalRules: null, currentView: 'catalogo' };
+  const home = initHome({ query: $, state,
+    cardHTML: c => `<div>${c.player_name}</div>`, visibleCards: () => [],
+    catalogCard: r => ({ card_id: r[0], player_name: r[1], position_main: 'SA', card_type: 'epic', overall_max_confirmed: 111 }),
+    squadCards: () => [], currentAssignment: () => ({ slots: [] }), currentManager: () => null,
+    styleName: () => '', loadCardDetail: async () => {}, setView() {},
+    getRenderSquad: () => () => {}, skeletonHTML: () => '', emptyState: () => '', reducedMotion: () => false });
+  home.bindCatalogControls(); // nao pode lancar: boot segue p/ fetch do catalogo
+  state.catalogRows = [['1', 'Lionel Messi'], ['2', 'Wayne Rooney']];
+  $('#search').value = 'Messi';
+  home.render();
+  assert.ok($('#cards').innerHTML.includes('Lionel Messi'), 'busca retorna a carta');
+  assert.ok(!$('#catalog-status').textContent.includes('Carregando'), 'catalogo pronto, sem trava');
+  assert.ok(versionConsistent());
+});

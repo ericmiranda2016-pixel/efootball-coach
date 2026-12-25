@@ -229,7 +229,10 @@ function bindCatalogControls() {
   });
   let timer; $('#search').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => { state.catalogShown = 24; state.packView = null; render(); }, 150); });
   $('#load-more').addEventListener('click', () => { state.catalogShown += 24; render(); });
-  if (!settings.managerStyleId) settings.managerStyleId = styleIdFromPt(settings.managerStyle) || 'long_ball_counter';
+  // .162: a linha de managerStyleId que vivia aqui era do boot do app.js
+  // (settings/styleIdFromPt fora de escopo neste modulo): ReferenceError
+  // abortava boot() antes do fetch do catalogo. O boot segue fazendo isso
+  // logo apos bindCatalogControls(), no app.js.
 }
 return { render, renderReadiness, bindCatalogControls };
 }
