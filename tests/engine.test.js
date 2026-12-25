@@ -1663,7 +1663,7 @@ test('.131 padroes uteis Eric: swipe, pull, skeleton, toast, stepper, speed dial
   assert.ok(app.includes('data-swipe-remove') && app.includes('data-swipe-compare'), 'acoes do swipe no elenco');
   assert.ok(app.includes('swipeAction('), 'gesto usa a regra pura');
   // Etapa 2/3/4: pull, skeleton, toast nao bloqueante
-  assert.ok(app.includes('pullRefresh(') && app.includes('ptr-slot'), 'pull to refresh minimalista .154');
+  assert.ok(read('js/ui/refresh.js').includes('pullRefresh(') && read('js/ui/refresh.js').includes('ptr-slot'), 'pull to refresh minimalista .154 (mora em refresh.js desde .158)');
   assert.ok(app.includes('skeleton') && css.includes('.skeleton'), 'skeleton catalogo/ficha');
   assert.ok(html.includes('id="toast"') && html.includes('role="status"'), 'toast acessivel');
   assert.ok(app.includes('showToast('), 'toast ligado (ficha salva)');
@@ -2008,11 +2008,11 @@ test('.148 reload vivo: bolinha+anel, todas as abas, centralizacao sobrevive', a
   assert.equal(util.pullProgress(-30), 0, 'puxada pra cima nao progride');
   assert.equal(util.pullProgress(NaN), 0, 'entrada invalida nao quebra');
   assert.ok(html.includes('ptr-slot') && html.includes('ptr-spinner'), 'slot+spinner .154 (bolinha aposentada)');
-  assert.ok(app.includes('pullProgress(') && app.includes("addEventListener('touchcancel'"), 'progresso no gesto + cancelamento tratado');
-  assert.ok(app.includes("slot.style.height"), 'slot abre com a puxada .154');
+  assert.ok(read('js/ui/refresh.js').includes('pullProgress(') && read('js/ui/refresh.js').includes("addEventListener('touchcancel'"), 'progresso no gesto + cancelamento tratado (refresh.js .158)');
+  assert.ok(read('js/ui/refresh.js').includes("slot.style.height"), 'slot abre com a puxada .154 (refresh.js .158)');
   assert.ok(!app.includes("currentView === 'catalogo' && window.scrollY"), 'pull nao e so do catalogo');
-  assert.ok(app.includes('.pitch,.ficha-page') && app.includes('#sheet-host') && app.includes('#compare-host'), 'fora de campinho/ficha/sheet/modal');
-  assert.ok(app.includes('navigator.vibrate?.(10)') && app.includes('is-refreshing'), 'vibra no limiar + estado girando');
+  assert.ok(read('js/ui/refresh.js').includes('.pitch,.ficha-page') && read('js/ui/refresh.js').includes('#sheet-host') && read('js/ui/refresh.js').includes('#compare-host'), 'fora de campinho/ficha/sheet/modal (refresh.js .158)');
+  assert.ok(read('js/ui/refresh.js').includes('navigator.vibrate?.(10)') && read('js/ui/refresh.js').includes('is-refreshing'), 'vibra no limiar + estado girando (refresh.js .158)');
   assert.ok(css.includes('.ptr-slot') && css.includes('@keyframes ptr-spin'), 'PTR minimalista .154');
   assert.ok(css.includes('prefers-reduced-motion:reduce') && css.includes('data-motion="reduzido"'), 'movimento reduzido sem giro');
   assert.ok(!/transition:[^}]*\b(width|height|top|left)\b/.test(layer), 'so transform/opacity');
@@ -2161,7 +2161,7 @@ test('.154 Pacote 3A: PTR minimalista, fonte unica, drag limpo, diag sem duplica
   assert.ok(!html.includes('pull-ball') && !html.includes('pull-label'), 'bolinha e pilula removidas');
   assert.ok(layer.includes('.ptr-slot') && layer.includes('height:0') && layer.includes('48px'), 'slot 0->48px');
   assert.ok(layer.includes('width:22px;height:22px') && layer.includes('border-top-color:var(--accent)'), 'spinner fino 22px');
-  assert.ok(app.includes('ptr-slot') && app.includes('pullRefresh('), 'gesto mantem limiar');
+  assert.ok(read('js/ui/refresh.js').includes('ptr-slot') && read('js/ui/refresh.js').includes('pullRefresh('), 'gesto mantem limiar (refresh.js .158)');
   assert.ok(app.includes('pageshow') && app.includes('updateCheckDue'), 'descoberta de atualizacao ao voltar');
   // 2 fonte unica: reler IndexedDB ao trocar de aba / voltar foco
   assert.ok(app.includes('refreshStateFromStorage'), 'releitura da fonte unica');
@@ -2291,5 +2291,20 @@ test('.157 prontidão estável: pending não publica número, loaded entra uma v
   assert.deepEqual(computeReadiness(input), loaded, 'mesma entrada, mesmo score');
   const app = read('js/app.js');
   assert.ok(app.includes('readinessPending'), 'Home trava prontidão até ficha dos titulares carregar');
+  assert.ok(versionConsistent());
+});
+
+// .158 Pacote 5 fatia 1: PTR mora em js/ui/refresh.js, sem ciclo com app.js
+test('.158 modularização: refresh.js existe, app importa, PTR fora do app', async () => {
+  const mod = await import('../js/ui/refresh.js');
+  assert.equal(typeof mod.initPullRefresh, 'function', 'interface minima initPullRefresh');
+  const app = read('js/app.js');
+  assert.ok(app.includes("from './ui/refresh.js'"), 'app.js importa refresh');
+  assert.ok(app.includes('initPullRefresh('), 'app.js inicializa');
+  assert.ok(!app.includes('pullBlocked') && !app.includes('ptr-slot'), 'PTR saiu do app.js');
+  const refresh = read('js/ui/refresh.js');
+  assert.ok(!refresh.includes("from '../app.js'") && !refresh.includes('from "./app.js"'), 'sem ciclo refresh->app');
+  assert.ok(refresh.includes('ptr-slot') && refresh.includes('pullRefresh'), 'comportamento preservado no modulo');
+  assert.ok(read('sw.js').includes('js/ui/refresh.js'), 'refresh no SHELL do sw');
   assert.ok(versionConsistent());
 });
