@@ -60,6 +60,43 @@ const skeletonHTML = (n = 4, label = 'Carregando…', kind = 'row') =>
     : '<div class="skeleton"><span class="pulse-dot"></span><i></i><i class="short"></i></div>'.repeat(n)}</div>`;
 // Trava o fundo com a ficha aberta: iOS ignora overflow:hidden no body,
 // entao fixa o body na posicao atual e restaura ao fechar.
+// .146 Carousel depth: carta no centro do rail cresce, bordas recuam
+// (scale/opacity/rotateY via --depth; rAF, passivo, interruptivel).
+function bindRailDepth(host) {
+  host.querySelectorAll('.rail').forEach(rail => {
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const mid = rail.getBoundingClientRect().left + rail.clientWidth / 2;
+      rail.querySelectorAll('.card').forEach(card => {
+        if (reducedMotion()) { card.style.removeProperty('--depth'); return; }
+        const r = card.getBoundingClientRect();
+        const d = Math.min(1, Math.abs(r.left + r.width / 2 - mid) / (rail.clientWidth / 2));
+        card.style.setProperty('--depth', (1 - d).toFixed(3));
+      });
+    };
+    rail.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    requestAnimationFrame(update);
+  });
+}
+// .146 Tilt: carta da ficha inclina no toque (max 7deg), volta ao soltar.
+function bindCardTilt(wrap) {
+  if (!wrap || reducedMotion()) return;
+  const card = wrap.querySelector('.ficha-card'); if (!card) return;
+  const move = e => {
+    const r = wrap.getBoundingClientRect(); if (!r.width || !r.height) return;
+    const x = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
+    const y = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
+    card.style.setProperty('--ry', (x * 7).toFixed(2) + 'deg');
+    card.style.setProperty('--rx', (-y * 7).toFixed(2) + 'deg');
+  };
+  const reset = () => { card.style.setProperty('--rx', '0deg'); card.style.setProperty('--ry', '0deg'); };
+  wrap.addEventListener('pointermove', move, { passive: true });
+  wrap.addEventListener('pointerdown', move, { passive: true });
+  wrap.addEventListener('pointerleave', reset);
+  wrap.addEventListener('pointerup', reset);
+  wrap.addEventListener('pointercancel', reset);
+}
 let lockedScrollY = null;
 function lockBodyScroll() {
   if (lockedScrollY != null) return;
@@ -171,12 +208,12 @@ function cardHTML(c, i) {
 const pilotByArtId = () => new Map(cards.map(c => [c.external_refs?.efhub_id, c]).filter(([k]) => k));
 const visibleCards = () => visiblePilotCards(cards, removedPilot);
 function catalogCard(row) { return pilotByArtId().get(row[0]) || rowToCard(row); }
-function rowHTML(c) {
+function rowHTML(c, i = 0) {
   const pos = esc(POS_PT[c.position_main] || c.position_main || '');
   const url = photos[c.card_id] || artUrl(c);
   const off = c.offensive_style_id ? styleName(c.offensive_style_id) : null;
   const def = c.defensive_style_id ? styleName(c.defensive_style_id) : null;
-  return `<button type="button" class="row-card" data-card="${esc(c.card_id)}" aria-label="Abrir detalhe de ${esc(c.player_name)}">
+  return `<button type="button" class="row-card" style="--i:${i}" data-card="${esc(c.card_id)}" aria-label="Abrir detalhe de ${esc(c.player_name)}">
     ${url ? `<img class="row-art" src="${esc(url)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : '<span class="row-art row-art-empty"></span>'}
     <span class="row-main"><strong>${esc(c.player_name)}</strong>
     <small>${pos} · ${esc(TYPE_PT[c.card_type] || c.card_type || '')}${c.club_or_nation ? ' · ' + esc(c.club_or_nation) : ''}</small>
@@ -211,6 +248,7 @@ function renderDiscovery() {
     packView = { label: 'Lote de ' + formatPackDate(p.date), rows: p.allRows };
     catalogShown = 48; render(); window.scrollTo({ top: 0 });
   }));
+  bindRailDepth(host);
 }
 function render() {
   const q = $('#search').value;
@@ -238,7 +276,7 @@ function render() {
         : `${total} carta(s) encontrada(s) — mostrando ${page.length}`;
     const asList = Boolean(q.trim());
     $('#cards').className = asList ? 'row-list search-list' : 'grid';
-    $('#cards').innerHTML = page.map((c, i) => asList ? rowHTML(c) : cardHTML(c, i)).join('') || '<p>Nenhuma carta encontrada. Confira a grafia do nome.</p>';
+    $('#cards').innerHTML = page.map((c, i) => asList ? rowHTML(c, i) : cardHTML(c, i)).join('') || '<p>Nenhuma carta encontrada. Confira a grafia do nome.</p>';
     $('#load-more').hidden = page.length >= total;
   }
   const added = squadRows.map(row => catalogCard(row));
@@ -709,7 +747,7 @@ function renderSimulator(c) {
       builds[c.card_id].list.splice(Number(b.dataset.buildDel), 1);
       await persistBuilds(); draw();
     }));
-    const cw=$('#ficha-card-wrap'); if(cw) cw.addEventListener('click',()=>cw.classList.toggle('zoom'));
+    const cw=$('#ficha-card-wrap'); if(cw) cw.addEventListener('click',()=>cw.classList.toggle('zoom')); bindCardTilt(cw);
     $('#sim-reset').addEventListener('click', () => { state.alloc = {}; msg = ''; draw(); });
     const sug = $('#sim-suggest');
     if (sug) sug.addEventListener('click', () => { state.alloc = suggestBuild(c); msg = 'Sugestão por regra aplicada ⓘ'; draw(); });
@@ -1627,7 +1665,7 @@ function renderPrintDraft() {
     ${d.reading ? `<p class="hint" role="status">${esc(d.status)}</p>` : ''}
     ${d.reading && d.progress ? `<div class="print-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${d.progress.pct}" aria-label="Progresso da leitura do print">
       <div class="print-progress-head"><b>${esc(d.progress.stage)}</b><span>${d.progress.pct}%</span></div>
-      <div class="print-progress-track"><i style="width:${d.progress.pct}%"></i></div>
+      <div class="print-progress-track"><i style="--pct:${d.progress.pct}"></i></div>
       <div class="bar-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
       ${d.progress.detail ? `<p class="hint">${esc(d.progress.detail)}</p>` : ''}
       ${d.progress.log?.length ? `<ol class="print-progress-log">${d.progress.log.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}
