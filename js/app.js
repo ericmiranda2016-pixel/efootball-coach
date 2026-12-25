@@ -15,7 +15,7 @@ import { matchPrintText, planPrintImport, pruneLineup, visiblePilotCards, parseP
 import { findBadgeGroups, voteBadgeGroups, badgeCropRects, yellowMask, whiteMask, WHITE_THRESHOLDS, YELLOW_THRESHOLDS, parseBadgeOcr, resolveBadgeVotes, missingStarterSlot, signatureFromPixels, matchPrintMemory } from '../engine/print-reader.js';
 import { TEAM_STYLES, styleNamePt, styleIdFromPt, findManager, managerProficiency, bestManagerStyle } from '../engine/managers.js';
 import { TYPE_PT, POS_PT, ATTR_PT, GROUPS, MINI, CAT_SHORT, SKILL_GROUPS, BASIC_BOOSTERS, DETAIL_ATTRS, VIEWS } from './textos.js';
-import { norm, esc, tier, initials, prettyVersion, fichaStatus, groupDiagAlerts, groupOpportunities, groupEmptySlotAlerts, attrCategoryMap, defaultSettings, armConfirm, fichaClearance, skillCategory, guardOnce, sanitizeFavorites, sanitizeBuilds, swipeAction, pullRefresh, pullProgress, printStep, speedDialVisible, odometerPlan, odometerValue, needsCardDetail, dropIsNoOp } from './util.js';
+import { norm, esc, tier, initials, prettyVersion, fichaStatus, groupDiagAlerts, groupOpportunities, groupEmptySlotAlerts, attrCategoryMap, defaultSettings, armConfirm, fichaClearance, skillCategory, guardOnce, sanitizeFavorites, sanitizeBuilds, swipeAction, pullRefresh, pullProgress, printStep, speedDialVisible, odometerPlan, odometerValue, needsCardDetail, dropIsNoOp, hasRealBuild } from './util.js';
 const $ = s => document.querySelector(s);
 // E7 (.127): salvar que falha aparece na tela, em qualquer aba/ficha.
 setStorageErrorHandler(text => {
@@ -887,7 +887,7 @@ async function openCompare() {
 
 // ---- Frente 4: escalação + coach explicável ----
 const withBuild = c => { const b = builds[c.card_id]?.list?.[0] || builds[c.card_id];
-  if (!b?.alloc || !c.base_attributes) return c;
+  if (!hasRealBuild(b?.alloc, allocationCost) || !c.base_attributes) return c; // .151 build vazia = sem build
   const eff = effectiveAttributes(c, b.alloc, { proficiency: 0, thresholds });
   return { ...c, base_attributes: Object.fromEntries(Object.entries(eff).map(([k,v]) => [k, v.effective])), _withBuild: true }; };
 const squadCards = () => {
@@ -2078,15 +2078,15 @@ function renderTools() {
       <span class="tool-pitch" aria-hidden="true">${'<i></i>'.repeat(11)}</span>
     </button>
     <div class="tool-grid">
-      <button type="button" class="tool-card" data-tool="comparar"><span class="tool-ico">👥</span><b>Comparar</b><small>${compareIds.length ? compareIds.length + ' carta(s) pronta(s)' : 'Escolha cartas na ficha'}</small></button>
-      <button type="button" class="tool-card" data-tool="habilidades"><span class="tool-ico">👟</span><b>Registro de habilidades</b><small>Habilidades pra treinar</small></button>
+      <button type="button" class="tool-card" data-tool="comparar"><span class="tool-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5S13.9 16 14.5 19"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.2.2 3.6 1.6 4 4"/></svg></span><b>Comparar</b><small>${compareIds.length ? compareIds.length + ' carta(s) pronta(s)' : 'Escolha cartas na ficha'}</small></button>
+      <button type="button" class="tool-card" data-tool="habilidades"><span class="tool-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16.5V8l6 3.5c2.4 1.4 5 2.3 8 2.8l4 .7v1.5z"/><path d="M6 19v-2.5M11 19v-2.5M16 19v-2.5M20.5 19V16.5"/></svg></span><b>Registro de habilidades</b><small>Habilidades pra treinar</small></button>
       <button type="button" class="tool-card" data-tool="pacotes"><span class="tool-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></span><b>Pacotes recentes</b><small>Lotes mais novos do catálogo</small></button>
-      <button type="button" class="tool-card" data-tool="elenco"><span class="tool-ico">♥</span><b>Meu elenco</b><small>${squadCards().length} cartas · ${favorites.length} favorita(s)</small></button>
+      <button type="button" class="tool-card" data-tool="elenco"><span class="tool-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.3-9-9C1.6 7.6 3.6 4.5 6.8 4.5c2 0 3.9 1.1 5.2 3 1.3-1.9 3.2-3 5.2-3 3.2 0 5.2 3.1 3.8 6.5-2 4.7-9 9-9 9z"/></svg></span><b>Meu elenco</b><small>${squadCards().length} cartas · ${favorites.length} favorita(s)</small></button>
     </div>
     <h3 class="tools-lib">Biblioteca</h3>
     <div class="tool-list">
-      <button type="button" data-tool="elenco"><span>★ Minhas Builds</span><b>${buildsCount} ›</b></button>
-      <button type="button" data-tool="elenco"><span>♥ Favoritas</span><b>${favorites.length} ›</b></button>
+      <button type="button" data-tool="elenco"><span class="tool-lib-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg> Minhas Builds</span><b>${buildsCount} ›</b></button>
+      <button type="button" data-tool="elenco"><span class="tool-lib-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.3-9-9C1.6 7.6 3.6 4.5 6.8 4.5c2 0 3.9 1.1 5.2 3 1.3-1.9 3.2-3 5.2-3 3.2 0 5.2 3.1 3.8 6.5-2 4.7-9 9-9 9z"/></svg> Favoritas</span><b>${favorites.length} ›</b></button>
     </div>
     <section class="skill-registry" id="skill-registry">
       <h3>Registro de habilidades</h3>
@@ -2101,7 +2101,7 @@ function renderTools() {
           <button type="button" data-skill-inc="${esc(name2)}" aria-label="Aumentar ${esc(name2)}">+</button></span></div>`).join('')}
       </div>`).join('')}
       <nav class="skill-cats" aria-label="Categorias de habilidade">
-        <button type="button" data-skill-cat="todos" class="${skillCat === 'todos' ? 'active' : ''}">👟 TODOS</button>
+        <button type="button" data-skill-cat="todos" class="${skillCat === 'todos' ? 'active' : ''}"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16.5V8l6 3.5c2.4 1.4 5 2.3 8 2.8l4 .7v1.5z"/><path d="M6 19v-2.5M11 19v-2.5M16 19v-2.5M20.5 19V16.5"/></svg> TODOS</button>
         ${SKILL_GROUPS.map(([id, name, ico]) => `<button type="button" data-skill-cat="${id}" class="${skillCat === id ? 'active' : ''}">${ico} ${name.toUpperCase()}</button>`).join('')}
       </nav>
     </section>`;

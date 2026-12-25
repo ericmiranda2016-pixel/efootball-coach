@@ -179,3 +179,11 @@ export function dropIsNoOp(orig, snapped, swapIdx) {
   if (!orig || !snapped) return false;
   return Math.abs(snapped.x - orig.x) <= 1.5 && Math.abs(snapped.y - orig.y) <= 1.5;
 }
+
+// .151 build salva vazia (0 pontos gastos) nao e build: tooltip lia
+// Lv1 sem treino (Rooney MAT 79/MLG 62). So gasto real conta; a build
+// vazia salva nao e apagada, so nao tratada como build na leitura.
+export function hasRealBuild(alloc, costFn) {
+  if (!alloc || typeof alloc !== 'object' || typeof costFn !== 'function') return false;
+  try { return costFn(alloc) > 0; } catch { return false; }
+}

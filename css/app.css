@@ -1455,3 +1455,12 @@ body[data-motion="reduzido"] #tabs button .dock-ico,
 body[data-motion="reduzido"] .btn,body[data-motion="reduzido"] label.btn{transition:none!important}
 body[data-motion="reduzido"] .btn:active,body[data-motion="reduzido"] label.btn:active,
 body[data-motion="reduzido"] #tabs button.active .dock-ico{transform:none!important}
+
+/* .151 correcao: x do Elenco fora da arte (overall impresso livre),
+   emoji fora de Ferramentas. Alvo de toque 44px mantido. */
+.squad-remove{top:auto;bottom:8px;right:8px;width:44px;height:44px;min-width:44px;min-height:44px;display:grid;place-items:center;padding:0}
+.squad-remove.armed{width:auto;padding:0 12px}
+.squad-cell .card-info{padding-right:56px}
+.tool-lib-ico{display:inline-flex;align-items:center;gap:8px;color:var(--brass)}
+.tool-lib-ico .ico{width:18px;height:18px;flex:none}
+.skill-cats button .ico{width:16px;height:16px;vertical-align:-3px}
