@@ -5,7 +5,8 @@ import { searchCatalog, rowToCard, addToSquad, removeFromSquad, inSquad } from '
 import { trending, recentPacks, formatPackDate } from '../engine/discovery.js';
 import { suggestBuild } from '../engine/roles.js';
 import { FORMATIONS, fitScore, assignBest, formationScore, evaluateFormations, coachAlerts, compatibility } from '../engine/coach.js';
-import { deriveZonePosition, clampPct, encodeLineup, decodeLineup, normalizeLineup, displayPositions, sanitizeSavedFormations } from '../engine/lineup.js';
+import { deriveZonePosition, clampPct, encodeLineup, decodeLineup, normalizeLineup, displayPositions, sanitizeSavedFormations, ZONE_RECTS, snapToZoneCenter, nearestSwapTarget } from '../engine/lineup.js';
+import { aptTier, overallAtPosition, autoAlloc, trainedAttrs, DROP_ALERT } from '../engine/position-rating.js';
 import { decodeBooster } from '../engine/boosters.js';
 import { deriveClubNationPack, deriveClubNationSlug, nationFor, nationForCard } from '../engine/club.js';
 import { squadDiagnosis, boosterGain } from '../engine/diagnosis.js';
@@ -904,58 +905,164 @@ async function saveLineup(prev) {
   await storage.put('lineup:v1', lineup);
 }
 
-// Arraste livre (proposta Gemini 22/12, adaptada): segurar 190ms arma o drag;
-// movimento antes disso é rolagem. Ao soltar, posição deriva da zona.
-function bindPitchDrag(pitchEl) {
+// .149 Prancheta flexivel: segurar 190ms (ou mover >8px) arma o arraste.
+// Carta fica onde o dedo pegou (offset de pegada preservado), fantasma na
+// origem, grade de zonas acende pela proficiencia REAL da carta (apt
+// LABO), tooltip "POS overall calculado", soltar sobre outra carta troca,
+// espaco livre mantem posicao com ima suave p/ centro da zona, cancelar
+// (pointercancel/Escape) restaura na hora sem salvar.
+// Coordenadas: o dedo move a posicao EXIBIDA (displayPositions); o salvo
+// recebe origem + delta, entao a fase com/sem bola nao vaza p/ o dado.
+let aptMap = null, aptPromise = null;
+function loadApt() {
+  if (aptMap) return Promise.resolve(aptMap);
+  if (!aptPromise) aptPromise = fetch('data/apt.json').then(r => r.json())
+    .then(j => aptMap = j.cards || {})
+    .catch(() => { aptPromise = null; return null; }); // sem apt: zona neutra, sem numero
+  return aptPromise;
+}
+const ratingCache = new Map();
+function dragRating(card, targetPos) {
+  const id = card?.catalog_id || card?.external_refs?.efhub_id;
+  const apt = id ? aptMap?.[id] : null;
+  const tier = aptTier(apt, targetPos);
+  if (!card?.base_attributes || !apt) return { tier, overall: null, drop: null };
+  const key = `${card.card_id}|${targetPos}|${card._withBuild ? 'build' : 'auto'}`;
+  if (ratingCache.has(key)) return ratingCache.get(key);
+  const base = DETAIL_ATTRS.map(k => card.base_attributes[k]);
+  const attrs = card._withBuild ? base
+    : trainedAttrs(base, autoAlloc(base, card.progression_points_total || 0, card.position_main));
+  const at = overallAtPosition({ attrs, height: card.height_cm, apt, target: targetPos });
+  const main = overallAtPosition({ attrs, height: card.height_cm, apt, target: card.position_main });
+  const out = { tier, overall: at?.overall ?? null,
+    drop: at && main ? main.overall - at.overall : null };
+  ratingCache.set(key, out);
+  return out;
+}
+function bindPitchDrag(pitchEl, assignment, disp) {
   if (!pitchEl) return;
+  ratingCache.clear(); // build pode ter mudado desde o ultimo render
   let drag = null;
+  const cleanup = () => {
+    pitchEl.querySelectorAll('.pitch-zones,.pitch-ghost,.drag-tip').forEach(el => el.remove());
+    pitchEl.querySelectorAll('.swap-target').forEach(el => el.classList.remove('swap-target'));
+    document.body.classList.remove('dragging');
+  };
   pitchEl.addEventListener('pointerdown', e => {
+    if (drag || e.button > 0) return; // toque duplo nao arma segundo arraste
     const slotEl = e.target.closest('[data-slot]');
-    if (!slotEl || e.button > 0) return;
+    if (!slotEl) return;
     const idx = Number(slotEl.dataset.slot);
-    drag = { idx, pointerId: e.pointerId, rect: pitchEl.getBoundingClientRect(),
-      startX: e.clientX, startY: e.clientY,
-      x: Number(slotEl.dataset.x), y: Number(slotEl.dataset.y), active: false,
-      timer: setTimeout(() => activateDrag(), 190) };
+    const slot = assignment.slots[idx];
+    if (!slot?.card) return; // vaga vazia: toque abre o seletor
+    const rect = pitchEl.getBoundingClientRect();
+    const startDisp = { x: disp[idx].x, y: disp[idx].y };
+    drag = { idx, pointerId: e.pointerId, rect, slotEl, card: slot.card,
+      startX: e.clientX, startY: e.clientY, startDisp,
+      orig: { x: slot.x, y: slot.y },
+      grabDX: ((e.clientX - rect.left) / rect.width) * 100 - startDisp.x,
+      grabDY: ((e.clientY - rect.top) / rect.height) * 100 - startDisp.y,
+      x: slot.x, y: slot.y, dispX: startDisp.x, dispY: startDisp.y,
+      swapIdx: null, active: false, timer: null };
+    drag.timer = setTimeout(() => activateDrag(), 190);
     function activateDrag() {
       if (!drag || drag.idx !== idx || drag.active) return;
       drag.active = true;
       try { slotEl.setPointerCapture(e.pointerId); } catch {}
       slotEl.classList.add('is-dragging'); document.body.classList.add('dragging');
+      try { slotEl.focus({ preventScroll: true }); } catch {} // Escape cancela
       navigator.vibrate?.(10);
+      // Fantasma na origem (posicao exibida de onde saiu)
+      const ghost = slotEl.cloneNode(true);
+      ghost.className = 'pitch-slot pitch-ghost'; ghost.removeAttribute('data-slot');
+      ghost.setAttribute('aria-hidden', 'true'); ghost.tabIndex = -1;
+      ghost.style.left = startDisp.x + '%'; ghost.style.top = startDisp.y + '%';
+      pitchEl.appendChild(ghost);
+      // Grade de zonas pela faixa real da carta; sem apt, neutra
+      const id = drag.card.catalog_id || drag.card.external_refs?.efhub_id;
+      const apt = id ? aptMap?.[id] : null;
+      const zones = document.createElement('div');
+      zones.className = 'pitch-zones'; zones.setAttribute('aria-hidden', 'true');
+      zones.innerHTML = ZONE_RECTS.map(z => {
+        const tier = aptTier(apt, z.pos);
+        return `<span class="pitch-zone tier-${tier || 'unknown'}" style="left:${z.x0}%;top:${z.y0}%;width:${z.x1 - z.x0}%;height:${z.y1 - z.y0}%"><i>${esc(POS_PT[z.pos] || z.pos)}</i></span>`;
+      }).join('');
+      pitchEl.appendChild(zones);
+      const tip = document.createElement('div');
+      tip.className = 'drag-tip'; tip.setAttribute('role', 'status');
+      tip.title = 'Overall calculado na posição (build salva ou automática, sem técnico/ímpeto)';
+      pitchEl.appendChild(tip);
+      drag.tip = tip;
+      updateTip();
     }
     drag.activate = activateDrag;
+    function updateTip() {
+      if (!drag?.tip) return;
+      const pos = deriveZonePosition(drag.x, drag.y);
+      const r = dragRating(drag.card, pos);
+      const label = POS_PT[pos] || pos;
+      drag.tip.innerHTML = r.overall == null
+        ? `${esc(label)} · a confirmar`
+        : `${esc(label)} <b>${r.overall}</b>${r.drop >= DROP_ALERT ? '<span class="drag-tip-alert">!</span>' : ''}`;
+      drag.tip.style.left = clampPct(drag.dispX, 14, 86) + '%';
+      drag.tip.style.top = clampPct(drag.dispY, 12, 96) + '%';
+      drag.tip.dataset.tier = r.tier || 'unknown';
+    }
+    drag.updateTip = updateTip;
   });
   pitchEl.addEventListener('pointermove', e => {
     if (!drag || e.pointerId !== drag.pointerId) return;
     if (!drag.active && Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 8) {
-      clearTimeout(drag.timer); drag.activate(); // carta nao rola a pagina: mover = arrastar
+      clearTimeout(drag.timer); drag.activate();
     }
     if (!drag.active) return;
     e.preventDefault();
-    drag.x = Number(clampPct(((e.clientX - drag.rect.left) / drag.rect.width) * 100, 8, 92).toFixed(1));
-    drag.y = Number(clampPct(((e.clientY - drag.rect.top) / drag.rect.height) * 100, 10, 88).toFixed(1));
-    const slotEl = pitchEl.querySelector(`[data-slot="${drag.idx}"]`);
-    if (slotEl) { slotEl.style.left = drag.x + '%'; slotEl.style.top = drag.y + '%'; }
+    const px = ((e.clientX - drag.rect.left) / drag.rect.width) * 100;
+    const py = ((e.clientY - drag.rect.top) / drag.rect.height) * 100;
+    drag.dispX = Number(clampPct(px - drag.grabDX, 8, 92).toFixed(1));
+    drag.dispY = Number(clampPct(py - drag.grabDY, 10, 88).toFixed(1));
+    drag.x = Number(clampPct(drag.orig.x + (drag.dispX - drag.startDisp.x), 8, 92).toFixed(1));
+    drag.y = Number(clampPct(drag.orig.y + (drag.dispY - drag.startDisp.y), 10, 88).toFixed(1));
+    drag.slotEl.style.left = drag.dispX + '%';
+    drag.slotEl.style.top = drag.dispY + '%';
+    drag.swapIdx = nearestSwapTarget(disp, drag.idx, drag.dispX, drag.dispY);
+    pitchEl.querySelectorAll('.pitch-slot[data-slot]').forEach(el =>
+      el.classList.toggle('swap-target', Number(el.dataset.slot) === drag.swapIdx));
+    drag.updateTip();
   }, { passive: false });
   const finish = async commit => {
     if (!drag) return;
     clearTimeout(drag.timer);
-    const { idx, x, y, active } = drag;document.body.classList.remove('dragging');
-    drag = null;
-    if (active && commit) {
-      const prev = structuredClone({ formation: lineup.formation, slots: lineup.slots });
-      lineup.slots[idx] = { ...lineup.slots[idx], x, y, pos: deriveZonePosition(x, y) };
-      lineup.formation = 'custom';
-      lineup.customSlots = structuredClone(lineup.slots);
-      lineup.prev = prev;
-      selectedSlot = idx;
-      justDragged = true; setTimeout(() => { justDragged = false; }, 350);
-      await saveLineup(); renderLineup();
+    const d = drag; drag = null;
+    cleanup();
+    d.slotEl.classList.remove('is-dragging');
+    if (!d.active) return;
+    justDragged = true; setTimeout(() => { justDragged = false; }, 350);
+    if (!commit) { // cancelar restaura visual na hora, sem salvar
+      d.slotEl.style.left = d.startDisp.x + '%';
+      d.slotEl.style.top = d.startDisp.y + '%';
+      return;
     }
+    const prev = structuredClone({ formation: lineup.formation, slots: lineup.slots });
+    if (d.swapIdx != null && d.swapIdx !== d.idx) {
+      const a = lineup.slots[d.idx], b = lineup.slots[d.swapIdx];
+      lineup.slots[d.idx] = { ...a, x: b.x, y: b.y, pos: b.pos };
+      lineup.slots[d.swapIdx] = { ...b, x: a.x, y: a.y, pos: a.pos };
+      selectedSlot = d.swapIdx;
+    } else {
+      const snapped = snapToZoneCenter(d.x, d.y);
+      lineup.slots[d.idx] = { ...lineup.slots[d.idx], x: snapped.x, y: snapped.y,
+        pos: deriveZonePosition(snapped.x, snapped.y) };
+      selectedSlot = d.idx;
+    }
+    lineup.formation = 'custom';
+    lineup.customSlots = structuredClone(lineup.slots);
+    lineup.prev = prev;
+    await saveLineup(); renderLineup();
   };
-  pitchEl.addEventListener('pointerup', () => finish(true));
-  pitchEl.addEventListener('pointercancel', () => finish(false));
+  pitchEl.addEventListener('pointerup', e => { if (drag && e.pointerId === drag.pointerId) finish(true); });
+  pitchEl.addEventListener('pointercancel', e => { if (drag && e.pointerId === drag.pointerId) finish(false); });
+  pitchEl.addEventListener('keydown', e => { if (e.key === 'Escape' && drag?.active) finish(false); });
 }
 function applyTheme(theme) { document.body.dataset.theme = ({gramado:'liquid',prancheta:'liquid',giz:'ardosia'})[theme] || theme || 'liquid'; document.body.dataset.density = settings.density || 'confortavel'; document.body.dataset.text = settings.textSize || 'normal'; document.body.dataset.motion = settings.motion || 'normal'; document.body.dataset.logo = settings.logo || 'completa'; document.body.dataset.pitch = settings.pitchPattern || 'vertical'; document.body.dataset.pin = settings.pinStyle || 'overall'; }
 let squadDetailsLoaded = false;
@@ -1009,7 +1116,7 @@ function renderLineup() {
     const url = s.card ? (photos[s.card.card_id] || artUrl(s.card)) : null;
     const posPt = esc(POS_PT[s.pos] || s.pos);
     return `<button type="button" class="pitch-slot${selectedSlot === s.i ? ' selected' : ''}${s.fit && !s.fit.natural ? ' out-of-pos' : ''}"
-      style="left:${disp[s.i].x.toFixed(1)}%;top:${disp[s.i].y.toFixed(1)}%" data-slot="${s.i}" data-x="${s.x}" data-y="${s.y}"
+      style="left:${disp[s.i].x.toFixed(1)}%;top:${disp[s.i].y.toFixed(1)}%" data-slot="${s.i}" data-x="${disp[s.i].x.toFixed(1)}" data-y="${disp[s.i].y.toFixed(1)}"
       aria-label="${posPt}: ${s.card ? esc(s.card.player_name) : 'vaga vazia'}">
       ${s.card ? `<span class="pitch-card">${url ? `<img src="${esc(url)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : `<span class="pitch-card-ph">${esc(initials(s.card.player_name))}</span>`}
         <span class="pitch-card-ovr">${posPt}<b>${s.card.overall_max_confirmed ?? '—'}</b></span>
@@ -1023,7 +1130,7 @@ function renderLineup() {
   host.innerHTML = `
     <div class="team-head"><div><h2>Meu elenco</h2><p>${lineup.formation === 'custom' ? 'Personalizada' : lineup.formation} · ${esc(settings.managerStyle)} <span aria-hidden="true">⌄</span></p></div>
     <span class="team-score" title="Média de encaixe dos titulares">Encaixe ${coachEmpty ? '—' : score + '/100'}</span></div>
-    <p class="rail-sub">Segure e arraste uma carta para montar sua formação livre. Toque num titular e depois num reserva para trocar.</p>
+    <p class="rail-sub">Segure e arraste: <b>verde forte</b> = proficiente, <b>verde fraco</b> = adaptado, apagado = fora de posição. O número ao arrastar é <b>overall calculado</b> (build salva ou automática, sem técnico/ímpeto). Solte sobre outra carta para trocar.</p>
     <div class="formation-chips" role="group" aria-label="Formação">
       ${(lineup.formation === 'custom' || lineup.customSlots) ? `<button type="button" data-formation="custom" class="${lineup.formation === 'custom' ? 'active' : ''}">Personalizada</button>` : ''}
       ${Object.keys(FORMATIONS).map(f => `<button type="button" data-formation="${f}" class="${f === lineup.formation ? 'active' : ''}">${f}</button>`).join('')}
@@ -1210,7 +1317,7 @@ function renderLineup() {
     coachMemory = recordOutcome(coachMemory, b.dataset.coachId, b.dataset.coachOutcome);
     await storage.put('coach-memory:v1', coachMemory); renderLineup();
   }));
-  bindPitchDrag(host.querySelector('.pitch'));
+  loadApt(); bindPitchDrag(host.querySelector('.pitch'), assignment, disp);
   animateOdometer(host.querySelector('[data-odometer="team"]'), prevTeamOverall, teamOverall);
   animateOdometer(host.querySelector('[data-odometer="score"]'), prevTeamScore, score);
   prevTeamOverall = teamOverall; prevTeamScore = score;

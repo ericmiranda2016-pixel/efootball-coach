@@ -1330,3 +1330,32 @@ html{--chamfer:12px;--chamfer-sm:8px}
 body[data-motion="reduzido"] #pull-indicator{transition:none!important}
 body[data-motion="reduzido"] #pull-indicator.is-refreshing .pull-ball{animation:none!important}
 body[data-motion="reduzido"] .pull-ball{transform:none!important}
+
+/* .149 prancheta flexivel (Eric aprovou 25/12): grade de zonas de
+   proficiencia em vidro Liquid Premium (verde forte=fit, fraco=sub,
+   apagado=sem cor, neutro=sem apt), fantasma na origem, tooltip
+   "POS overall calculado", alvo de troca em latao. Identidade propria,
+   sem copiar grade/arte do concorrente. So transform/opacity. */
+.pitch-zones{position:absolute;inset:0;z-index:2;pointer-events:none}
+.pitch-zone{position:absolute;box-sizing:border-box;border:1px solid rgba(255,255,255,.14);display:grid;place-items:center;transition:opacity .18s ease}
+.pitch-zone i{font-style:normal;font-size:11px;font-weight:900;letter-spacing:.04em;color:rgba(245,240,225,.92);text-shadow:0 1px 4px rgba(0,0,0,.75);background:rgba(11,13,16,.38);padding:1px 7px;border-radius:999px}
+.pitch-zone.tier-fit{background:rgba(46,204,113,.52)}
+.pitch-zone.tier-sub{background:rgba(46,204,113,.26)}
+.pitch-zone.tier-none{background:rgba(11,13,16,.42)}
+.pitch-zone.tier-unknown{background:rgba(255,255,255,.07)}
+.pitch-slot{z-index:3}
+.pitch-slot.is-dragging{z-index:6}
+.pitch-ghost{z-index:3;opacity:.42;pointer-events:none;filter:saturate(.55)}
+.pitch-slot.swap-target .pitch-card,.pitch-slot.swap-target .pitch-empty{outline:3px solid #c9a86a;outline-offset:2px;transform:scale(1.08)}
+.pitch-slot .pitch-card,.pitch-slot .pitch-empty{transition:transform .16s ease,opacity .16s ease}
+.drag-tip{position:absolute;z-index:7;transform:translate(-50%,-135%);pointer-events:none;white-space:nowrap;background:rgba(11,13,16,.88);border:1px solid rgba(201,168,106,.65);color:#f5f0e1;border-radius:999px;padding:5px 12px;font-size:14px;font-weight:800;box-shadow:0 10px 24px rgba(0,0,0,.5);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.drag-tip b{color:#ffe45c;font-size:16px}
+.drag-tip[data-tier="fit"]{border-color:rgba(46,204,113,.8)}
+.drag-tip[data-tier="none"]{border-color:rgba(232,76,61,.8)}
+.drag-tip-alert{display:inline-grid;place-items:center;width:18px;height:18px;margin-left:6px;border-radius:50%;background:#e84c3d;color:#fff;font-size:12px;font-weight:900;vertical-align:-3px}
+@media (prefers-reduced-motion:reduce){
+  .pitch-zone,.pitch-slot .pitch-card,.pitch-slot .pitch-empty{transition:none!important}
+  .pitch-slot.swap-target .pitch-card,.pitch-slot.swap-target .pitch-empty{transform:none!important}
+}
+body[data-motion="reduzido"] .pitch-zone,body[data-motion="reduzido"] .pitch-slot .pitch-card,body[data-motion="reduzido"] .pitch-slot .pitch-empty{transition:none!important}
+body[data-motion="reduzido"] .pitch-slot.swap-target .pitch-card,body[data-motion="reduzido"] .pitch-slot.swap-target .pitch-empty{transform:none!important}

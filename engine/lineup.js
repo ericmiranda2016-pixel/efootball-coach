@@ -102,3 +102,48 @@ export function sanitizeSavedFormations(list, formations) {
   }
   return out;
 }
+
+// .149 Prancheta: retangulos das zonas de deriveZonePosition (mesmos
+// limiares), para acender a grade de proficiencia ao arrastar. cx/cy =
+// centro da zona ja limitado a faixa dos pinos (x 8-92, y 10-88).
+export const ZONE_RECTS = [
+  { pos:'LWF', x0:0, x1:30, y0:0, y1:18, cx:15, cy:10 },
+  { pos:'CF', x0:30, x1:70, y0:0, y1:18, cx:50, cy:10 },
+  { pos:'RWF', x0:70, x1:100, y0:0, y1:18, cx:85, cy:10 },
+  { pos:'LWF', x0:0, x1:30, y0:18, y1:28, cx:15, cy:23 },
+  { pos:'SS', x0:30, x1:70, y0:18, y1:28, cx:50, cy:23 },
+  { pos:'RWF', x0:70, x1:100, y0:18, y1:28, cx:85, cy:23 },
+  { pos:'LWF', x0:0, x1:24, y0:28, y1:42, cx:12, cy:35 },
+  { pos:'AMF', x0:24, x1:76, y0:28, y1:42, cx:50, cy:35 },
+  { pos:'RWF', x0:76, x1:100, y0:28, y1:42, cx:88, cy:35 },
+  { pos:'LMF', x0:0, x1:22, y0:42, y1:68, cx:11, cy:55 },
+  { pos:'CMF', x0:22, x1:78, y0:42, y1:56, cx:50, cy:49 },
+  { pos:'RMF', x0:78, x1:100, y0:42, y1:68, cx:89, cy:55 },
+  { pos:'DMF', x0:22, x1:78, y0:56, y1:68, cx:50, cy:62 },
+  { pos:'LB', x0:0, x1:26, y0:68, y1:88, cx:13, cy:78 },
+  { pos:'CB', x0:26, x1:74, y0:68, y1:88, cx:50, cy:78 },
+  { pos:'RB', x0:74, x1:100, y0:68, y1:88, cx:87, cy:78 },
+  { pos:'GK', x0:0, x1:100, y0:88, y1:100, cx:50, cy:88 },
+];
+// Ima suave: perto do centro de uma zona (raio 4% do campo), encaixa
+// no centro; longe, posicao livre fica onde soltou. Nao prende.
+export function snapToZoneCenter(x, y, radius = 4) {
+  let best = null;
+  for (const z of ZONE_RECTS) {
+    const d = Math.hypot(x - z.cx, y - z.cy);
+    if (d <= radius && (!best || d < best.d)) best = { d, x: z.cx, y: z.cy };
+  }
+  return best ? { x: best.x, y: best.y } : { x, y };
+}
+// Troca ao soltar sobre outra carta: alvo e o pino mais proximo dentro
+// do raio de 9% do campo (pinos exibidos distam >=13,5% em y e >=17,5%
+// em x, entao 9% nao alcanca dois alvos nem troca sem querer).
+export function nearestSwapTarget(points, selfIdx, x, y, radius = 9) {
+  let best = null;
+  points.forEach((p, i) => {
+    if (i === selfIdx || !p) return;
+    const d = Math.hypot(x - p.x, y - p.y);
+    if (d <= radius && (!best || d < best.d)) best = { d, i };
+  });
+  return best ? best.i : null;
+}
