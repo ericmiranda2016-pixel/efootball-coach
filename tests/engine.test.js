@@ -1101,7 +1101,7 @@ test('.109 remover do elenco + importar print do time (titulares e reservas)', (
   const pruned = pruneLineup(lineup, ['a']);
   assert.equal(pruned.slots[0].cardId, null);
   assert.equal(pruned.slots[1].cardId, 'b');
-  const app = read('js/app.js'), html = read('index.html'), sw = read('sw.js'), storage = read('engine/storage.js');
+  const app = read('js/app.js') + read('js/ui/elenco.js') /* .160 elenco fora do app */, html = read('index.html'), sw = read('sw.js'), storage = read('engine/storage.js');
   assert.ok(html.includes('print-import') && html.includes('Importar print do time'));
   assert.ok(app.includes('squad:removed') && app.includes('data-remove-squad'));
   assert.ok(app.includes('matchPrintText') && app.includes('planPrintImport'));
@@ -1136,7 +1136,7 @@ test('.110 print real sem nomes: recorte posicao+overall vira vagas com candidat
   assert.ok(slots[0].candidates.some(r => r[1] === 'Kylian Mbappé'));
   assert.ok(!slots[0].candidates.some(r => r[1] === 'Fraco'), 'overall longe nao entra');
   assert.ok(slots[10].candidates.every(r => r[2] === 'GK'), 'vaga de goleiro so goleiro');
-  const app = read('js/app.js'), sw = read('sw.js');
+  const app = read('js/app.js') + read('js/ui/elenco.js') /* .160 elenco fora do app */, sw = read('sw.js');
   assert.ok(app.includes('parsePosOverallPairs') && app.includes('matchPosOverallSlots'));
   assert.ok(app.includes('tessedit_pageseg_mode'), 'OCR esparso nos recortes');
   assert.ok(!app.includes('1600 / bmp.width'), 'nao reduz mais o print');
@@ -1163,7 +1163,7 @@ test('.111 OCR aparelho zero: parser tolera colado/invertido e diagnostico visiv
   const diag = formatOcrDiagnostic({version:'2026-12-23.111',width:2532,height:1170,
     passes:[{label:'campo mascara',pairs:11,raw:'CA107 SA108'}],pairs:23,error:''});
   assert.ok(diag.includes('.111') && diag.includes('2532×1170') && diag.includes('CA107'));
-  const app = read('js/app.js'), sw = read('sw.js');
+  const app = read('js/app.js') + read('js/ui/elenco.js') /* .160 elenco fora do app */, sw = read('sw.js');
   assert.ok(app.includes('pairOcrWords') && app.includes('formatOcrDiagnostic'));
   assert.ok(app.includes('badgeMaskCanvas'), 'mascara branco/amarelo do selo');
   assert.ok(app.includes('benchCellCrops'), 'recorte por carta das reservas');
@@ -1219,7 +1219,7 @@ test('.112 leitor por selo: deteccao, votacao, duvida, memoria de confirmacoes',
   const mem = [{ sig: sigA, cardId: 'card-1' }];
   assert.equal(matchPrintMemory(sigB, mem)?.cardId, 'card-1');
   assert.equal(matchPrintMemory(sigC, mem), null);
-  const app = read('js/app.js'), sw = read('sw.js'), storage = read('engine/storage.js');
+  const app = read('js/app.js') + read('js/ui/elenco.js') /* .160 elenco fora do app */, sw = read('sw.js'), storage = read('engine/storage.js');
   assert.ok(app.includes('findBadgeGroups') && app.includes('print-memory:v1'));
   assert.ok(app.includes('data-print-pos'), 'trocar posicao lida com um toque');
   assert.ok(storage.includes('print-memory:v1'), 'backup aceita memoria do print');
@@ -1272,7 +1272,7 @@ test('.115 E2/E3/E5/E6/E7: posicao votada, vaga mantida, textos, banco 1 toque, 
   assert.equal(v.pos, 'CF'); assert.equal(v.overall, 107);
   const v2 = resolveBadgeVotes([{ pos: null, overall: 101 }]);
   assert.equal(v2.pos, null); assert.equal(v2.overall, 101);
-  const app = read('js/app.js');
+  const app = read('js/app.js') + read('js/ui/elenco.js') /* .160 elenco fora do app */;
   assert.ok(app.includes('escolha a posição'), 'vaga sem posicao pede escolha, nao some');
   assert.ok(app.includes('WHITE_THRESHOLDS'), 'posicao votada entre limiares do branco');
   // E5/E6: glossario fora do app.js, importado como modulo
@@ -1298,7 +1298,7 @@ test('.116 E5/E6/E7: util modulo, tokens em uso, candidato ja escolhido fora', a
   assert.equal(util.tier(93), '90'); assert.equal(util.tier(85), '80');
   assert.equal(util.tier(59), 'low');
   assert.equal(util.initials('Rui Costa'), 'RC');
-  const app = read('js/app.js');
+  const app = read('js/app.js') + read('js/ui/elenco.js') /* .160 elenco fora do app */;
   assert.ok(app.includes("from './util.js'") && !app.includes('const esc ='), 'app importa util, sem duplicar');
   assert.ok(read('sw.js').includes('js/util.js'), 'util no shell offline');
   // E6: tokens definidos E usados, sem mudar o visual (44px / 28px)
@@ -1507,7 +1507,7 @@ test('.126 E7: empate de posicao no selo nao escolhe em silencio', async () => {
   const rows = [['1', 'Atacante Um', 'CF', 'epic', 107], ['2', 'Segundo Um', 'SS', 'epic', 107]];
   const [slot] = matchPosOverallSlots(rows, [{ pos: null, overall: 107, posDoubt: ['CF', 'SS'] }]);
   assert.deepEqual(slot.posDoubt, ['CF', 'SS']);
-  const app = read('js/app.js');
+  const app = read('js/app.js') + read('js/ui/elenco.js') /* .160 elenco fora do app */;
   assert.ok(app.includes('posDoubt'), 'conferencia mostra a duvida de posicao');
   // leitura nao para na 2a com posicao empatada: 3o limiar desempata
   assert.ok(app.includes('!resolved.posDoubt.length'), 'sem parada com posicao em duvida');
@@ -1570,7 +1570,7 @@ test('.129 pacote Eric: ficha sem esconder, habilidade com icone, print por etap
   assert.ok(u.fichaClearance(140) >= 164);
   assert.equal(u.fichaClearance(0), 32, 'sem barra (aba Habilidades) respiro curto');
   assert.equal(u.fichaClearance(null), 32);
-  const app = read('js/app.js');
+  const app = read('js/app.js') + read('js/ui/elenco.js') /* .160 elenco fora do app */;
   assert.ok(app.includes('syncFichaClearance'), 'app mede e aplica o respiro');
   assert.ok(app.includes('offsetHeight'), 'mede a barra real, nao chute fixo');
   assert.ok(!app.includes("fb.style.paddingBottom = cat ? '330px' : '220px'"), 'sem respiro fixo que a fonte grande estoura');
@@ -1658,7 +1658,7 @@ test('.131 padroes uteis Eric: swipe, pull, skeleton, toast, stepper, speed dial
   assert.equal(u.printStep({ reading: false, items: [{ row: null }] }), 1);
   assert.equal(u.printStep({ reading: false, items: [{ row: ['1'] }] }), 1, 'conferir antes de salvar');
   assert.equal(u.printStep(null), 0);
-  const app = read('js/app.js'), css = read('css/app.css'), html = read('index.html');
+  const app = read('js/app.js') + read('js/ui/elenco.js') /* .160 elenco fora do app */, css = read('css/app.css'), html = read('index.html');
   // Etapa 1 ligada sem apagar sem confirmacao (2o toque continua valendo)
   assert.ok(app.includes('data-swipe-remove') && app.includes('data-swipe-compare'), 'acoes do swipe no elenco');
   assert.ok(app.includes('swipeAction('), 'gesto usa a regra pura');
@@ -1689,7 +1689,7 @@ test('.132 motion mensuravel + FAB some com ficha aberta', async () => {
   assert.equal(u.speedDialVisible('elenco', false), true);
   assert.equal(u.speedDialVisible('elenco', true), false, 'ficha/sheet aberta esconde FAB');
   assert.equal(u.speedDialVisible('catalogo', false), false);
-  const app = read('js/app.js'), css = read('css/app.css');
+  const app = read('js/app.js') + read('js/ui/elenco.js') /* .160 elenco fora do app */, css = read('css/app.css');
   assert.ok(app.includes('speedDialVisible('), 'sync usa regra pura');
   assert.ok(app.includes("syncSpeedDial()"), 'sincroniza ao abrir/fechar sheet');
   // Timing UI <300ms nas microanimacoes publicadas; loops de loading fora.
@@ -1739,7 +1739,7 @@ test('.134 animacoes nomeadas: drag lift, odometer, checkmark draw, swipe confer
   assert.equal(u.odometerValue(739, 746, 1), 746);
   assert.equal(u.odometerValue(739, 746, 2), 746, 'progresso alem do fim trava no final');
   assert.ok(u.odometerValue(746, 739, .5) < 746 && u.odometerValue(746, 739, .5) > 739, 'desce monotono');
-  const app = read('js/app.js'), css = read('css/app.css');
+  const app = read('js/app.js') + read('js/ui/elenco.js') /* .160 elenco fora do app */, css = read('css/app.css');
   // Drag lift: levanta o card interno, posicao segue o dedo sem transicao.
   assert.ok(css.includes('.pitch-slot.is-dragging .pitch-card'), 'drag lift no card da escalacao');
   assert.ok(/\.pitch-card\{[^}]*transition:transform/.test(css), 'lift interruptivel via transition');
@@ -1865,7 +1865,7 @@ test('.137 redesign Eric: topo enxuto, busca glass expansivel, ficha so dado/tec
 });
 
 test('.139 sem botao Trocar tecnico no Coach abaixo do campo (so rostinho)', () => {
-  const app = read('js/app.js');
+  const app = read('js/app.js') + read('js/ui/elenco.js') /* .160 elenco fora do app */;
   // Unicos pontos de trocar tecnico: rostinho da barra do Time e da ficha.
   assert.ok(app.includes('id="team-bar-mgr"') && app.includes("$('#team-bar-mgr')"), 'rostinho barra Time abre camada');
   assert.ok(app.includes('id="ficha-mgr-face"'), 'rostinho ficha mantido');
@@ -1880,13 +1880,13 @@ test('.139 sem botao Trocar tecnico no Coach abaixo do campo (so rostinho)', () 
 });
 
 test('.140 confirmacao print enxuta profissional + previa 2 direcoes', () => {
-  const app = read('js/app.js'); const css = read('css/app.css');
+  const app = read('js/app.js') + read('js/ui/elenco.js') /* .160 elenco fora do app */; const css = read('css/app.css');
   assert.ok(app.includes("parts.push(`✓ ${sum.chosen}`)") && !app.includes('Resumo da leitura:'), 'resumo 1 linha chips');
   assert.ok(app.includes('<details class="print-diagnostic"><summary>Diagnóstico</summary>'), 'diagnostico fechado padrao');
   assert.ok(!app.includes('no print não tem nome'), 'sem texto repetido');
   assert.ok(app.includes('print-face-chip') && app.includes('print-slot-head'), 'chip rosto + vaga compacta');
   assert.ok(css.includes('.print-cands{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr))'), 'candidatos grade sem corte');
-  assert.ok(app.includes('printDraft) dial.hidden = true') || app.includes('!!printDraft'), 'sem + cobrindo confirmacao');
+  assert.ok(app.includes('printDraft) dial.hidden = true') || app.includes('!!state.printDraft') /* .160 state injetado */, 'sem + cobrindo confirmacao');
   const prev = read('preview/direcoes-drasticas.html');
   assert.ok(prev.includes('Arena Broadcast') && prev.includes('Liquid Premium'), '2 direcoes');
   assert.ok(prev.includes('data-screen="ficha"') && prev.includes('data-screen="confirmacao"'), 'ficha+confirmacao');
@@ -1968,7 +1968,7 @@ test('.145 responsivo fluido: sheet vidro, ERRO agrupado, coach vazio honesto, s
   assert.ok(versionConsistent());
 });
 test('.146 staggering+carousel depth+tilt+liquid fill (Eric aprovou)', () => {
-  const app = read('js/app.js'), css = read('css/app.css');
+  const app = read('js/app.js') + read('js/ui/elenco.js') /* .160 elenco fora do app */, css = read('css/app.css');
   const layer = css.slice(css.indexOf('/* .146'));
   assert.ok(layer.includes('animation-delay:calc(min(var(--i,0),12)*28ms)'), 'staggering entrada listas teto 12');
   assert.ok(layer.includes('.rail{perspective:') && app.includes('bindRailDepth'), 'carousel depth destaques');
@@ -2322,5 +2322,21 @@ test('.159 modularização: ferramentas.js existe, app importa, aba fora do app'
   assert.ok(tools.includes('skill-registry') && tools.includes('version-seal') && tools.includes('tool-hero'), 'comportamento preservado no modulo');
   assert.ok(tools.includes("from '../util.js'") && tools.includes('esc('), 'esc() nas interpolacoes movidas');
   assert.ok(read('sw.js').includes('js/ui/ferramentas.js'), 'ferramentas no SHELL do sw');
+  assert.ok(versionConsistent());
+});
+
+// .160 Pacote 5 fatia 3: aba Elenco mora em js/ui/elenco.js
+test('.160 modularização: elenco.js existe, app importa, aba fora do app', async () => {
+  const mod = await import('../js/ui/elenco.js');
+  assert.equal(typeof mod.initElenco, 'function', 'interface minima initElenco');
+  const app = read('js/app.js');
+  assert.ok(app.includes("from './ui/elenco.js'"), 'app.js importa elenco');
+  assert.ok(app.includes('initElenco('), 'app.js inicializa');
+  assert.ok(!app.includes('data-squad-cell') && !app.includes('speed-dial-main') && !app.includes('ocrPrint'), 'aba Elenco saiu do app.js');
+  const elenco = read('js/ui/elenco.js');
+  assert.ok(!elenco.includes("from '../app.js'") && !elenco.includes('from "./app.js"'), 'sem ciclo elenco->app');
+  assert.ok(elenco.includes('data-squad-cell') && elenco.includes('empty-elenco') && elenco.includes('swipeAction') && elenco.includes('speedDialVisible') && elenco.includes('ocrPrint'), 'comportamento preservado no modulo');
+  assert.ok(elenco.includes("from '../util.js'") && elenco.includes('esc('), 'esc() nas interpolacoes movidas');
+  assert.ok(read('sw.js').includes('js/ui/elenco.js'), 'elenco no SHELL do sw');
   assert.ok(versionConsistent());
 });
