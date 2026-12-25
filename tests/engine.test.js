@@ -1023,7 +1023,7 @@ test('.106 coach-ai: pasta contexto + prioridade gatilho aplicar memoria', () =>
   const p2 = prioritize(diag, { memory: mem });
   assert.ok(p2.find(x=>x.id==='out_of_position_drop').score < p[0].score);
   const app = read('js/app.js');
-  assert.ok(app.includes('Prioridade nº 1') && app.includes('coach-memory:v1'));
+  assert.ok(app.includes('Próxima melhoria') && app.includes('coach-memory:v1')); // .154 card unico
 });
 
 test('.107 prioridade: nome proprio, sem Depois duplicado, elo fraco no topo', () => {
@@ -1663,7 +1663,7 @@ test('.131 padroes uteis Eric: swipe, pull, skeleton, toast, stepper, speed dial
   assert.ok(app.includes('data-swipe-remove') && app.includes('data-swipe-compare'), 'acoes do swipe no elenco');
   assert.ok(app.includes('swipeAction('), 'gesto usa a regra pura');
   // Etapa 2/3/4: pull, skeleton, toast nao bloqueante
-  assert.ok(app.includes('pullRefresh(') && app.includes('pull-indicator'), 'pull to refresh no catalogo');
+  assert.ok(app.includes('pullRefresh(') && app.includes('ptr-slot'), 'pull to refresh minimalista .154');
   assert.ok(app.includes('skeleton') && css.includes('.skeleton'), 'skeleton catalogo/ficha');
   assert.ok(html.includes('id="toast"') && html.includes('role="status"'), 'toast acessivel');
   assert.ok(app.includes('showToast('), 'toast ligado (ficha salva)');
@@ -2007,14 +2007,14 @@ test('.148 reload vivo: bolinha+anel, todas as abas, centralizacao sobrevive', a
   assert.equal(util.pullProgress(240), 1, 'teto 1 alem do limiar');
   assert.equal(util.pullProgress(-30), 0, 'puxada pra cima nao progride');
   assert.equal(util.pullProgress(NaN), 0, 'entrada invalida nao quebra');
-  assert.ok(html.includes('pull-ball') && html.includes('pull-ring') && html.includes('pull-label'), 'indicador bolinha+anel+rotulo');
+  assert.ok(html.includes('ptr-slot') && html.includes('ptr-spinner'), 'slot+spinner .154 (bolinha aposentada)');
   assert.ok(app.includes('pullProgress(') && app.includes("addEventListener('touchcancel'"), 'progresso no gesto + cancelamento tratado');
-  assert.ok(app.includes('translateX(-50%) translateY('), 'centralizacao sobrevive a puxada');
+  assert.ok(app.includes("slot.style.height"), 'slot abre com a puxada .154');
   assert.ok(!app.includes("currentView === 'catalogo' && window.scrollY"), 'pull nao e so do catalogo');
   assert.ok(app.includes('.pitch,.ficha-page') && app.includes('#sheet-host') && app.includes('#compare-host'), 'fora de campinho/ficha/sheet/modal');
   assert.ok(app.includes('navigator.vibrate?.(10)') && app.includes('is-refreshing'), 'vibra no limiar + estado girando');
-  assert.ok(layer.includes('#pull-indicator{') && layer.includes('translateX(-50%)') && layer.includes('@keyframes pull-spin'), 'camada .148 vidro+giro');
-  assert.ok(layer.includes('prefers-reduced-motion:reduce') && layer.includes('data-motion="reduzido"'), 'movimento reduzido sem giro');
+  assert.ok(css.includes('.ptr-slot') && css.includes('@keyframes ptr-spin'), 'PTR minimalista .154');
+  assert.ok(css.includes('prefers-reduced-motion:reduce') && css.includes('data-motion="reduzido"'), 'movimento reduzido sem giro');
   assert.ok(!/transition:[^}]*\b(width|height|top|left)\b/.test(layer), 'so transform/opacity');
   assert.ok(versionConsistent());
   assert.ok(versionConsistent());
@@ -2148,5 +2148,55 @@ test('.153 Obsidian Brass: tokens oficiais, pill sem rosa, primario plano', () =
   assert.ok((css.match(/!important/g) || []).length <= 156, '!important nao cresce');
   assert.ok(!layer.includes('!important'), 'camada .153 sem !important');
   assert.ok(!layer.includes('backdrop-filter'), 'camada .153 sem backdrop-filter novo');
+  assert.ok(versionConsistent());
+});
+test('.154 Pacote 3A: PTR minimalista, fonte unica, drag limpo, diag sem duplicar', async () => {
+  const util = await import('../js/util.js');
+  const { ZONE_RECTS } = await import('../engine/lineup.js');
+  const app = read('js/app.js'), css = read('css/app.css'), html = read('index.html');
+  const layer = css.slice(css.indexOf('/* .154'));
+  assert.ok(layer.length > 100, 'camada .154 existe');
+  // 1 PTR: slot proprio, sem bolinha/pilula sobre o titulo
+  assert.ok(html.includes('class="ptr-slot"') && html.includes('ptr-spinner'), 'slot + spinner no markup');
+  assert.ok(!html.includes('pull-ball') && !html.includes('pull-label'), 'bolinha e pilula removidas');
+  assert.ok(layer.includes('.ptr-slot') && layer.includes('height:0') && layer.includes('48px'), 'slot 0->48px');
+  assert.ok(layer.includes('width:22px;height:22px') && layer.includes('border-top-color:var(--accent)'), 'spinner fino 22px');
+  assert.ok(app.includes('ptr-slot') && app.includes('pullRefresh('), 'gesto mantem limiar');
+  assert.ok(app.includes('pageshow') && app.includes('updateCheckDue'), 'descoberta de atualizacao ao voltar');
+  // 2 fonte unica: reler IndexedDB ao trocar de aba / voltar foco
+  assert.ok(app.includes('refreshStateFromStorage'), 'releitura da fonte unica');
+  assert.equal(util.sameSavedState({ a: [1] }, { a: [1] }), true, 'estado igual nao re-renderiza');
+  assert.equal(util.sameSavedState({ a: [1] }, { a: [2] }), false, 'estado mudou re-renderiza');
+  assert.equal(util.updateCheckDue(0, 100000, 60000), true, 'check vencido');
+  assert.equal(util.updateCheckDue(90000, 100000, 60000), false, 'cooldown segura loop');
+  // 3 estado vazio largura total com 2 acoes
+  assert.ok(layer.includes('grid-column:1/-1'), 'empty state 100%');
+  assert.ok(app.includes('empty-elenco') && app.includes('Buscar carta'), 'acoes do elenco vazio');
+  // 4 drag: 1 rotulo por zona, pin sem posicao duplicada, vaga com +
+  const labeled = util.zoneLabelsOnce(ZONE_RECTS);
+  const counts = {};
+  for (const z of labeled) if (z.showLabel) counts[z.pos] = (counts[z.pos] || 0) + 1;
+  assert.ok(Object.values(counts).every(n => n === 1), 'um rotulo por posicao: ' + JSON.stringify(counts));
+  assert.ok(app.includes('zoneLabelsOnce(ZONE_RECTS)'), 'grade usa rotulo unico');
+  assert.ok(app.includes('pitch-card-pos') && layer.includes('body.dragging .pitch-card-pos'), 'posicao do pino some no drag');
+  assert.ok(app.includes('fit-badge fit-empty') && app.includes("'>+'</b>") || app.includes('>+</b>'), 'vaga vazia com + neutro');
+  // 5 diagnostico: alerta da prioridade nao repete nos cards
+  const alerts = [
+    { id: 'out_of_position_drop', severity: 'yellow', trigger: 'Rooney fora', adjustment: 'Mova' },
+    { id: 'no_depth_runner', severity: 'yellow', trigger: 'Sem corredor', adjustment: 'Contrate' },
+  ];
+  const rest = util.alertsAfterPriority(alerts, { id: 'out_of_position_drop', then: 'Mova' });
+  assert.deepEqual(rest.map(a => a.id), ['no_depth_runner'], 'prioridade sai dos cards');
+  assert.equal(util.alertsAfterPriority(alerts, { id: 'apply_best_formation', then: 'x' }).length, 2, 'prioridade de formacao nao apaga alerta');
+  assert.ok(app.includes('Próxima melhoria') && !app.includes('Prioridade nº 1'), 'card unico renomeado');
+  // 6 sem paragrafo de manual; info sob demanda
+  assert.ok(!html.includes('deslize uma carta para comparar/remover'), 'hint longo do Elenco fora');
+  assert.ok(!app.includes('rail-sub">Segure e arraste'), 'hint longo do Time fora da tela');
+  assert.ok(!app.includes('<p class="hint">O que o Coach viu'), 'hint do Diagnostico fora da tela (vive no info sheet)');
+  assert.ok(html.includes('data-info-sheet') && app.includes('info-sheet'), 'icone info abre bottom sheet');
+  // disciplina
+  assert.ok((css.match(/!important/g) || []).length <= 153, '!important nao cresce');
+  assert.ok(!layer.includes('!important'), 'camada .154 sem !important');
+  assert.ok(!layer.includes('backdrop-filter'), 'camada .154 sem backdrop-filter novo');
   assert.ok(versionConsistent());
 });

@@ -15,7 +15,7 @@ import { matchPrintText, planPrintImport, pruneLineup, visiblePilotCards, parseP
 import { findBadgeGroups, voteBadgeGroups, badgeCropRects, yellowMask, whiteMask, WHITE_THRESHOLDS, YELLOW_THRESHOLDS, parseBadgeOcr, resolveBadgeVotes, missingStarterSlot, signatureFromPixels, matchPrintMemory } from '../engine/print-reader.js';
 import { TEAM_STYLES, styleNamePt, styleIdFromPt, findManager, managerProficiency, bestManagerStyle } from '../engine/managers.js';
 import { TYPE_PT, POS_PT, ATTR_PT, GROUPS, MINI, CAT_SHORT, SKILL_GROUPS, BASIC_BOOSTERS, DETAIL_ATTRS, VIEWS } from './textos.js';
-import { norm, esc, tier, initials, prettyVersion, fichaStatus, groupDiagAlerts, groupOpportunities, groupEmptySlotAlerts, attrCategoryMap, defaultSettings, armConfirm, fichaClearance, skillCategory, guardOnce, sanitizeFavorites, sanitizeBuilds, swipeAction, pullRefresh, pullProgress, printStep, speedDialVisible, odometerPlan, odometerValue, needsCardDetail, dropIsNoOp, hasRealBuild } from './util.js';
+import { norm, esc, tier, initials, prettyVersion, fichaStatus, groupDiagAlerts, groupOpportunities, groupEmptySlotAlerts, attrCategoryMap, defaultSettings, armConfirm, fichaClearance, skillCategory, guardOnce, sanitizeFavorites, sanitizeBuilds, swipeAction, pullRefresh, pullProgress, printStep, speedDialVisible, odometerPlan, odometerValue, needsCardDetail, dropIsNoOp, hasRealBuild, zoneLabelsOnce, alertsAfterPriority, sameSavedState, updateCheckDue } from './util.js';
 const $ = s => document.querySelector(s);
 // E7 (.127): salvar que falha aparece na tela, em qualquer aba/ficha.
 setStorageErrorHandler(text => {
@@ -303,7 +303,7 @@ function render() {
     .filter(c => !squadSeen.has(c.card_id) && squadSeen.add(c.card_id))
     .sort((a, b) => (b.overall_max_confirmed || 0) - (a.overall_max_confirmed || 0))
     .map((c, i) => `<div class="squad-cell" data-squad-cell="${esc(c.card_id)}"><span class="swipe-actions" aria-hidden="true"><button type="button" tabindex="-1" class="swipe-compare" data-swipe-compare="${esc(c.card_id)}">Comparar</button><button type="button" tabindex="-1" class="swipe-remove" data-swipe-remove="${esc(c.card_id)}">Remover</button></span>${cardHTML(c, i)}<button type="button" class="squad-remove" data-remove-squad="${esc(c.card_id)}" aria-label="Remover ${esc(c.player_name)} do elenco">✕</button></div>`).join('')
-    || emptyState('elenco','Elenco vazio','Adicione cartas do catálogo ou importe o print do seu time.');
+    || `<div class="empty-state empty-elenco" role="status"><span class="empty-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${EMPTY_ICONS.elenco}</svg></span><b>Elenco vazio</b><p>Importe o print do seu time ou busque uma carta no catálogo.</p><div class="empty-actions"><label class="btn primary" for="print-import">Importar print</label><button type="button" class="btn" data-empty-search>Buscar carta</button></div></div>`;
 }
 function attrRows(c, keys) {
   const a = c.base_attributes || {};
@@ -1007,9 +1007,9 @@ function bindPitchDrag(pitchEl, assignment, disp) {
       const paintZones = () => {
         const idNow = drag.card.catalog_id || drag.card.external_refs?.efhub_id;
         const aptNow = idNow ? aptMap?.[idNow] : null;
-        zones.innerHTML = ZONE_RECTS.map(z => {
+        zones.innerHTML = zoneLabelsOnce(ZONE_RECTS).map(z => {
           const tier = aptTier(aptNow, z.pos);
-          return `<span class="pitch-zone tier-${tier || 'unknown'}" style="left:${z.x0}%;top:${z.y0}%;width:${z.x1 - z.x0}%;height:${z.y1 - z.y0}%"><i>${esc(POS_PT[z.pos] || z.pos)}</i></span>`;
+          return `<span class="pitch-zone tier-${tier || 'unknown'}" style="left:${z.x0}%;top:${z.y0}%;width:${z.x1 - z.x0}%;height:${z.y1 - z.y0}%">${z.showLabel ? `<i>${esc(POS_PT[z.pos] || z.pos)}</i>` : ''}</span>`;
         }).join('');
       };
       paintZones();
@@ -1114,7 +1114,7 @@ function openSlotPicker(slotIdx){
    if(row&&!squadRows.some(r=>String(r[0])===String(row[0]))){squadRows=addToSquad(squadRows,row);await storage.put('squad:added',squadRows);}
    const prev=structuredClone({formation:lineup.formation,slots:lineup.slots});
    lineup.slots[slotIdx].cardId=b.dataset.slotPick; selectedSlot=null; host.innerHTML='';
-   await saveLineup(prev); renderLineup();
+   await saveLineup(prev); render(); renderLineup(); renderTools();
   }));
  };
  host.innerHTML=`<div class="manager-layer" role="dialog" aria-modal="true" aria-label="Inserir carta na vaga ${pos}">
@@ -1158,7 +1158,7 @@ function renderLineup() {
       style="left:${disp[s.i].x.toFixed(1)}%;top:${disp[s.i].y.toFixed(1)}%" data-slot="${s.i}" data-x="${disp[s.i].x.toFixed(1)}" data-y="${disp[s.i].y.toFixed(1)}"
       aria-label="${posPt}: ${s.card ? esc(s.card.player_name) : 'vaga vazia'}">
       ${s.card ? `<span class="pitch-card">${url ? `<img src="${esc(url)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : `<span class="pitch-card-ph">${esc(initials(s.card.player_name))}</span>`}
-        <span class="pitch-card-ovr">${posPt}<b>${s.card.overall_max_confirmed ?? '—'}</b></span>
+        <span class="pitch-card-ovr"><span class="pitch-card-pos">${posPt}</span><b>${s.card.overall_max_confirmed ?? '—'}</b></span>
         ${s.fit && !s.fit.natural ? '<span class="pitch-alert">!</span>' : ''}</span>
       <span class="slot-name">${esc(s.card.player_name.length <= 14 ? s.card.player_name : s.card.player_name.split(' ').slice(-1)[0])}</span>`
       : `<span class="pitch-empty"><span class="pitch-plus">+</span><span class="pitch-empty-pos">${posPt}</span></span>`}
@@ -1169,7 +1169,7 @@ function renderLineup() {
   host.innerHTML = `
     <div class="team-head"><div><h2>Meu elenco</h2><p>${lineup.formation === 'custom' ? 'Personalizada' : lineup.formation} · ${esc(settings.managerStyle)} <span aria-hidden="true">⌄</span></p></div>
     <span class="team-score" title="Média de encaixe dos titulares">Encaixe ${coachEmpty ? '—' : score + '/100'}</span></div>
-    <p class="rail-sub">Segure e arraste: <b>verde forte</b> = proficiente, <b>verde fraco</b> = adaptado, apagado = fora de posição. O número ao arrastar é <b>overall calculado</b> (build salva ou automática, sem técnico/ímpeto). Solte sobre outra carta para trocar.</p>
+    <div class="view-head view-head-end"><button type="button" class="info-btn" data-info-sheet="time" aria-label="Como funciona a prancheta">ⓘ</button></div>
     <div class="formation-chips" role="group" aria-label="Formação">
       ${(lineup.formation === 'custom' || lineup.customSlots) ? `<button type="button" data-formation="custom" class="${lineup.formation === 'custom' ? 'active' : ''}">Personalizada</button>` : ''}
       ${Object.keys(FORMATIONS).map(f => `<button type="button" data-formation="${f}" class="${f === lineup.formation ? 'active' : ''}">${f}</button>`).join('')}
@@ -1242,7 +1242,8 @@ function renderLineup() {
         ${lineup.formation === 'custom' ? '<button class="btn" id="lineup-reopt">Reotimizar encaixe</button>' : ''}
       </div>
       ${(() => {
-        const cards = groupDiagAlerts(diag.alerts).map(a => `<article class="diag-card ${a.severity}">
+        const prio = prioritize(diag, { currentFormation: lineup.formation, bestFormation: best.formation, score, bestScore: best.score, memory: coachMemory });
+        const cards = groupDiagAlerts(alertsAfterPriority(diag.alerts, prio[0])).map(a => `<article class="diag-card ${a.severity}">
           <p><b>${a.severity === 'red' ? '⛔ ERRO' : a.severity === 'info' ? 'ℹ DICA' : '⚠ ATENÇÃO'}</b></p>
           ${a.triggers.length > 1
             ? `<ul class="diag-triggers">${a.triggers.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`
@@ -1251,21 +1252,20 @@ function renderLineup() {
           <p class="diag-adj"><span>O que fazer:</span> ${esc(a.adjustment)}${a.source_status === 'app_criterion' ? ' <small>(critério do app, não é regra oficial)</small>' : ''}</p></article>`).join('');
         const oppGroups = groupOpportunities(diag.build_opportunities).slice(0, 6);
         const first = diag.build_opportunities[0];
-        const opp = oppGroups.length ? `<div class="diag-opp">
+        const opp = oppGroups.length && prio[0]?.id !== 'plus3_one_away' ? `<div class="diag-opp">
           <h5>💡 A 1 ponto do bônus máximo do técnico</h5>
           <p class="hint">Com o técnico em proficiência ${first.manager_proficiency}, atributo em ${first.needed_for_plus3} ou mais recebe <b>+3</b> do técnico (estimativa da comunidade, não é número oficial). Estes estão a 1 ponto: subir 1 na ficha do jogador pode destravar o bônus.</p>
           ${oppGroups.map(g => `<p class="diag-opp-row"><b>${esc(g.name)}</b> — ${g.items.map(o => `${esc(ATTR_PT[o.stat_id] || o.stat_id)} <b>${o.current_base} → ${o.needed_for_plus3}</b>`).join(' · ')}</p>`).join('')}
         </div>` : '';
-        const tok = diag.token_recommendations.slice(0, 2).map(t => `<p class="hint">🎓 <b>Habilidade para ensinar:</b> ${esc(t.reason)} Custa 100 Tokens de Habilidade Selecionado.</p>`).join('');
-        const prio = prioritize(diag, { currentFormation: lineup.formation, bestFormation: best.formation, score, bestScore: best.score, memory: coachMemory });
-        const prioHtml = prio.length ? `<div class="coach-prio"><h4>🎯 Prioridade nº 1 — ${esc(prio[0].title)}</h4>
+        const tok = (prio[0]?.id === 'teach_skill' ? [] : diag.token_recommendations).slice(0, 2).map(t => `<p class="hint">🎓 <b>Habilidade para ensinar:</b> ${esc(t.reason)} Custa 100 Tokens de Habilidade Selecionado.</p>`).join('');
+        const prioHtml = prio.length ? `<div class="coach-prio"><h4>Próxima melhoria — ${esc(prio[0].title)}</h4>
           <p>${esc(prio[0].trigger)}</p><p class="diag-why"><span>Por quê:</span> ${esc(prio[0].why)}</p>
           <p class="diag-adj"><span>Faça:</span> ${esc(prio[0].then)}${prio[0].source_status === 'app_criterion' ? ' <small>(critério do app)</small>' : prio[0].source_status === 'community_estimate' ? ' <small>(estimativa comunitária)</small>' : ''}</p>
           <div class="actions">${prio[0].action ? `<button class="btn primary" id="coach-apply">${esc(prio[0].action.label)}</button>` : ''}
           <button class="btn" data-coach-outcome="worked" data-coach-id="${esc(prio[0].id)}">Funcionou ✓</button>
           <button class="btn" data-coach-outcome="failed" data-coach-id="${esc(prio[0].id)}">Não funcionou</button></div>
-          ${prio.slice(1,3).map(x => `<p class="hint">Depois: <b>${esc(x.title)}</b> — ${esc(x.then)}</p>`).join('')}</div>` : '';
-        return (cards || opp || tok || prioHtml) ? `${prioHtml}<h4>Diagnóstico do time</h4><p class="hint">O que o Coach viu no seu time — e o que fazer em cada caso.</p>${cards}${opp}${tok}` : ''; })()}
+          </div>` : '';
+        return (cards || opp || tok || prioHtml) ? `${prioHtml}${cards || opp || tok ? `<div class="view-head"><h4>Diagnóstico do time</h4><button type="button" class="info-btn" data-info-sheet="diagnostico" aria-label="Como funciona o diagnóstico">ⓘ</button></div>` : ''}${cards}${opp}${tok}` : ''; })()}
       ${extraAlerts.length ? `<ul class="coach-alerts">${extraAlerts.map(a => `<li class="alert-${a.level}">${a.level === 'alerta' ? '⛔ ERRO' : a.level === 'dica' ? '⚠ ATENÇÃO' : 'ℹ INCOMPLETO'} ${esc(a.text)}</li>`).join('')}</ul>`
         : (diag.alerts.length ? '' : '<p class="hint">Nenhum alerta: todos na posição natural com estilo confirmado.</p>')}
       <details class="formation-ranking"><summary>Ranking das formações para seu elenco</summary>
@@ -1278,7 +1278,7 @@ function renderLineup() {
       ${assignment.slots.map(s => `<button type="button" class="lineup-row${selectedSlot === s.i ? ' selected' : ''}" data-slot="${s.i}">
         <span class="lineup-pos">${esc(POS_PT[s.pos] || s.pos)}</span>
         <span class="lineup-name">${s.card ? esc(s.card.player_name) : 'vaga vazia'}<small>${s.fit ? esc(s.fit.reason) + ` · posição ${s.fit.position} + função ${s.fit.quality} · estilo —` + (s.card._withBuild ? ' · com sua build' : ' · sem build') : ''}</small></span>
-        <b class="fit-badge ${s.fit && s.fit.total >= 85 ? 'fit-good' : s.fit && s.fit.total >= 65 ? 'fit-mid' : 'fit-low'}">${s.fit ? s.fit.total : '—'}</b>
+        ${s.fit ? `<b class="fit-badge ${s.fit.total >= 85 ? 'fit-good' : s.fit.total >= 65 ? 'fit-mid' : 'fit-low'}">${s.fit.total}</b>` : '<b class="fit-badge fit-empty" aria-hidden="true">+</b>'}
       </button>`).join('')}
     </div>
     <div class="bench-head"><h3>Reservas</h3><span>${assignment.bench.length}/12</span></div>
@@ -1417,6 +1417,9 @@ async function removeFromElenco(c) {
     });
   }
 }
+document.addEventListener('click', e => {
+  if (e.target.closest?.('[data-empty-search]')) { setView('catalogo'); $('#search-toggle')?.click(); }
+});
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-remove-squad]');
   if (!b) return;
@@ -1480,21 +1483,19 @@ document.addEventListener('click', e => {
     e.preventDefault(); e.stopPropagation();
   }
 }, true);
-// .148 Pull to Refresh vivo: puxar no topo de qualquer aba recarrega
-// (rede/SW). Bolinha gira com o dedo, anel latao preenche ate o limiar
-// de 72px; fora de campinho/ficha/input/sheet/modal. Centralizacao
-// translateX(-50%) sobrevive em todo transform inline (defeito .147-).
+// .154 Pull to Refresh minimalista (Pacote 3A): slot proprio abaixo do
+// header (height 0->48px), spinner fino girando com o dedo; sem bolinha
+// nem pilula sobre o titulo. Limiar 72px e bloqueios iguais aos da .148.
 let pullStart = null, pulling = false, pullArmed = false, pullRefreshing = false;
 const pullBlocked = t => !t?.closest ||
   t.closest('input,select,textarea,.rail,#chips,.pitch,.ficha-page,.manager-layer,.impeto-sheet,.compare-page,#tabs,.aparencia-sheet') ||
   document.querySelector('.aparencia[open]') ||
   $('#sheet-host')?.innerHTML.trim() || $('#compare-host')?.innerHTML.trim();
-function pullReset(ind) {
-  if (!ind) return;
-  ind.hidden = true; ind.style.transform = ''; ind.style.opacity = '';
-  ind.classList.remove('is-armed', 'is-refreshing');
-  ind.style.setProperty('--pull-p', '0'); ind.style.setProperty('--pull-rot', '0deg');
-  const label = ind.querySelector('.pull-label'); if (label) label.textContent = 'Puxe para atualizar';
+function pullReset(slot) {
+  if (!slot) return;
+  slot.style.height = '0px'; slot.classList.remove('is-armed', 'is-refreshing');
+  slot.style.setProperty('--ptr-p', '0'); slot.style.setProperty('--ptr-rot', '0deg');
+  slot.setAttribute('aria-label', '');
 }
 document.addEventListener('touchstart', e => {
   pullStart = (!pullRefreshing && window.scrollY <= 0 && e.touches.length === 1 && !pullBlocked(e.target))
@@ -1504,37 +1505,31 @@ document.addEventListener('touchstart', e => {
 document.addEventListener('touchmove', e => {
   if (pullStart == null || pullRefreshing) return;
   const dy = e.touches[0].clientY - pullStart;
-  const ind = $('#pull-indicator');
-  if (!ind) return;
-  if (dy <= 12) { if (pulling) { pulling = false; pullReset(ind); } return; }
+  const slot = $('#ptr-slot');
+  if (!slot) return;
+  if (dy <= 12) { if (pulling) { pulling = false; pullReset(slot); } return; }
   pulling = true;
-  ind.hidden = false;
-  ind.style.setProperty('--pull-p', String(pullProgress(dy)));
-  ind.style.setProperty('--pull-rot', `${Math.round(dy * 2.2)}deg`);
-  ind.style.transform = `translateX(-50%) translateY(${Math.min(72, dy * 0.55).toFixed(1)}px)`;
-  ind.style.opacity = String(Math.min(1, dy / 48));
+  slot.style.height = Math.min(48, dy * 0.55).toFixed(1) + 'px';
+  slot.style.setProperty('--ptr-p', String(pullProgress(dy)));
+  slot.style.setProperty('--ptr-rot', `${Math.round(dy * 2.2)}deg`);
   const armed = pullRefresh(dy, window.scrollY);
   if (armed && !pullArmed) navigator.vibrate?.(10);
   pullArmed = armed;
-  ind.classList.toggle('is-armed', armed);
-  const label = ind.querySelector('.pull-label');
-  if (label) label.textContent = armed ? 'Solte para atualizar' : 'Puxe para atualizar';
+  slot.classList.toggle('is-armed', armed);
+  slot.setAttribute('aria-label', armed ? 'Solte para atualizar' : 'Puxe para atualizar');
 }, { passive: true });
 function pullFinish(dy, commit) {
-  const ind = $('#pull-indicator');
+  const slot = $('#ptr-slot');
   pullStart = null;
   if (commit && pulling && pullRefresh(dy, window.scrollY)) {
     pullRefreshing = true;
-    if (ind) {
-      ind.hidden = false; ind.classList.add('is-refreshing');
-      ind.style.setProperty('--pull-p', '1');
-      ind.style.transform = 'translateX(-50%) translateY(56px)';
-      ind.style.opacity = '1';
-      const label = ind.querySelector('.pull-label'); if (label) label.textContent = 'Atualizando…';
+    if (slot) {
+      slot.style.height = '48px'; slot.classList.add('is-refreshing');
+      slot.style.setProperty('--ptr-p', '1');
+      slot.setAttribute('aria-label', 'Atualizando');
     }
-    showToast('Atualizando…', 'warning');
     setTimeout(() => location.reload(), 450);
-  } else pullReset(ind);
+  } else pullReset(slot);
   pulling = false; pullArmed = false;
 }
 document.addEventListener('touchend', e => {
@@ -1545,6 +1540,26 @@ document.addEventListener('touchcancel', () => {
   if (pullStart == null) return;
   pullFinish(0, false);
 }, { passive: true });
+// .154 info sob demanda: explicacao longa fora da tela, no toque do (i).
+const INFO_SHEETS = {
+  elenco: ['Meu elenco', 'Deslize uma carta para comparar/remover, ou toque no \u2715 para tirar (dá para desfazer). Importe o print do time do jogo: titulares e reservas entram direto. Tudo fica só neste aparelho.'],
+  time: ['Prancheta', 'Segure e arraste: verde forte = proficiente, verde fraco = adaptado, apagado = fora de posição. O número ao arrastar é overall calculado (build salva ou automática, sem técnico/ímpeto). Solte sobre outra carta para trocar.'],
+  diagnostico: ['Diagnóstico do time', 'O que o Coach viu no seu time \u2014 e o que fazer em cada caso. A Próxima melhoria é a ação de maior impacto; o restante vem abaixo, sem repetir o mesmo alerta.'],
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest?.('[data-info-sheet]');
+  const host = $('#manager-host');
+  if (b && host && INFO_SHEETS[b.dataset.infoSheet]) {
+    const [title, text] = INFO_SHEETS[b.dataset.infoSheet];
+    host.innerHTML = `<div class="manager-layer info-sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+      <div class="manager-layer-backdrop" data-info-close></div><div class="manager-layer-sheet">
+      <div class="sheet-handle" aria-hidden="true"><span></span></div><h3>${esc(title)}</h3>
+      <p class="info-text">${esc(text)}</p>
+      <button type="button" class="btn primary" data-info-close>Entendi</button></div></div>`;
+    return;
+  }
+  if (e.target.closest?.('[data-info-close]') && host?.querySelector('.info-sheet')) host.innerHTML = '';
+});
 // .131 Etapa 6 Speed Dial do Elenco: + expande carta/print/backup.
 // So aparece na aba Elenco (nao polui as outras); acoes reusam os
 // controles que ja existem, sem duplicar fluxo.
@@ -2197,17 +2212,46 @@ async function boot() {
     pendingAlloc = alloc;
     openDetail(sharedCard);
   }
+  bootDone = true;
 }
 // Frente 3: dock Liquid Glass com indicador deslizante + deslize lateral
 // protegido entre páginas. O gesto só vale dentro de <main> (carta hero e
 // folha da ficha vivem fora, então nunca brigam), fora de campos de texto,
 // longe das bordas (gesto do sistema) e com intenção horizontal clara.
 let currentView = 'catalogo';
+// .154 fonte unica (item 2): causa da dessincronia era render velho —
+// setView so re-renderizava Ferramentas e o seletor do Time salvava
+// squadRows/lineup sem tocar no Elenco; outra janela idem (memoria).
+// Agora trocar de aba/voltar rele o IndexedDB e so re-renderiza se mudou.
+let stateRefreshBusy = false, bootDone = false;
+async function refreshStateFromStorage() {
+  if (stateRefreshBusy || !bootDone) return; // pageshow do boot nao atropela link compartilhado
+  stateRefreshBusy = true;
+  try {
+    const all = await storage.exportAll();
+    if (!all) return;
+    const next = {
+      squadRows: Array.isArray(all['squad:added']) ? all['squad:added'] : squadRows,
+      removedPilot: Array.isArray(all['squad:removed']) ? all['squad:removed'] : removedPilot,
+      lineup: all['lineup:v1'] ?? lineup,
+      favorites: all['favorites:v1'] ? sanitizeFavorites(all['favorites:v1']) : favorites,
+      savedFormations: all['formations:v1'] ? sanitizeSavedFormations(all['formations:v1'], FORMATIONS) : savedFormations,
+    };
+    const cur = { squadRows, removedPilot, lineup, favorites, savedFormations };
+    if (sameSavedState(cur, next)) return;
+    ({ squadRows, removedPilot, lineup, favorites, savedFormations } = next);
+    render(); renderLineup(); renderTools();
+  } catch { /* sem IndexedDB: segue com a memoria atual */ }
+  finally { stateRefreshBusy = false; }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshStateFromStorage(); });
+window.addEventListener('pageshow', () => refreshStateFromStorage());
 function setView(view, dir = 0) {
   if (!VIEWS.includes(view)) return;
   currentView = view;
   window.scrollTo({ top: 0 });
   syncSpeedDial();
+  refreshStateFromStorage();
   if (view === 'ferramentas') renderTools();
   document.querySelectorAll('#tabs button[data-view]').forEach(b => {
     const on = b.dataset.view === view;
@@ -2312,13 +2356,24 @@ if ('serviceWorker' in navigator) {
         if (sw.state === 'installed' && navigator.serviceWorker.controller) showUpdateBanner(reg);
       });
     });
+    // .154: checa ao abrir, ao voltar (foco/visibilidade/pageshow do
+    // bfcache iOS) e a cada 5 min, com cooldown de 60s p/ nao virar loop
+    // quando foco+visibilidade disparam juntos. Apos o update() resolver,
+    // confere de novo o waiting (banner nao depende so do updatefound).
+    let lastUpdateCheck = 0;
     const checkUpdate = () => {
       if (reg.waiting && navigator.serviceWorker.controller) showUpdateBanner(reg);
-      reg.update().catch(() => {});
+      const now = Date.now();
+      if (!updateCheckDue(lastUpdateCheck, now, 60 * 1000)) return;
+      lastUpdateCheck = now;
+      reg.update().then(() => {
+        if (reg.waiting && navigator.serviceWorker.controller) showUpdateBanner(reg);
+      }).catch(() => {});
     };
     checkUpdate();
     document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
     window.addEventListener('focus', checkUpdate);
+    window.addEventListener('pageshow', checkUpdate);
     // Página aberta durante uma publicação: checa a cada 5 min e o banner
     // aparece sem precisar sair e voltar (updatefound -> installed -> banner).
     setInterval(checkUpdate, 5 * 60 * 1000);

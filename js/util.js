@@ -187,3 +187,32 @@ export function hasRealBuild(alloc, costFn) {
   if (!alloc || typeof alloc !== 'object' || typeof costFn !== 'function') return false;
   try { return costFn(alloc) > 0; } catch { return false; }
 }
+
+// .154 Pacote 3A — regras puras (sem DOM):
+// Grade de zonas: posicao repetida em faixas empilhadas (PTE/PTD 3x)
+// ganha rotulo so na faixa de maior area; as outras pintam sem texto.
+export function zoneLabelsOnce(rects) {
+  const best = new Map();
+  for (const z of rects || []) {
+    const area = (z.x1 - z.x0) * (z.y1 - z.y0);
+    if (!best.has(z.pos) || area > best.get(z.pos).area) best.set(z.pos, { z, area });
+  }
+  return (rects || []).map(z => ({ ...z, showLabel: best.get(z.pos)?.z === z }));
+}
+// Diagnostico: alerta que virou "Proxima melhoria" nao repete nos cards.
+// Casa por id + ajuste (mesma chave de agrupamento do prioritize).
+export function alertsAfterPriority(alerts, prio) {
+  if (!prio) return alerts || [];
+  return (alerts || []).filter(a => !(a.id === prio.id && a.adjustment === prio.then));
+}
+// Fonte unica: comparar estado salvo relido com o em memoria.
+export function sameSavedState(a, b) {
+  try { return JSON.stringify(a ?? null) === JSON.stringify(b ?? null); }
+  catch { return false; }
+}
+// Descoberta de atualizacao sem loop: cooldown entre checagens.
+export function updateCheckDue(last, now, cooldownMs) {
+  if (!Number.isFinite(now)) return false;
+  if (!Number.isFinite(last) || last <= 0) return true;
+  return now - last >= (cooldownMs || 0);
+}
