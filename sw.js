@@ -5,7 +5,7 @@ const CACHE = 'ef-coach-v166';
 const ART_CACHE = 'ef-coach-art-v1';
 const SHELL = ['./', 'index.html', 'css/app.css', 'js/app.js', 'js/ui/refresh.js', 'js/ui/ferramentas.js', 'js/ui/elenco.js', 'js/ui/home.js', 'js/ui/time.js', 'js/ui/ficha.js', 'js/textos.js', 'js/util.js', 'manifest.json',
   'engine/media.js', 'engine/storage.js', 'engine/budget.js', 'engine/progression.js', 'engine/migrations.js', 'engine/catalog.js',
-  'engine/coach.js','engine/roles.js', 'engine/lineup.js', 'engine/position-rating.js', 'engine/discovery.js', 'engine/boosters.js', 'engine/club.js', 'engine/managers.js', 'engine/diagnosis.js','engine/readiness.js','engine/coach-ai.js','engine/squad-import.js','engine/print-reader.js', 'icons/efutcoach-crest.svg'];
+  'engine/coach.js','engine/roles.js', 'engine/lineup.js', 'engine/position-rating.js', 'engine/discovery.js', 'engine/boosters.js', 'engine/club.js', 'engine/managers.js', 'engine/diagnosis.js','engine/style-registry.js','engine/readiness.js','engine/coach-ai.js','engine/squad-import.js','engine/print-reader.js', 'icons/efutcoach-crest.svg'];
 self.addEventListener('install', e => e.waitUntil(
   caches.open(CACHE).then(c => c.addAll(SHELL))
   // Sem skipWaiting aqui: o SW novo espera e a página mostra
@@ -42,6 +42,21 @@ self.addEventListener('fetch', e => {
         return net;
       } finally { clearTimeout(timer); }
     }).catch(() => fetch(e.request)));
+    return;
+  }
+  if (url.hostname === 'supabase.efootball.cz') {
+    // Fotos de técnico: cache-first só com CORS. Sem CORS não guarda
+    // (resposta opaca pesa na cota que o IndexedDB do elenco também usa).
+    e.respondWith(caches.open(ART_CACHE).then(async c => {
+      const hit = await c.match(e.request);
+      if (hit) return hit;
+      try {
+        const net = await fetch(e.request.url, { mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer' });
+        if (net.ok) await c.put(e.request, net.clone()).catch(() => {});
+        if (net.ok) return net;
+      } catch {}
+      return fetch(e.request);
+    }));
     return;
   }
   if (url.hostname === 'cdn.jsdelivr.net') {

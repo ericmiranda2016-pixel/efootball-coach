@@ -1,0 +1,45 @@
+/* Carregar DEPOIS de app.css. Reusa os tokens .153 (Obsidian Brass). */
+:root{--fs-min:12px;--fs-body:16px;--fs-num:22px;--motion-enter:220ms;--motion-sheet:260ms}
+/* 60 fundo (--bg-deep) / 30 superfície (--bg-surface, --bg-elevated) / 10 latão (--accent) */
+
+/* Skeleton: forma do conteúdo, brilho só com transform */
+.sk-wrap{display:grid;gap:8px}
+.sk{display:block;position:relative;overflow:hidden;background:var(--bg-elevated);border-radius:var(--r-chip)}
+.sk::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(242,239,230,.14) 50%,transparent 70%);transform:translateX(-100%);animation:sk-sheen 1.3s linear infinite}
+@keyframes sk-sheen{to{transform:translateX(100%)}}
+.sk-row{display:grid;grid-template-columns:48px 1fr 64px;gap:12px;align-items:center;min-height:72px;padding:12px;border-radius:var(--r-card);background:var(--bg-surface)}
+.sk-row>span{display:grid;gap:8px}.sk-avatar{width:48px;height:48px;border-radius:50%}
+.sk-line{height:14px}.sk-line.sk-short{width:55%}.sk-pill{height:28px;border-radius:999px}
+.sk-pitch{position:relative;aspect-ratio:3/3.9;border-radius:var(--r-card);background:var(--bg-surface)}
+.sk-slot{position:absolute;width:46px;height:58px;margin:-29px 0 0 -23px}
+.sk-ficha{display:grid;gap:10px}.sk-art{width:128px;aspect-ratio:240/339;margin:auto}.sk-attr{height:28px}
+
+/* Barras de compatibilidade */
+.meter{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:8px 0}
+.meter-label{font-size:var(--fs-body)}.meter-value{font-size:var(--fs-body);font-variant-numeric:tabular-nums}
+.meter-track{grid-column:1/-1;height:8px;border-radius:999px;overflow:hidden;background:var(--line-subtle)}
+.meter-track i{display:block;height:100%;background:var(--accent);transform-origin:left;transition:transform var(--motion-enter) var(--ease)}
+.meter.is-unknown .meter-track{background:repeating-linear-gradient(90deg,var(--line-strong) 0 6px,transparent 6px 12px)}
+.meter-origin{grid-column:1/-1;font-size:var(--fs-min);color:var(--text-secondary)}
+
+/* Ímpeto: antes -> depois */
+.impacto{padding:12px;border-radius:var(--r-card);background:var(--bg-surface);border:1px solid var(--accent-border)}
+.impacto-row{display:grid;grid-template-columns:1fr auto auto;gap:12px;min-height:32px;align-items:center;font-size:var(--fs-body);font-variant-numeric:tabular-nums}
+.impacto-row b{color:var(--good)}
+.impacto.is-unknown{border-style:dashed}
+
+/* Campo: um sinal por vaga */
+.pitch-flag{position:absolute;right:-4px;top:-4px;width:20px;height:20px;border-radius:50%!important;display:grid;place-items:center;font:900 13px/1 system-ui}
+.pitch-flag[data-level="warn"]{background:var(--warn);color:var(--accent-ink)}
+.pitch-flag[data-level="bad"]{background:var(--bad);color:var(--accent-ink)}
+
+/* Folha sólida: o vidro já vem do .manager-layer-backdrop (.166 limita blur a 3) */
+.picker-sheet{max-height:86dvh;overflow:auto;overscroll-behavior:contain;border-radius:var(--r-sheet) var(--r-sheet) 0 0;background:var(--bg-surface);border-top:1px solid var(--line-strong);animation:picker-in var(--motion-sheet) var(--ease) both}
+@keyframes picker-in{from{transform:translateY(24px);opacity:0}}
+.picker-sheet input{width:100%;min-height:52px;font-size:var(--fs-body)}
+.picker-row{display:grid;grid-template-columns:48px 1fr auto;gap:12px;align-items:center;width:100%;min-height:64px;text-align:left;content-visibility:auto;contain-intrinsic-size:auto 64px}
+.picker-row:active{transform:scale(.98)}
+
+@media (prefers-reduced-motion:reduce){.sk::after,.picker-sheet{animation:none}.meter-track i,.picker-row{transition:none}}
+body[data-motion="reduzido"] .sk::after,body[data-motion="reduzido"] .picker-sheet{animation:none}
+body[data-motion="reduzido"] .meter-track i{transition:none}
