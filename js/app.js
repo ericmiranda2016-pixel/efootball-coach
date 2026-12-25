@@ -4,7 +4,7 @@ import { storage, setStorageErrorHandler } from '../engine/storage.js';
 import { searchCatalog, rowToCard, addToSquad, removeFromSquad, inSquad } from '../engine/catalog.js';
 import { trending, recentPacks, formatPackDate } from '../engine/discovery.js';
 import { suggestBuild } from '../engine/roles.js';
-import { FORMATIONS, fitScore, assignBest, formationScore, evaluateFormations, coachAlerts } from '../engine/coach.js';
+import { FORMATIONS, fitScore, assignBest, formationScore, evaluateFormations, coachAlerts, compatibility } from '../engine/coach.js';
 import { deriveZonePosition, clampPct, encodeLineup, decodeLineup, normalizeLineup, displayPositions, sanitizeSavedFormations } from '../engine/lineup.js';
 import { decodeBooster } from '../engine/boosters.js';
 import { deriveClubNationPack, deriveClubNationSlug, nationFor, nationForCard } from '../engine/club.js';
@@ -53,8 +53,11 @@ function animateOdometer(el, from, to) {
 }
 let prevTeamOverall = null, prevTeamScore = null;
 // .131 Etapa 3 Skeleton: forma do conteudo enquanto carrega (Pulse leve).
-const skeletonHTML = (n = 4, label = 'Carregando…') =>
-  `<div class="skeleton-wrap" role="status" aria-label="${label}">${'<div class="skeleton"><span class="pulse-dot"></span><i></i><i class="short"></i></div>'.repeat(n)}</div>`;
+const skeletonHTML = (n = 4, label = 'Carregando…', kind = 'row') =>
+  `<div class="skeleton-wrap skeleton-${kind}-wrap" role="status" aria-label="${label}">${kind==='card'
+    ? '<div class="skeleton skeleton-card"><i></i><i class="short"></i></div>'.repeat(n)
+    : kind==='manager' ? '<div class="skeleton skeleton-manager"><span class="sk-face"></span><i></i><i class="short"></i></div>'.repeat(n)
+    : '<div class="skeleton"><span class="pulse-dot"></span><i></i><i class="short"></i></div>'.repeat(n)}</div>`;
 // Trava o fundo com a ficha aberta: iOS ignora overflow:hidden no body,
 // entao fixa o body na posicao atual e restaura ao fechar.
 let lockedScrollY = null;
@@ -83,7 +86,11 @@ const currentManager = () => findManager(managers, settings.managerId) || manage
 // ficha e no Time; applyManager e o formato salvo nao mudam.
 let managerPickCb = null;
 function closeManagerLayer() { const h = $('#manager-host'); if (h) h.innerHTML = ''; managerPickCb = null; }
-function openManagerLayer(onPick) {
+let managersPreloaded=false;
+function preloadManagerPhotos(){ if(managersPreloaded||!managers.length)return; managersPreloaded=true;
+ const run=()=>managers.forEach(m=>{if(m.photo_url){const i=new Image();i.referrerPolicy='no-referrer';i.src=m.photo_url;}});
+ (window.requestIdleCallback||((f)=>setTimeout(f,800)))(run); }
+function openManagerLayer(onPick) { preloadManagerPhotos();
   const host = $('#manager-host'); if (!host) return;
   managerPickCb = onPick || null;
   const cur0 = currentManager();
@@ -93,11 +100,11 @@ function openManagerLayer(onPick) {
       <div class="sheet-handle" aria-hidden="true"><span></span></div>
       <h3>SELECIONAR TREINADOR</h3>
       ${cur0 ? `<p class="manager-current"><b>${esc(cur0.name)}</b> · ${esc(settings.managerStyle)} · prof. <b>${settings.managerProf}</b>${cur0.boosts ? ` · <span class="manager-boosts">${esc(cur0.boosts)}</span>` : ''}</p>` : ''}
-      <div class="manager-list">${managers.map(m => { const b = bestManagerStyle(m); const cur = settings.managerId === m.manager_id;
+      <div class="manager-list">${managers.length?managers.map(m => { const b = bestManagerStyle(m); const cur = settings.managerId === m.manager_id;
         return `<button type="button" class="manager-pick-card${cur ? ' active' : ''}" data-manager-pick="${esc(m.manager_id)}" aria-pressed="${cur}">
           <span class="manager-photo">${managerPhotoHTML(m)}</span>
           <span class="manager-card-main"><b>${esc(m.name)}</b><small>${esc(cur ? settings.managerStyle : (b?.name_pt || ''))} · prof. ${cur ? settings.managerProf : (b?.proficiency ?? 'a confirmar')}</small>${m.boosts ? `<small class="manager-boosts">${esc(m.boosts)}</small>` : ''}</span>
-          ${cur ? '<span class="manager-check" aria-hidden="true">✓</span>' : ''}</button>`; }).join('')}</div>
+          ${cur ? '<span class="manager-check" aria-hidden="true">✓</span>' : ''}</button>`; }).join(''):skeletonHTML(4,'Carregando treinadores','manager')}</div>
       <button type="button" class="btn" data-manager-close>Fechar</button>
     </div></div>`;
   host.querySelectorAll('[data-manager-close]').forEach(el => el.addEventListener('click', closeManagerLayer));
@@ -211,7 +218,7 @@ function render() {
   $('#discovery').hidden = !discovering;
   if (!catalogRows) {
     $('#catalog-status').textContent = 'Carregando catálogo de cartas…';
-    $('#discovery').innerHTML = skeletonHTML(4, 'Carregando catálogo');
+    $('#discovery').innerHTML = skeletonHTML(4,'Carregando catálogo','card');
     $('#cards').innerHTML = visibleCards().map(cardHTML).join('');
   } else {
     if (discovering) renderDiscovery();
@@ -303,6 +310,12 @@ function detailHTML(c) {
         <div class="ficha-specs">
           <p class="ficha-status ${st.ok ? 'micro-ok' : 'micro-pending'}" title="${esc(st.detail)}">${esc(st.label)}</p>
           <div class="chip-row">${chips.map(x => `<span class="info-chip">${esc(x)}</span>`).join('')}</div>
+          <div class="body-specs" aria-label="Medidas do corpo">
+            <span><small>Altura</small><b>${c.height_cm?c.height_cm+' cm':'—'}</b></span>
+            <span><small>Comprimento da coxa</small><b>${c.thigh_length_cm?c.thigh_length_cm+' cm':'—'}</b></span>
+            <span><small>Comprimento do braço</small><b>${c.arm_length_cm?c.arm_length_cm+' cm':'—'}</b></span>
+            <span><small>Ímpeto</small><b>${esc(c.fixed_booster||'—')}</b><small>${boosterGain(c)?esc(boosterGain(c).label):'efeito não somado · sem origem confirmada'}</small></span>
+          </div>
         </div>
         <div id="simulator"></div>
         <div class="actions" id="squad-actions"></div>
@@ -430,7 +443,7 @@ function openDetail(cardId) {
   syncSpeedDial();
   if (!c.base_attributes && detailId && !detailCache[detailId]) {
     const panel = host.querySelector('[data-fpanel="geral"]');
-    if (panel) panel.insertAdjacentHTML('afterbegin', skeletonHTML(3, 'Carregando ficha'));
+    if (panel) panel.insertAdjacentHTML('afterbegin', skeletonHTML(3,'Carregando ficha','card'));
   }
   lockBodyScroll();
   const closeAll = () => { host.innerHTML = ''; syncSpeedDial(); unlockBodyScroll(); document.removeEventListener('keydown', onKey); };
@@ -907,6 +920,33 @@ function bindPitchDrag(pitchEl) {
 function applyTheme(theme) { document.body.dataset.theme = ({gramado:'liquid',prancheta:'liquid',giz:'ardosia'})[theme] || theme || 'liquid'; document.body.dataset.density = settings.density || 'confortavel'; document.body.dataset.text = settings.textSize || 'normal'; document.body.dataset.motion = settings.motion || 'normal'; document.body.dataset.logo = settings.logo || 'completa'; document.body.dataset.pitch = settings.pitchPattern || 'vertical'; document.body.dataset.pin = settings.pinStyle || 'overall'; }
 let squadDetailsLoaded = false;
 
+
+// .143 Time <=3 toques: vaga vazia(1) -> buscar/escolher(2) -> entra.
+function openSlotPicker(slotIdx){
+ const host=$('#manager-host'); if(!host||!catalogRows)return;
+ const slot=lineup.slots[slotIdx], pos=POS_PT[slot.pos]||slot.pos;
+ const draw=q=>{
+  const rows=q?searchCatalog(catalogRows,q,{limit:24}).page:catalogRows.filter(r=>catalogCard(r).position_main===slot.pos).slice(0,24);
+  host.querySelector('.slot-picker-list').innerHTML=rows.map(r=>{const c=catalogCard(r);
+   return `<button type="button" class="lineup-row" data-slot-pick="${esc(c.card_id)}" data-art="${esc(r[0])}"><span class="lineup-pos">${esc(POS_PT[c.position_main]||c.position_main)}</span><span class="lineup-name">${esc(c.player_name)}<small>${esc(c.club_or_nation||'')}</small></span><b class="fit-badge fit-mid">${c.overall_max_confirmed??'—'}</b></button>`;}).join('')||'<p class="hint">Nenhuma carta encontrada.</p>';
+  host.querySelectorAll('[data-slot-pick]').forEach(b=>b.addEventListener('click',async()=>{
+   const row=catalogRows.find(r=>String(r[0])===b.dataset.art);
+   if(row&&!squadRows.some(r=>String(r[0])===String(row[0]))){squadRows=addToSquad(squadRows,row);await storage.put('squad:added',squadRows);}
+   const prev=structuredClone({formation:lineup.formation,slots:lineup.slots});
+   lineup.slots[slotIdx].cardId=b.dataset.slotPick; selectedSlot=null; host.innerHTML='';
+   await saveLineup(prev); renderLineup();
+  }));
+ };
+ host.innerHTML=`<div class="manager-layer" role="dialog" aria-modal="true" aria-label="Inserir carta na vaga ${pos}">
+  <div class="manager-layer-backdrop" data-slot-close></div><div class="manager-layer-sheet">
+  <div class="sheet-handle" aria-hidden="true"><span></span></div><h3>INSERIR · ${esc(pos)}</h3>
+  <input id="slot-picker-search" type="search" placeholder="Buscar pelo nome…" aria-label="Buscar carta">
+  <div class="slot-picker-list lineup-list"></div>
+  <button type="button" class="btn" data-slot-close>Fechar</button></div></div>`;
+ draw('');
+ host.querySelector('#slot-picker-search').addEventListener('input',e=>draw(e.target.value.trim()));
+ host.querySelectorAll('[data-slot-close]').forEach(el=>el.addEventListener('click',()=>host.innerHTML=''));
+}
 function renderLineup() {
   if (!squadDetailsLoaded && squadRows.length) {
     squadDetailsLoaded = true;
@@ -980,7 +1020,10 @@ function renderLineup() {
           : 'Time encaixado: ninguém fora de posição.'}</p>
       </div>
       <p><b>Formação recomendada: ${best.formation}</b> (encaixe ${best.score}/100${best.formation === lineup.formation ? ' — é a atual ✓' : `, contra ${score}/100 da atual`}).</p>
-      <p class="hint">Encaixe: posição 60 + função 35 + estilo 5. Critério do app.</p>
+      ${(()=>{const cp=compatibility(assignment.slots);return cp.total==null?'':`<div class="compat" aria-label="Compatibilidade do time">
+        <div class="compat-row"><span>Posição</span><div class="compat-bar"><i style="width:${cp.position}%"></i></div><b>${cp.position}%</b></div>
+        <div class="compat-row"><span>Aproveitamento</span><div class="compat-bar"><i style="width:${cp.quality}%"></i></div><b>${cp.quality}%</b></div>
+        <p class="hint">Estilo do time × carta: — sem tabela com fonte, fora da conta.</p></div>`;})()}
       <div class="manager-sheet" id="manager-sheet">
         <div class="manager-row"><span class="manager-photo manager-photo-lg" aria-hidden="true">${managerPhotoHTML(mgr)}</span>
           <span class="manager-info"><b>${esc(mgr?.name || 'Técnico')}</b><small>${esc(settings.managerStyle)} · prof. ${settings.managerProf}</small></span></div>
@@ -1047,7 +1090,7 @@ function renderLineup() {
     <div class="lineup-list">
       ${assignment.slots.map(s => `<button type="button" class="lineup-row${selectedSlot === s.i ? ' selected' : ''}" data-slot="${s.i}">
         <span class="lineup-pos">${esc(POS_PT[s.pos] || s.pos)}</span>
-        <span class="lineup-name">${s.card ? esc(s.card.player_name) : 'vaga vazia'}<small>${s.fit ? esc(s.fit.reason) + ` · posição ${s.fit.position} + função ${s.fit.quality} + estilo ${s.fit.style}` + (s.card._withBuild ? ' · com sua build' : ' · sem build') : ''}</small></span>
+        <span class="lineup-name">${s.card ? esc(s.card.player_name) : 'vaga vazia'}<small>${s.fit ? esc(s.fit.reason) + ` · posição ${s.fit.position} + função ${s.fit.quality} · estilo —` + (s.card._withBuild ? ' · com sua build' : ' · sem build') : ''}</small></span>
         <b class="fit-badge ${s.fit && s.fit.total >= 85 ? 'fit-good' : s.fit && s.fit.total >= 65 ? 'fit-mid' : 'fit-low'}">${s.fit ? s.fit.total : '—'}</b>
       </button>`).join('')}
     </div>
@@ -1088,6 +1131,7 @@ function renderLineup() {
   host.querySelectorAll('[data-slot]').forEach(b => b.addEventListener('click', () => {
     if (justDragged) return;
     const i = Number(b.dataset.slot);
+    if(!lineup.slots[i].cardId){ openSlotPicker(i); return; }
     selectedSlot = selectedSlot === i ? null : i;
     renderLineup();
   }));
@@ -1863,7 +1907,7 @@ async function boot() {
   for (const s of [...(styles.offensive_styles || []), ...(styles.defensive_styles || [])]) styleNames[s.id] = s.name_pt;
   try { thresholds = (await (await fetch('data/meta/manager_thresholds.json')).json()).thresholds || []; } catch {}
   for (const p of index.boxes) { const box = await (await fetch('data/' + p)).json(); cards.push(...box.cards); }
-  try { managers = (await (await fetch('data/meta/managers.json')).json()).managers || []; } catch {}
+  try { managers = (await (await fetch('data/meta/managers.json')).json()).managers || []; preloadManagerPhotos(); } catch {}
   try { tacticalRules = await (await fetch('data/meta/tactical_rules.json')).json(); } catch {}
   try {
     const all = await storage.exportAll();

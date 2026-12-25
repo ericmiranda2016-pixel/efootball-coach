@@ -52,8 +52,8 @@ export function fitScore(card, slotPos) {
     ? Math.round(Math.max(0, Math.min(1, (roleAvg - 60) / 35)) * 35)
     : Math.max(0, Math.min(35, (card.overall_max_confirmed || 75) - 75));
   const styleKnown = Boolean(card.offensive_style_id && card.defensive_style_id);
-  const style = styleKnown ? 5 : 0;
-  return { total: position + quality + style, position, quality, style, reason, roleAvg, partial: roleAvg == null,
+  // .143 N10: sem tabela estilo x posicao com fonte, estilo nao pontua.
+  return { total: position + quality, position, quality, style: null, reason, roleAvg, partial: roleAvg == null,
     natural: pos === slotPos, styleKnown };
 }
 
@@ -137,4 +137,14 @@ export function coachAlerts(assignment, cards) {
   if (unknownStyle) alerts.push({ kind:'unknown_style', level:'aviso',
     text:`${unknownStyle} titular(es) com estilo individual ainda não confirmado na nossa base — o Coach não conta esse estilo no encaixe deles. Ao confirmar a versão da carta, a leitura fica completa.` });
   return alerts;
+}
+
+// .143 compatibilidade honesta: posicao+aproveitamento(funcao) conhecidos;
+// estilo do time x carta = null (sem fonte), nunca entra na media.
+export function compatibility(slots){
+ const filled=(slots||[]).filter(x=>x.card&&x.fit);
+ if(!filled.length) return {position:null,quality:null,style:null,total:null,filled:0};
+ const avg=k=>Math.round(filled.reduce((a,x)=>a+x.fit[k],0)/filled.length);
+ const position=Math.round(avg('position')/60*100), quality=Math.round(avg('quality')/35*100);
+ return {position,quality,style:null,total:Math.round((position+quality)/2),filled:filled.length};
 }

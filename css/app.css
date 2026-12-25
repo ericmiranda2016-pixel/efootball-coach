@@ -1181,3 +1181,14 @@ header:has(.search-shell-open) h1{display:none}
 .aparencia-btn:active,#search-toggle:active{transform:scale(.94)}
 @media (prefers-reduced-motion:reduce){header .search-shell{transition:none!important}}
 body[data-motion="reduzido"] header .search-shell{transition:none!important}
+
+/* .143 skeleton geometria real + compat + corpo (B Liquid) */
+.skeleton-card-wrap{grid-template-columns:repeat(auto-fill,minmax(76px,1fr))}
+.skeleton-card{aspect-ratio:3/4;flex-direction:column;align-items:stretch;justify-content:flex-end;min-height:0}
+.skeleton-manager{min-height:72px}.sk-face{flex:none;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.14);animation:skeleton-pulse 1.2s ease-in-out infinite}
+.compat{display:grid;gap:8px;margin:10px 0}.compat-row{display:grid;grid-template-columns:112px 1fr 44px;align-items:center;gap:8px}
+.compat-bar{height:8px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden}.compat-bar i{display:block;height:100%;border-radius:999px;background:var(--brass,#c9a86a);transition:width 280ms ease-out}
+.body-specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:8px;margin:10px 0}
+.body-specs span{display:grid;gap:2px;padding:10px;border:1px solid rgba(255,255,255,.14);border-radius:16px;background:rgba(255,255,255,.05)}
+.slot-picker-list{max-height:46dvh;overflow:auto}
+@media (prefers-reduced-motion:reduce){.compat-bar i,.sk-face{animation:none!important;transition:none!important}}
