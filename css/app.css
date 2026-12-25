@@ -1529,3 +1529,61 @@ body.dragging .pitch-card-pos,body.dragging .pitch-empty-pos{display:none}
 .fit-badge.fit-empty{background:var(--bg-elevated);color:var(--text-secondary);
   border:1px solid var(--line-subtle);clip-path:none;border-radius:var(--r-chip);
   display:grid;place-items:center;min-height:28px;font-size:16px}
+
+/* .155 Pacote 3B: ficha respirando (header 56, rodape 64+safe-area),
+   registro seco, ranking com pill, boosters simetricos. Sem forca
+   de cascata, sem blur novo. */
+.ficha-top{min-height:56px;flex-wrap:nowrap;align-items:center;gap:10px;
+  padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:6px}
+.ficha-title{flex:1 1 auto;min-width:0}
+.ficha-title h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  font-size:20px;line-height:1.15}
+.ficha-ovr-badge{flex:none;background:var(--accent-wash);color:var(--accent);
+  border:1px solid var(--accent-border);border-radius:var(--r-chip);
+  padding:5px 9px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ficha-top .manager-face{flex:none;width:44px;height:44px}
+.ficha-body{padding-bottom:calc(80px + env(safe-area-inset-bottom));
+  scroll-padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+#ficha-fixed{padding-bottom:env(safe-area-inset-bottom)}
+.pts-bar{height:64px;flex-wrap:nowrap;gap:8px;padding:8px 10px;box-sizing:border-box}
+.pts-bar .btn{flex:1 1 auto;min-width:0;white-space:nowrap;padding:0 12px}
+.pts-bar .pts-reset{flex:none;width:44px;padding:0}
+.pts-count{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pts-msg{position:absolute;left:12px;right:12px;
+  bottom:calc(72px + env(safe-area-inset-bottom));margin:0;text-align:center}
+.attr-grid{columns:2;column-gap:20px}
+.attr-name{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.attr-val-wrap{flex:none;display:inline-flex;align-items:center;gap:5px}
+.attr-dot{font-size:11px;line-height:1}
+.coach-ficha summary{display:flex;align-items:center;gap:10px;min-height:44px;
+  cursor:pointer;list-style:none}
+.coach-ficha summary::-webkit-details-marker{display:none}
+.coach-line{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.coach-ver{flex:none;color:var(--accent);font-weight:700;border:1px solid var(--accent-border);
+  border-radius:var(--r-chip);padding:4px 12px}
+.coach-ficha ul{margin-top:8px}
+/* registro de habilidades seco */
+.skill-row{display:flex;align-items:center;gap:10px;min-height:52px;
+  border-bottom:1px solid var(--line-subtle);padding:4px 0}
+.skill-name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.skill-stepper{flex:none;display:inline-flex;align-items:center;gap:6px}
+.skill-stepper button{width:44px;height:44px;flex:none}
+.skill-stepper b{min-width:24px;text-align:center;font-variant-numeric:tabular-nums}
+/* ranking titulares: pill + score a direita, formula recolhida */
+.lineup-item{position:relative;border-bottom:1px solid var(--line-subtle)}
+.lineup-item .lineup-row{border-bottom:0;padding-right:48px}
+.lineup-name{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fit-pill{flex:none;border-radius:var(--r-chip);padding:4px 8px;font-size:12px;
+  font-weight:700;white-space:nowrap;border:1px solid var(--line-subtle)}
+.fit-natural{background:var(--good-wash);color:var(--good)}
+.fit-adapted{background:var(--warn-wash);color:var(--warn)}
+.fit-improv{background:var(--bad-wash);color:var(--bad)}
+.lineup-item .fit-badge{flex:none;margin-left:auto;font-variant-numeric:tabular-nums}
+.fit-info-btn{position:absolute;right:0;top:4px;width:44px;height:44px;
+  background:none;border:0;color:var(--accent);font-size:17px;cursor:pointer}
+.fit-formula{margin:0;padding:0 2px 10px;color:var(--text-secondary);font-size:13px}
+/* boosters do tecnico simetricos: +1 na mesma linha */
+.mgr-boosts span{min-height:52px;box-sizing:border-box;align-items:center}
+.mgr-boosts b{margin-left:auto;line-height:1;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.coach-ver,.fit-pill{transition:none}}
+body[data-motion="reduzido"] .coach-ver,body[data-motion="reduzido"] .fit-pill{transition:none}

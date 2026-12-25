@@ -2200,3 +2200,43 @@ test('.154 Pacote 3A: PTR minimalista, fonte unica, drag limpo, diag sem duplica
   assert.ok(!layer.includes('backdrop-filter'), 'camada .154 sem backdrop-filter novo');
   assert.ok(versionConsistent());
 });
+test('.155 Pacote 3B: ficha respirando, registro seco, ranking pill, boosters simetricos', () => {
+  const app = read('js/app.js'), css = read('css/app.css');
+  const layer = css.slice(css.indexOf('/* .155'));
+  assert.ok(layer.length > 100, 'camada .155 existe');
+  // 7 header 56 compacto: voltar+nome+badge OVR+tecnico; estilos/legenda rolam no corpo
+  assert.ok(app.includes('ficha-ovr-badge'), 'badge OVR no header');
+  assert.ok(layer.includes('.ficha-top') && layer.includes('min-height:56px'), 'header 56px');
+  const header = app.slice(app.indexOf('<header class="ficha-top">'), app.indexOf('<div class="ficha-body"'));
+  assert.ok(!header.includes('style-chips') && !header.includes('ovr-legend'), 'pills/legenda fora do header fixo');
+  assert.ok(app.includes('style-chips') && app.includes('ovr-legend'), 'dado da ficha nao se perde: rola no corpo');
+  // rodape unico 64 + safe-area, PTS+Sugerir+Salvar mesma linha
+  assert.ok(layer.includes('.pts-bar') && layer.includes('height:64px'), 'rodape 64px');
+  assert.ok(layer.includes('env(safe-area-inset-bottom)'), 'safe-area no rodape');
+  assert.ok(layer.includes('flex-wrap:nowrap'), 'mesma linha sem quebrar');
+  assert.ok(app.includes('PTS <b') && app.includes('>Sugerir<') && app.includes('>Salvar<'), 'PTS+Sugerir+Salvar');
+  assert.ok(layer.includes('.ficha-body') && layer.includes('padding-bottom:calc(80px'), 'corpo com respiro p/ nao cobrir atributo');
+  // atributos 2 colunas, bolinha antes do numero, nunca ao lado do nome
+  assert.ok(layer.includes('.attr-grid') && layer.includes('columns:2'), 'atributos 2 colunas');
+  assert.ok(app.includes('attr-dot') && app.indexOf('attr-dot') < app.indexOf('attr-val bg'), 'bolinha antes do numero');
+  assert.ok(!app.includes('${ATTR_PT[k] || k}${e.sweetSpot'), 'bolinha fora do nome');
+  // coach 1 linha + Ver
+  assert.ok(app.includes('coach-ver') && app.includes('>Ver<'), 'coach compacto com Ver');
+  // 8 registro seco sem hexagono gigante
+  const registry = app.slice(app.indexOf('skill-registry'), app.indexOf('skill-cats'));
+  assert.ok(!registry.includes('skill-hex'), 'registro sem hexagono');
+  assert.ok(layer.includes('.skill-row') && layer.includes('border-bottom:1px solid var(--line-subtle)'), 'lista seca');
+  assert.ok(layer.includes('.skill-name') && layer.includes('text-overflow:ellipsis'), 'nome 1 linha ellipsis');
+  assert.ok(layer.includes('.skill-stepper button') && layer.includes('width:44px;height:44px'), 'stepper alvo 44');
+  // 9 ranking pill + score direita, formula recolhida abre ao tocar
+  assert.ok(app.includes('fit-pill') && app.includes("'Natural'") && app.includes("'Adaptado'") && app.includes("'Improvisado'"), 'pill Natural/Adaptado/Improvisado');
+  assert.ok(app.includes('fit-formula') && app.includes('data-fit-info'), 'formula recolhida, abre ao tocar');
+  assert.ok(app.includes('posição ${s.fit.position} + função ${s.fit.quality}'), 'formula nao se perde');
+  // 10 boosters tecnico 52 simetricos
+  assert.ok(layer.includes('.mgr-boosts span') && layer.includes('min-height:52px'), 'booster 52px');
+  // disciplina
+  assert.ok((css.match(/!important/g) || []).length <= 147, '!important nao cresce');
+  assert.ok(!layer.includes('!important'), 'camada .155 sem !important');
+  assert.ok(!layer.includes('backdrop-filter'), 'camada .155 sem backdrop-filter novo');
+  assert.ok(versionConsistent());
+});

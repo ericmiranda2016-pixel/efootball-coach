@@ -336,19 +336,8 @@ function detailHTML(c) {
     <div class="sheet-handle" aria-hidden="true"><span></span></div>
     <header class="ficha-top">
       <button class="icon-btn" id="close-sheet" aria-label="Voltar">←</button>
-      <div class="ficha-title">
-        <h2>${esc(c.player_name)}</h2>
-        <p class="style-chips">
-          <span class="ficha-pos">${pos}</span>
-          <span class="style-off">⚔ ${esc(styleName(c.offensive_style_id))}</span>
-          <span class="style-def">🛡 ${esc(styleName(c.defensive_style_id))}</span>
-        </p>
-      </div>
-      <div class="ovr-legend" title="Overall base no nível 1 e máximo confirmado">
-        <span><small>Base</small><strong>${c.overall_base ?? '—'}</strong></span>
-        <span class="ovr-arrow">→</span>
-        <span><small>Máx · referência LABO</small><strong>${c.overall_max_confirmed ?? '—'}</strong></span><span id="game-ovr"></span>
-      </div>
+      <div class="ficha-title"><h2>${esc(c.player_name)}</h2></div>
+      <span class="ficha-ovr-badge" title="Overall máximo confirmado">OVR ${c.overall_max_confirmed ?? '—'}</span>
       <button type="button" class="manager-face" id="ficha-mgr-face" aria-label="Técnico ${esc(currentManager()?.name || '')} — toque para selecionar treinador" title="Selecionar treinador"><span class="manager-photo">${managerPhotoHTML(currentManager())}</span></button>
     </header>
     <div class="ficha-body" id="ficha-body">
@@ -360,6 +349,16 @@ function detailHTML(c) {
       <section data-fpanel="geral">
         <div class="ficha-card-wrap" id="ficha-card-wrap" title="Toque para ampliar"><span class="hero-card ficha-card">${art}</span></div>
         <div class="ficha-specs">
+          <p class="style-chips">
+            <span class="ficha-pos">${pos}</span>
+            <span class="style-off">⚔ ${esc(styleName(c.offensive_style_id))}</span>
+            <span class="style-def">🛡 ${esc(styleName(c.defensive_style_id))}</span>
+          </p>
+          <div class="ovr-legend" title="Overall base no nível 1 e máximo confirmado">
+            <span><small>Base</small><strong>${c.overall_base ?? '—'}</strong></span>
+            <span class="ovr-arrow">→</span>
+            <span><small>Máx · referência LABO</small><strong>${c.overall_max_confirmed ?? '—'}</strong></span><span id="game-ovr"></span>
+          </div>
           <p class="ficha-status ${st.ok ? 'micro-ok' : 'micro-pending'}" title="${esc(st.detail)}">${esc(st.label)}</p>
           <div class="chip-row">${chips.map(x => `<span class="info-chip">${esc(x)}</span>`).join('')}</div>
           <div class="body-specs" aria-label="Medidas do corpo">
@@ -633,15 +632,15 @@ function renderSimulator(c) {
         <button type="button" class="btn" id="impeto-close">Fechar</button>
       </div>` : ''}
       ${c.booster_code && !c.fixed_booster ? '<p class="unverified" title="Efeito em decodificação, não somado"><span class="dot"></span>ímpeto a confirmar ⓘ</p>' : ''}
-      <section class="coach-ficha" aria-label="Coach">
-        <h4>O que fazer com ele</h4>
+      <details class="coach-ficha" aria-label="Coach">
+        <summary><span class="coach-line"><b>O que fazer com ele</b> · ${posCoach} · Overall estimado* <b>${ovr ?? '—'}</b></span><span class="coach-ver">Ver</span></summary>
         <ul>
           <li><b>${posCoach}</b> · ${esc(styleName(c.offensive_style_id))} · Overall estimado* <b>${ovr ?? '—'}</b> · Lv ${lvl ?? '—'}${c.max_level ? '/' + c.max_level : ''} <span class="coach-src">*proporcional, não oficial</span></li>
           ${remaining > 0 ? `<li>Faltam <b>${remaining} PTS</b> de ${c.progression_points_total}</li>` : `<li>Build fechada: <b>${spent}/${c.progression_points_total} PTS</b></li>`}
           ${oneAway.length ? `<li>A 1 ponto do +3: ${oneAway.slice(0,3).map(([k,e]) => `<b>${esc(ATTR_PT[k] || k)} ${e.effective - e.manager}→${e.effective - e.manager + 1}</b>`).join(' · ')}${oneAway.length > 3 ? ` +${oneAway.length - 3}` : ''} <span class="coach-src">estimativa comunidade · prof. ${state.proficiency}</span></li>` : ''}
           ${c.second_booster_slot && !fixedSecond && !state.secondBoosterId ? '<li>2º ímpeto livre: <b>+1 em 4 atributos</b> ao selecionar</li>' : ''}
         </ul>
-      </section>
+      </details>
       <div class="prog-capsules" role="group" aria-label="Categorias de progressão">
         ${CATEGORIES.filter(x => x.id !== 'goalkeeping' || c.position_main === 'GK').map(x => `<button type="button" class="capsule${openCat === x.id ? ' active' : ''}" data-cat="${x.id}" aria-label="${x.name_pt}: ${state.alloc[x.id] || 0} níveis">
           <small>${CAT_SHORT[x.id]}</small><strong>${state.alloc[x.id] || 0}</strong></button>`).join('')}
@@ -650,8 +649,8 @@ function renderSimulator(c) {
       ${GROUPS.filter(([g]) => g !== 'Goleiro' || c.position_main === 'GK').map(([g, keys]) => `<div class="attr-group"><h4>${g}</h4>${keys.filter(k => eff[k]).map(k => {
         const e = eff[k], t = tier(e.effective);
         return `<button type="button" class="attr-line" data-attr="${k}" aria-label="Ajustar ${ATTR_PT[k] || k}">
-          <span class="attr-name t${t}">${ATTR_PT[k] || k}${e.sweetSpot ? ' <span class="sweet" title="Bônus +3 do técnico ativo">●</span>' : ''}${e.oneAway ? ' <span class="oneaway" title="A 1 ponto do bônus +3">○</span>' : ''}</span>
-          <b class="attr-val bg${t}">${e.effective}</b></button>`;
+          <span class="attr-name t${t}">${ATTR_PT[k] || k}</span>
+          <span class="attr-val-wrap">${e.sweetSpot ? '<span class="attr-dot sweet" title="Bônus +3 do técnico ativo">●</span>' : e.oneAway ? '<span class="attr-dot oneaway" title="A 1 ponto do bônus +3">○</span>' : ''}<b class="attr-val bg${t}">${e.effective}</b></span></button>`;
       }).join('')}</div>`).join('')}
       </div>
       <details class="check-panel"><summary>Bateu com o jogo?</summary>
@@ -682,11 +681,10 @@ function renderSimulator(c) {
         <button class="icon-btn" id="cat-close" aria-label="Fechar ajuste">✕</button>
       </div>` : ''}
       <div class="pts-bar">
-        <span class="pts-ovr" title="Overall estimado">${ovr ?? '—'}</span>
-        <span class="pts-count">PTS <b class="${remaining < 0 ? 't60' : ''}">${spent}/${c.progression_points_total}</b></span>
-        <button class="btn" id="sim-suggest" title="Sugestão por regra, não é a melhor build do jogo">Sugerir build</button>
-        <button class="btn" id="sim-reset" aria-label="Zerar ficha">↺</button>
-        <button class="btn primary tactile" id="sim-save">Salvar ficha</button>
+        <span class="pts-count" title="Overall estimado ${ovr ?? '—'}">PTS <b class="${remaining < 0 ? 't60' : ''}">${spent}/${c.progression_points_total}</b></span>
+        <button class="btn" id="sim-suggest" title="Sugestão por regra, não é a melhor build do jogo" aria-label="Sugerir build">Sugerir</button>
+        <button class="btn pts-reset" id="sim-reset" aria-label="Zerar ficha">↺</button>
+        <button class="btn primary tactile" id="sim-save" aria-label="Salvar ficha">Salvar</button>
       </div>
       ${msg ? `<p class="pts-msg">${esc(msg)}</p>` : ''}`;
     syncFichaClearance();
@@ -1275,11 +1273,11 @@ function renderLineup() {
     </section>
     <h3 class="lineup-h">Titulares</h3>
     <div class="lineup-list">
-      ${assignment.slots.map(s => `<button type="button" class="lineup-row${selectedSlot === s.i ? ' selected' : ''}" data-slot="${s.i}">
+      ${assignment.slots.map(s => `<div class="lineup-item"><button type="button" class="lineup-row${selectedSlot === s.i ? ' selected' : ''}" data-slot="${s.i}">
         <span class="lineup-pos">${esc(POS_PT[s.pos] || s.pos)}</span>
-        <span class="lineup-name">${s.card ? esc(s.card.player_name) : 'vaga vazia'}<small>${s.fit ? esc(s.fit.reason) + ` · posição ${s.fit.position} + função ${s.fit.quality} · estilo —` + (s.card._withBuild ? ' · com sua build' : ' · sem build') : ''}</small></span>
-        ${s.fit ? `<b class="fit-badge ${s.fit.total >= 85 ? 'fit-good' : s.fit.total >= 65 ? 'fit-mid' : 'fit-low'}">${s.fit.total}</b>` : '<b class="fit-badge fit-empty" aria-hidden="true">+</b>'}
-      </button>`).join('')}
+        <span class="lineup-name">${s.card ? esc(s.card.player_name) : 'vaga vazia'}</span>
+        ${s.fit ? `<span class="fit-pill ${s.fit.natural ? 'fit-natural' : s.fit.position >= 38 ? 'fit-adapted' : 'fit-improv'}">${s.fit.natural ? 'Natural' : s.fit.position >= 38 ? 'Adaptado' : 'Improvisado'}</span><b class="fit-badge ${s.fit.total >= 85 ? 'fit-good' : s.fit.total >= 65 ? 'fit-mid' : 'fit-low'}">${s.fit.total}</b>` : '<b class="fit-badge fit-empty" aria-hidden="true">+</b>'}
+      </button>${s.fit ? `<button type="button" class="fit-info-btn" data-fit-info="${s.i}" aria-expanded="false" aria-label="Ver fórmula do encaixe de ${esc(s.card.player_name)}">ⓘ</button><p class="fit-formula" id="fit-formula-${s.i}" hidden>${esc(s.fit.reason)} · posição ${s.fit.position} + função ${s.fit.quality} · estilo —${s.card._withBuild ? ' · com sua build' : ' · sem build'}</p>` : ''}</div>`).join('')}
     </div>
     <div class="bench-head"><h3>Reservas</h3><span>${assignment.bench.length}/12</span></div>
     <details class="bench-sheet" ${selectedSlot != null ? 'open' : ''}><summary>Banco (${assignment.bench.length}) — toque para abrir</summary>
@@ -1324,6 +1322,10 @@ function renderLineup() {
     if(!lineup.slots[i].cardId){ openSlotPicker(i); return; }
     selectedSlot = selectedSlot === i ? null : i;
     renderLineup();
+  }));
+  host.querySelectorAll('[data-fit-info]').forEach(b => b.addEventListener('click', () => {
+    const f = host.querySelector('#fit-formula-' + b.dataset.fitInfo);
+    if (f) { f.hidden = !f.hidden; b.setAttribute('aria-expanded', String(!f.hidden)); }
   }));
   host.querySelectorAll('[data-bench-swap]').forEach(b => b.addEventListener('click', async () => {
     const [slot, cardId] = b.dataset.benchSwap.split(':');
@@ -2109,7 +2111,7 @@ function renderTools() {
         <div class="skill-totals"><span class="active">Jogadores de linha<b>${lineTotal}</b></span><span>Goleiros<b>${gkTotal}</b></span></div>
       </div>
       ${groups.map(([id, name, ico, skills]) => `<div class="skill-group"><h4>${ico} ${name.toUpperCase()}</h4>
-        ${skills.map(name2 => `<div class="skill-row"><span class="skill-hex skill-hex-lg" data-cat="${id}" aria-hidden="true">${ico}</span>
+        ${skills.map(name2 => `<div class="skill-row">
           <span class="skill-name">${esc(name2)}</span>
           <span class="skill-stepper"><button type="button" data-skill-dec="${esc(name2)}" ${(skillCounts[name2] || 0) === 0 ? 'disabled' : ''} aria-label="Diminuir ${esc(name2)}">−</button>
           <b>${skillCounts[name2] || 0}</b>
