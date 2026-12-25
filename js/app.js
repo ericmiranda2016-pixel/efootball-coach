@@ -898,6 +898,7 @@ function currentAssignment() {
   const used = new Set(slots.map(s => s.card?.card_id).filter(Boolean));
   return { formation: lineup.formation, slots, bench: pool.filter(c => !used.has(c.card_id)) };
 }
+function stashCustom() { return lineup.formation === 'custom' ? structuredClone(lineup.slots) : (lineup.customSlots || null); }
 async function saveLineup(prev) {
   if (prev) lineup.prev = prev;
   await storage.put('lineup:v1', lineup);
@@ -946,6 +947,7 @@ function bindPitchDrag(pitchEl) {
       const prev = structuredClone({ formation: lineup.formation, slots: lineup.slots });
       lineup.slots[idx] = { ...lineup.slots[idx], x, y, pos: deriveZonePosition(x, y) };
       lineup.formation = 'custom';
+      lineup.customSlots = structuredClone(lineup.slots);
       lineup.prev = prev;
       selectedSlot = idx;
       justDragged = true; setTimeout(() => { justDragged = false; }, 350);
@@ -1023,7 +1025,7 @@ function renderLineup() {
     <span class="team-score" title="Média de encaixe dos titulares">Encaixe ${coachEmpty ? '—' : score + '/100'}</span></div>
     <p class="rail-sub">Segure e arraste uma carta para montar sua formação livre. Toque num titular e depois num reserva para trocar.</p>
     <div class="formation-chips" role="group" aria-label="Formação">
-      ${lineup.formation === 'custom' ? '<button type="button" class="active">Personalizada</button>' : ''}
+      ${(lineup.formation === 'custom' || lineup.customSlots) ? `<button type="button" data-formation="custom" class="${lineup.formation === 'custom' ? 'active' : ''}">Personalizada</button>` : ''}
       ${Object.keys(FORMATIONS).map(f => `<button type="button" data-formation="${f}" class="${f === lineup.formation ? 'active' : ''}">${f}</button>`).join('')}
     </div>
     <div class="team-bar">
@@ -1152,7 +1154,7 @@ function renderLineup() {
     const chosen = savedFormations[Number(b.dataset.formationApply)];
     if (!chosen) return;
     const prev = { formation: lineup.formation, slots: lineup.slots };
-    lineup = { ...JSON.parse(JSON.stringify(chosen.lineup)), prev };
+    lineup = { ...JSON.parse(JSON.stringify(chosen.lineup)), ...(stashCustom() ? { customSlots: stashCustom() } : {}), prev };
     await saveLineup(); renderLineup();
   }));
   host.querySelectorAll('[data-formation-del]').forEach(b => b.addEventListener('click', async () => {
@@ -1163,7 +1165,10 @@ function renderLineup() {
   host.querySelectorAll('[data-mgr-style]').forEach(b=>b.addEventListener('click', async()=>{await applyManager(settings.managerId,b.dataset.mgrStyle);renderLineup();})); host.querySelectorAll('[data-phase]').forEach(b=>b.addEventListener('click', async()=>{settings.ballPhase=b.dataset.phase;await storage.put('settings:v1',settings);renderLineup();}));
   host.querySelectorAll('[data-formation]').forEach(b => b.addEventListener('click', async () => {
     const prev = structuredClone({ formation: lineup.formation, slots: lineup.slots });
-    lineup = { ...lineupFromAssignment(assignBest(pool, b.dataset.formation)), prev };
+    const customSlots = stashCustom();
+    lineup = b.dataset.formation === 'custom' && customSlots
+      ? { formation: 'custom', slots: structuredClone(customSlots), customSlots, prev }
+      : { ...lineupFromAssignment(assignBest(pool, b.dataset.formation)), ...(customSlots ? { customSlots } : {}), prev };
     selectedSlot = null;
     await saveLineup(); renderLineup();
   }));
@@ -1191,14 +1196,14 @@ function renderLineup() {
   const apply = $('#apply-best');
   if (apply) apply.addEventListener('click', async () => {
     const prev = structuredClone({ formation: lineup.formation, slots: lineup.slots });
-    lineup = { ...lineupFromAssignment(best.assignment), prev };
+    lineup = { ...lineupFromAssignment(best.assignment), ...(stashCustom() ? { customSlots: stashCustom() } : {}), prev };
     selectedSlot = null;
     await saveLineup(); renderLineup();
   });
   const coachApply = $('#coach-apply');
   if (coachApply) coachApply.addEventListener('click', async () => {
     const prev = structuredClone({ formation: lineup.formation, slots: lineup.slots });
-    lineup = { ...lineupFromAssignment(best.assignment), prev }; selectedSlot = null;
+    lineup = { ...lineupFromAssignment(best.assignment), ...(stashCustom() ? { customSlots: stashCustom() } : {}), prev }; selectedSlot = null;
     await saveLineup(); renderLineup();
   });
   host.querySelectorAll('[data-coach-outcome]').forEach(b => b.addEventListener('click', async () => {

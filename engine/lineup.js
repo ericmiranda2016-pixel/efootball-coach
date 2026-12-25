@@ -45,7 +45,10 @@ export function normalizeLineup(saved, formations) {
   if (!saved || !Array.isArray(saved.slots)) return null;
   if (saved.slots[0] && typeof saved.slots[0] === 'object') {
     const slots = sanitizeSlots(saved.slots);
-    return slots ? { formation: /^[A-Za-z0-9-]{1,20}$/.test(saved.formation || '') ? saved.formation : 'custom', slots, prev: null } : null;
+    if (!slots) return null;
+    const customSlots = sanitizeSlots(saved.customSlots);
+    return { formation: /^[A-Za-z0-9-]{1,20}$/.test(saved.formation || '') ? saved.formation : 'custom', slots, prev: null,
+      ...(customSlots ? { customSlots } : {}) };
   }
   const base = formations[saved.formation];
   if (!base) return null;

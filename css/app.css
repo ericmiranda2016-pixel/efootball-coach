@@ -1292,3 +1292,16 @@ body[data-motion="reduzido"] .print-progress-track i{transition:none!important}
 @media (prefers-reduced-motion:reduce){.aparencia-btn{transition:none!important}.aparencia-btn:active,.aparencia[open] .aparencia-btn{transform:none!important}}
 body[data-motion="reduzido"] .aparencia-btn{transition:none!important}
 body[data-motion="reduzido"] .aparencia-btn:active,body[data-motion="reduzido"] .aparencia[open] .aparencia-btn{transform:none!important}
+
+/* .147 Eric prosseguir: Pinos sem corte, Personalizada persistente,
+   menu futuristico angular SIMETRICO nas telas principais (metodo de
+   jogo 2027, marca/layout nao), aviso acima do dock. */
+html{--chamfer:12px;--chamfer-sm:8px}
+.aparencia-sheet{width:min(320px,calc(100vw - 24px))}
+.aparencia-sheet .theme-label{display:flex;align-items:center;gap:12px}
+.aparencia-sheet .theme-label>select,.aparencia-sheet select{flex:1 1 auto;max-width:none;min-width:0;width:auto}
+.formation-chips button,.team-bar,.coach-panel,.weak-link,.btn,.build-card,.diag-card{border-radius:0;clip-path:polygon(var(--chamfer-sm) 0,calc(100% - var(--chamfer-sm)) 0,100% var(--chamfer-sm),100% calc(100% - var(--chamfer-sm)),calc(100% - var(--chamfer-sm)) 100%,var(--chamfer-sm) 100%,0 calc(100% - var(--chamfer-sm)),0 var(--chamfer-sm))}
+#tabs{border-radius:0;clip-path:polygon(var(--chamfer) 0,calc(100% - var(--chamfer)) 0,100% var(--chamfer),100% calc(100% - var(--chamfer)),calc(100% - var(--chamfer)) 100%,var(--chamfer) 100%,0 calc(100% - var(--chamfer)),0 var(--chamfer))}
+#tabs button{border-radius:0;clip-path:polygon(var(--chamfer-sm) 0,calc(100% - var(--chamfer-sm)) 0,100% var(--chamfer-sm),100% calc(100% - var(--chamfer-sm)),calc(100% - var(--chamfer-sm)) 100%,var(--chamfer-sm) 100%,0 calc(100% - var(--chamfer-sm)),0 var(--chamfer-sm))}
+.team-score,.fit-badge{border-radius:0;clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px)}
+#update-banner{bottom:calc(var(--dock-clear) + 8px);left:50%;right:auto;transform:translateX(-50%);width:min(560px,calc(100% - 24px));box-sizing:border-box;border-radius:0;clip-path:polygon(var(--chamfer-sm) 0,calc(100% - var(--chamfer-sm)) 0,100% var(--chamfer-sm),100% calc(100% - var(--chamfer-sm)),calc(100% - var(--chamfer-sm)) 100%,var(--chamfer-sm) 100%,0 calc(100% - var(--chamfer-sm)),0 var(--chamfer-sm))}
