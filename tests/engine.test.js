@@ -186,8 +186,8 @@ test('Frente 2: fundo editorial clássico, 3D só na ação principal, simetria'
   const css = read('css/app.css');
   const frente2 = css.slice(css.indexOf('Frente 2 (22/12)'));
   // Paleta gramado/giz/latão, sem neon: acento não é mais o ciano brilhante.
-  assert.ok(frente2.includes('--bg-app:#0C1210') && frente2.includes('--brass:#C9A86A'));
-  assert.ok(frente2.includes('--accent-cyan:#C9A86A'));
+  assert.ok(frente2.includes('--bg-deep:#0B110E') && frente2.includes('--brass:var(--accent)')); // .153 Obsidian
+  assert.ok(frente2.includes('--accent-cyan:var(--accent)')); // .153 alias ponte
   assert.ok(!frente2.includes('#00D4FF'));
   // Campo clássico discreto: faixas de grama + círculo central e linha de giz.
   assert.ok(frente2.includes('repeating-linear-gradient(90deg'));
@@ -196,9 +196,9 @@ test('Frente 2: fundo editorial clássico, 3D só na ação principal, simetria'
   assert.ok(frente2.includes("font-family:Georgia"));
   assert.ok(frente2.includes('main{padding:16px}') && frente2.includes('#load-more{margin-top:24px}'));
   // 3D físico só no botão principal, com afundamento real ao tocar.
-  assert.ok(frente2.includes('.btn.primary{background:linear-gradient(180deg,#D8BC7E,#B8934F)'));
-  assert.ok(frente2.includes('box-shadow:0 4px 0 var(--brass-dark)'));
-  assert.ok(frente2.includes('.btn.primary:active{transform:translateY(3px)'));
+  assert.ok(frente2.includes('.btn.primary{background:var(--accent)')); // .153 primario plano, sem 3D
+  assert.ok(!frente2.includes('box-shadow:0 4px 0 var(--brass-dark)')); // .153 sem relevo
+  assert.ok(frente2.includes('.btn.primary:active{transform:scale(.97)')); // .153 feedback plano
   // Liquid Glass é a Frente 3: barra inferior segue sólida aqui.
   assert.ok(frente2.includes('#tabs{background:rgba(12,18,16,.97);backdrop-filter:none'));
 });
@@ -941,7 +941,7 @@ test('.103 visual padrao conhecido: sheets, campinho cartas, tecnico circulos, f
   assert.ok(app.includes('mgr-ring') && app.includes('MELHOR'));
   assert.ok(css.includes('.mgr-ring{'));
   // Ficha bottom sheet + impeto selecionavel em sheet
-  assert.ok(css.includes('.ficha-page{') && css.includes('border-radius:var(--radius-sheet) var(--radius-sheet) 0 0') && css.includes('--radius-sheet:28px')); // E6 .116: mesmo raio, via token
+  assert.ok(css.includes('.ficha-page{') && css.includes('border-radius:var(--radius-sheet) var(--radius-sheet) 0 0') && css.includes('--radius-sheet:var(--r-sheet)') && css.includes('--r-sheet:24px')); // E6 .116: mesmo raio, via token
   assert.ok(app.includes('Selecionar ímpeto') && app.includes('impeto-sheet'));
   // Busca lista com OVR
   assert.ok(app.includes('row-ovr-pill'));
@@ -1303,7 +1303,7 @@ test('.116 E5/E6/E7: util modulo, tokens em uso, candidato ja escolhido fora', a
   assert.ok(read('sw.js').includes('js/util.js'), 'util no shell offline');
   // E6: tokens definidos E usados, sem mudar o visual (44px / 28px)
   const css = read('css/app.css');
-  assert.ok(css.includes('--tap-min:44px') && css.includes('--radius-sheet:28px'));
+  assert.ok(css.includes('--tap-min:44px') && css.includes('--radius-sheet:var(--r-sheet)') && css.includes('--r-sheet:24px'));
   assert.ok(css.includes('min-height:var(--tap-min)'), 'alvo de toque pelo token');
   assert.ok(css.includes('border-radius:var(--radius-sheet)'), 'raio de sheet pelo token');
   // E7: carta ja escolhida em outra vaga nao volta como candidata
@@ -1334,7 +1334,7 @@ test('.117 E5/E6/E7: ficha/versao/coach agrupado no util, token carta, sem dupli
   const app = read('js/app.js');
   assert.ok(!app.includes('function prettyVersion') && !app.includes('function fichaStatus') && !app.includes('function groupDiagAlerts'), 'sem duplicar no app');
   const css = read('css/app.css');
-  assert.ok(css.includes('--radius-card:18px') && css.includes('border-radius:var(--radius-card)'), 'token raio carta em uso');
+  assert.ok(css.includes('--radius-card:var(--r-card)') && css.includes('border-radius:var(--radius-card)'), 'token raio carta em uso');
   assert.ok(versionConsistent());
   assert.ok(versionConsistent());
 });
@@ -1479,7 +1479,7 @@ test('.125 E6: barra do time antes do campinho, tokens de componente em uso', ()
   const css = read('css/app.css');
   // Tokens de componente com os MESMOS valores visuais atuais:
   // painel 24, superficie 20, controle 16, pilula 999.
-  for (const token of ['--radius-panel:24px', '--radius-surface:20px', '--radius-control:16px', '--radius-pill:999px']) {
+  for (const token of ['--radius-panel:var(--r-card)', '--radius-surface:var(--r-card)', '--radius-control:var(--r-card)', '--radius-pill:999px']) { // .153 raios 6/12/24
     assert.ok(css.includes(token), token);
   }
   for (const use of ['border-radius:var(--radius-panel)!important', 'border-radius:var(--radius-surface)!important',
@@ -1694,7 +1694,7 @@ test('.132 motion mensuravel + FAB some com ficha aberta', async () => {
   assert.ok(app.includes("syncSpeedDial()"), 'sincroniza ao abrir/fechar sheet');
   // Timing UI <300ms nas microanimacoes publicadas; loops de loading fora.
   assert.ok(!css.includes('transition:transform .45s'), 'liquid nao passa de 300ms');
-  assert.ok(css.includes('--motion-ui:280ms') && css.includes('--motion-fast:120ms'), 'tokens de timing');
+  assert.ok(css.includes('--motion-ui:var(--ui)') && css.includes('--motion-fast:var(--fast)') && css.includes('--ui:220ms') && css.includes('--fast:90ms'), 'tokens de timing');
   assert.ok(css.includes('transform-origin:bottom right'), 'origin awareness do dial');
   assert.ok(versionConsistent());
   assert.ok(versionConsistent());
@@ -1704,8 +1704,8 @@ test('.133 orcamento 60/30/10: um dono de destaque por cor', () => {
   const css = read('css/app.css'), app = read('js/app.js');
   // Tokens com dono declarado: latao acao/ativo, rosa so OVR,
   // lima selecionado/sucesso, teal/liquid so importar print.
-  for (const tok of ['--ovr-pink:#E86AA8', '--lime:#9BE15D', '--import-teal:#35D6A8'])
-    assert.ok(css.includes(tok), 'token com dono ' + tok);
+  // .153: rosa fora; lima/teal viram alias semantico/acento
+  assert.ok(!css.includes('--ovr-pink') && css.includes('--lime:var(--good)') && css.includes('--import-teal:var(--accent)'));
   const rules = css.split('}').map(r => r.trim()).filter(Boolean);
   const withColor = hex => rules.filter(r => r.toLowerCase().includes(hex.toLowerCase()));
   // Rosa so na pilula OVR (nem icone de ferramentas, nem campinho decorativo).
@@ -2123,5 +2123,30 @@ test('.151 build vazia nao conta: tooltip na escala treinada, Ferramentas sem em
   // Ferramentas: cards sem emoji/glifo, icones SVG
   assert.ok(!app.includes('👥') && !app.includes('👟'), 'Ferramentas sem emoji');
   assert.ok(versionConsistent());
+  assert.ok(versionConsistent());
+});
+test('.153 Obsidian Brass: tokens oficiais, pill sem rosa, primario plano', () => {
+  const css = read('css/app.css');
+  const layer = css.slice(css.indexOf('/* .153'));
+  assert.ok(layer.length > 100, 'camada .153 existe');
+  for (const tok of ['--bg-deep:#0B110E','--bg-surface:#121915','--bg-elevated:#1A231E','--bg-hover:#212D26',
+    '--text-primary:#F2EFE6','--text-secondary:#98A49B','--text-muted:#6E7A71',
+    '--line-subtle:rgba(242,239,230,.085)','--line-strong:rgba(242,239,230,.16)',
+    '--accent:#C9A86A','--accent-ink:#0B110E','--accent-wash:rgba(201,168,106,.14)','--accent-border:rgba(201,168,106,.42)',
+    '--good:#6EC287','--warn:#DFBE5F','--bad:#DF786D','--info:#6FA8DC',
+    '--r-chip:6px','--r-card:12px','--r-sheet:24px','--tap-min:44px','--fast:90ms','--ui:220ms'])
+    assert.ok(layer.replace(/\s/g,'').includes(tok), 'token oficial ' + tok);
+  assert.ok(layer.includes('--brass:var(--accent)'), 'alias ponte --brass');
+  assert.ok(!/--chalk:[^;]*;[^}]*--chalk:/.test(layer), 'sem --chalk duplicado na camada');
+  assert.ok(!css.includes('--ovr-pink') && !css.includes('#E86AA8'), 'rosa choque fora');
+  assert.ok(layer.includes('.row-ovr-pill') && layer.includes('background:var(--accent-wash)'), 'pill OVR em accent-wash');
+  assert.ok(!/\.btn\.primary[^{]*\{[^}]*linear-gradient/.test(css), 'primario sem gradiente em nenhuma camada');
+  assert.ok(layer.includes('min-height:48px') && layer.includes('border-radius:var(--r-card)'), 'primario 48px raio 12');
+  assert.ok(layer.includes('.btn.ghost'), 'ghost definido');
+  assert.ok(layer.includes('tabular-nums'), 'numeros tabulares');
+  assert.ok(layer.includes('width:20px;height:20px') && layer.includes('width:22px;height:22px'), 'icones 20 / dock 22');
+  assert.ok((css.match(/!important/g) || []).length <= 156, '!important nao cresce');
+  assert.ok(!layer.includes('!important'), 'camada .153 sem !important');
+  assert.ok(!layer.includes('backdrop-filter'), 'camada .153 sem backdrop-filter novo');
   assert.ok(versionConsistent());
 });
