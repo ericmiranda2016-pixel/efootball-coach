@@ -1,0 +1,9 @@
+{
+  "name": "efootball-coach",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "validate": "node scripts/validate-data.js",
+    "test": "node --test \"tests/*.test.js\""
+  }
+}

@@ -1,7 +1,7 @@
 // eFootball Coach — atualização confiável (22/12/2026)
 // Regras: shell e dados SEMPRE network-first (revalidando HTTP cache);
 // cache é só fallback offline. Nunca apaga IndexedDB (elenco/fichas/fotos).
-const CACHE = 'ef-coach-v151';
+const CACHE = 'ef-coach-v152';
 const ART_CACHE = 'ef-coach-art-v1';
 const SHELL = ['./', 'index.html', 'css/app.css', 'js/app.js', 'js/textos.js', 'js/util.js', 'manifest.json',
   'engine/media.js', 'engine/storage.js', 'engine/budget.js', 'engine/progression.js', 'engine/migrations.js', 'engine/catalog.js',
@@ -23,13 +23,24 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
   if (url.hostname === 'boooost.jp') {
-    // Arte automática: cache-first no aparelho após o 1º carregamento (resposta opaca).
+    // Arte automática: cache-first no aparelho após o 1º carregamento
+    // (resposta opaca). .152: timeout de 5s e teto de 150 entradas
+    // (apaga as mais antigas) p/ nao estourar cota no Safari iOS.
     e.respondWith(caches.open(ART_CACHE).then(async c => {
       const hit = await c.match(e.request);
       if (hit) return hit;
-      const net = await fetch(e.request, { mode: 'no-cors' });
-      c.put(e.request, net.clone());
-      return net;
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 5000);
+      try {
+        const net = await fetch(e.request, { mode: 'no-cors', signal: ctrl.signal });
+        await c.put(e.request, net.clone());
+        // keys() vem em ordem de insercao; excedente sai do inicio.
+        // So arte conta pro teto: o OCR (jsdelivr) divide o cache e
+        // nao pode ser despejado por carta nova.
+        const keys = (await c.keys()).filter(k => new URL(k.url).hostname === 'boooost.jp');
+        for (let i = 0; i < keys.length - 150; i++) await c.delete(keys[i]);
+        return net;
+      } finally { clearTimeout(timer); }
     }).catch(() => fetch(e.request)));
     return;
   }
