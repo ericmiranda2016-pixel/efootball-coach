@@ -542,3 +542,17 @@ desfazer (revert); próximo portão.
 - Suite 125/125 (teste .142 falhou antes; pin .7 atualizado p/
   registro fresco), validate-data valido, screen-check 9/9.
 - Nao verificado: navegador publicado e iPhone Eric (parent).
+
+## Estado 25/12 (defeitos navegador .143) — base .144
+- Rotulo Aproveitamento sobrepunha a barra: coluna fixa 112px
+  estreita p/ fonte grande. Camada .144: compat-row
+  minmax(0,auto) minmax(40px,1fr) 44px, rotulo quebra, barra
+  min-width 0.
+- Elo fraco mostrava "estilo null": fit.style e null (sem tabela
+  estilo com fonte, N10). Agora "estilo —", igual lista titulares.
+- Prioridade frase incompleta: gatilho com condicional pendurado
+  ("Se Tevez pressiona...", "Se manter 4-3-3...,"). Gatilhos viram
+  frases completas; pin .106 atualizado (exigia o "Se ").
+- Suite 127/127 (teste .144 falhou antes), validate-data valido,
+  screen-check 9/9. Nao verificado: navegador publicado/iPhone
+  (parent). Motores de calculo e dado salvo intactos.

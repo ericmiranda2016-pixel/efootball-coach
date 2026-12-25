@@ -1003,7 +1003,7 @@ function renderLineup() {
       if (!weak) return '';
       const opts = assignment.bench.map(c=>({c,f:fitScore(c,weak.pos)})).sort((a,b)=>b.f.total-a.f.total).slice(0,3);
       return `<section class="weak-link"><h3>Elo fraco: ${esc(weak.card.player_name)} · ${weak.fit.total}/100 em ${esc(POS_PT[weak.pos]||weak.pos)}</h3>
-      <p>${esc(weak.fit.reason)} · posição ${weak.fit.position} + função ${weak.fit.quality} + estilo ${weak.fit.style}${weak.card._withBuild?' · com sua build':' · sem build'}</p>
+      <p>${esc(weak.fit.reason)} · posição ${weak.fit.position} + função ${weak.fit.quality} + estilo ${weak.fit.style ?? '—'}${weak.card._withBuild?' · com sua build':' · sem build'}</p>
       ${opts.length?`<p>Opções do banco: ${opts.map(o=>`${esc(o.c.player_name)} ${o.f.total}`).join(' · ')}</p>
       ${opts[0].f.total > weak.fit.total ? `<div class="actions"><button type="button" class="btn primary" data-bench-swap="${weak.i}:${esc(opts[0].c.card_id)}">Trocar em 1 toque: ${esc(opts[0].c.player_name)} entra (${opts[0].f.total} vs ${weak.fit.total})</button></div>` : '<p class="hint">Ninguém do banco supera o elo fraco nesta vaga.</p>'}`:'<p>Sem opção no banco — adicione cartas do catálogo ao elenco para comparar.</p>'}</section>`; })()}
     <section class="coach-panel">

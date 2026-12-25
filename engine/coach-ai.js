@@ -47,8 +47,9 @@ export function prioritize(diag = {}, opts = {}) {
       id: a.id,
       score: (SEV[a.severity] ?? 40) + (weakest < 100 ? (100 - weakest) : 0) + memoryAdj(opts.memory, a.id),
       title: TITLES[a.id] || (a.severity === 'red' ? 'Corrigir agora' : a.severity === 'info' ? 'Dica' : 'Atenção'),
-      // Nome proprio nao se minusculiza: "Se Vieira...", nunca "Se vieira..."
-      trigger: 'Se ' + sorted.map(x => x.trigger.replace(/\.$/, '')).join('; e ') + '.',
+      // Gatilho ja e frase completa do diagnostico; prefixo "Se"
+      // deixava condicional pendurado na tela (.144).
+      trigger: sorted.map(x => x.trigger.replace(/\.$/, '')).join('; e ') + '.',
       why: a.consequence, then: a.adjustment, action: null,
       source_status: a.source_status || 'app_criterion',
     });
@@ -58,7 +59,7 @@ export function prioritize(diag = {}, opts = {}) {
     id: 'apply_best_formation',
     score: 55 + (opts.bestScore - opts.score) * 5 + memoryAdj(opts.memory, 'apply_best_formation'),
     title: 'Formação melhor para este elenco',
-    trigger: `Se manter ${opts.currentFormation} (encaixe ${opts.score}/100),`,
+    trigger: `A formação atual ${opts.currentFormation} encaixa ${opts.score}/100.`,
     why: `A ${opts.bestFormation} encaixa ${opts.bestScore}/100 com as mesmas cartas.`,
     then: `Aplique a ${opts.bestFormation} e confira o diagnóstico de novo.`,
     action: { type: 'apply_formation', label: `Aplicar ${opts.bestFormation}`, params: { formation: opts.bestFormation } },
@@ -68,7 +69,7 @@ export function prioritize(diag = {}, opts = {}) {
   if (opp) items.push({
     id: 'plus3_one_away', score: 40 + memoryAdj(opts.memory, 'plus3_one_away'),
     title: 'A 1 ponto do bônus máximo do técnico',
-    trigger: `Se subir 1 ponto na ficha de ${opp.player_name},`,
+    trigger: `A ficha de ${opp.player_name} está a 1 ponto do bônus do técnico.`,
     why: `Atributo em ${opp.current_base} pode destravar o +3 do técnico em ${opp.needed_for_plus3} (estimativa comunitária).`,
     then: 'Abra a ficha dele e ajuste a categoria que sobe esse atributo.',
     action: null, source_status: 'community_estimate',
@@ -77,7 +78,7 @@ export function prioritize(diag = {}, opts = {}) {
   if (tok) items.push({
     id: 'teach_skill', score: 30 + memoryAdj(opts.memory, 'teach_skill'),
     title: 'Habilidade para ensinar',
-    trigger: `Se for gastar Token Selecionado,`,
+    trigger: 'Há um Token de Habilidade Selecionado para gastar.',
     why: tok.reason, then: 'Ensine essa habilidade primeiro (custa 100 tokens).',
     action: null, source_status: 'app_criterion',
   });

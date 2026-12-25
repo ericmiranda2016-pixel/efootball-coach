@@ -1192,3 +1192,8 @@ body[data-motion="reduzido"] header .search-shell{transition:none!important}
 .body-specs span{display:grid;gap:2px;padding:10px;border:1px solid rgba(255,255,255,.14);border-radius:16px;background:rgba(255,255,255,.05)}
 .slot-picker-list{max-height:46dvh;overflow:auto}
 @media (prefers-reduced-motion:reduce){.compat-bar i,.sk-face{animation:none!important;transition:none!important}}
+
+/* .144 rotulo compat nao sobrepoe barra (fonte grande) */
+.compat-row{grid-template-columns:minmax(0,auto) minmax(40px,1fr) 44px}
+.compat-row>span{min-width:0;overflow-wrap:anywhere}
+.compat-bar{min-width:0}
