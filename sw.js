@@ -1,7 +1,7 @@
 // eFootball Coach — atualização confiável (22/12/2026)
 // Regras: shell e dados SEMPRE network-first (revalidando HTTP cache);
 // cache é só fallback offline. Nunca apaga IndexedDB (elenco/fichas/fotos).
-const CACHE = 'ef-coach-v166';
+const CACHE = 'ef-coach-v167';
 const ART_CACHE = 'ef-coach-art-v1';
 const SHELL = ['./', 'index.html', 'css/app.css', 'js/app.js', 'js/ui/refresh.js', 'js/ui/ferramentas.js', 'js/ui/elenco.js', 'js/ui/home.js', 'js/ui/time.js', 'js/ui/ficha.js', 'js/textos.js', 'js/util.js', 'manifest.json',
   'engine/media.js', 'engine/storage.js', 'engine/budget.js', 'engine/progression.js', 'engine/migrations.js', 'engine/catalog.js',
@@ -42,6 +42,21 @@ self.addEventListener('fetch', e => {
         return net;
       } finally { clearTimeout(timer); }
     }).catch(() => fetch(e.request)));
+    return;
+  }
+  if (url.hostname === 'supabase.efootball.cz') {
+    // .167 Fotos de tecnico: cache-first so com CORS. Sem CORS nao guarda
+    // (resposta opaca pesa na cota que o IndexedDB do elenco tambem usa).
+    e.respondWith(caches.open(ART_CACHE).then(async c => {
+      const hit = await c.match(e.request);
+      if (hit) return hit;
+      try {
+        const net = await fetch(e.request.url, { mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer' });
+        if (net.ok) await c.put(e.request, net.clone()).catch(() => {});
+        if (net.ok) return net;
+      } catch {}
+      return fetch(e.request);
+    }));
     return;
   }
   if (url.hostname === 'cdn.jsdelivr.net') {

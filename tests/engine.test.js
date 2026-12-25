@@ -2507,3 +2507,24 @@ test('.166 backdrop-filter <=3 usos: dock, overlay do sheet e toast', () => {
   assert.ok(!layer.includes('!important'), 'sem !important novo');
   assert.ok(versionConsistent());
 });
+
+// .167 Fatia A do patch externo: motion de entrada/transicao <=280ms,
+// stagger do card limitado e OVR do campinho legivel (11px).
+test('.167 motion <=280ms, stagger 2x20ms e OVR campinho 11px', () => {
+  const css = read('css/app.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  const bad = [];
+  for (const [, , value] of css.matchAll(/(transition|animation)\s*:\s*([^;}]+)/g)) {
+    if (/infinite/.test(value)) continue;
+    for (const part of value.split(/,(?![^(]*\))/)) {
+      const t = part.match(/(?<![\w.-])(\d*\.?\d+)(ms|s)\b/);
+      if (t && Number(t[1]) * (t[2] === 's' ? 1000 : 1) > 280) bad.push(part.trim());
+    }
+  }
+  assert.deepEqual(bad, [], 'motion acima de 280ms: ' + bad.join(' | '));
+  assert.ok(css.includes('animation-delay:calc(min(var(--i,0),2)*20ms)'), 'stagger card 2x20ms');
+  assert.ok(/\.pitch-card-ovr\{[^}]*font-size:11px/.test(css), 'OVR campinho 11px');
+  const sw = read('sw.js');
+  assert.ok(sw.includes("url.hostname === 'supabase.efootball.cz'"), 'cache foto tecnico no SW');
+  assert.ok(sw.includes("mode: 'cors'") && !sw.includes('style-registry'), 'CORS sem modulo da Fatia C');
+  assert.ok(versionConsistent());
+});
