@@ -2607,6 +2607,62 @@ test('.169 patch.css so classes usadas, modulos no SHELL, sem blur/important nov
   assert.ok(!patch.includes('.sk-') && !patch.includes('.picker-'), 'skeleton/picker fora (skeletonHTML existente ja cobre a espera)');
   const sw = read('sw.js');
   for (const f of ['engine/meters.js', 'engine/body-specs.js']) assert.ok(sw.includes(f), f + ' no SHELL');
-  assert.ok(!sw.includes('style-registry') && !sw.includes('coach-facts') && !sw.includes('squad-insert'), 'fatias futuras fora');
+  assert.ok(!sw.includes('style-registry'), 'Fatia C fora (.170 ligou squad-insert/coach-facts)');
+  assert.ok(versionConsistent());
+});
+// .170 Fatia B3 do patch externo: insercao em vaga sem duplicar +
+// fatos do coach com origem por fato (overall_base sem supor print).
+test('.170 insertIntoSlot: nunca duplica, troca deslocado, prev so em memoria', async () => {
+  const { insertIntoSlot, candidatesFor, lineupForStorage } = await import('../engine/squad-insert.js');
+  const lineup = { formation: '4-3-3', customSlots: [{ pos: 'CF', x: 50, y: 10, cardId: 'a' }],
+    slots: [{ pos: 'CF', x: 50, y: 10, cardId: 'a' }, { pos: 'CB', x: 50, y: 80, cardId: 'b' }, { pos: 'GK', x: 50, y: 95, cardId: null }] };
+  const moved = insertIntoSlot(lineup, 1, 'a'); // ja titular: troca, nao duplica
+  assert.deepEqual(moved.lineup.slots.map(s => s.cardId), ['b', 'a', null]);
+  assert.equal(moved.movedFrom, 0);
+  const fresh = insertIntoSlot(lineup, 2, 'c');
+  assert.deepEqual(fresh.lineup.slots.map(s => s.cardId), ['a', 'b', 'c']);
+  assert.equal(fresh.displaced, null);
+  assert.deepEqual(lineup.slots.map(s => s.cardId), ['a', 'b', null], 'original intacto');
+  assert.ok(fresh.lineup.prev, 'prev existe p/ desfazer na sessao');
+  const saved = lineupForStorage(fresh.lineup);
+  assert.ok(!('prev' in saved), '.prev nao vaza pro dado salvo');
+  assert.deepEqual(Object.keys(saved).sort(), ['customSlots', 'formation', 'slots'], 'schema salvo intacto');
+  assert.deepEqual(saved.slots.map(s => s.cardId), ['a', 'b', 'c']);
+  const rows = [[1, 'Ana', 'CF', 'Epic', 100], [2, 'Bia', 'CB', 'Epic', 110], [3, 'Cida', 'GK', 'Epic', 120]];
+  const apt = { 1: '0000000000020', 2: '0000000000010', 3: '0000000000000' };
+  // posicao CF = indice 11 da string apt (APT_POSITIONS)
+  const cand = candidatesFor(rows, 'CF', apt, '', 24);
+  assert.deepEqual(cand.map(c => c.row[1]), ['Ana', 'Bia'], 'fit antes de sub, none fora sem busca');
+  assert.equal(candidatesFor(rows, 'CF', apt, 'cida')[0].tier, 'none', 'busca por nome acha mesmo fora de posicao');
+  const time = read('js/ui/time.js');
+  assert.ok(time.includes("from '../../engine/squad-insert.js'") && time.includes('insertIntoSlot(state.lineup'), 'insercao ligada ao seletor/banco');
+  assert.ok(time.includes('candidatesFor(state.catalogRows'), 'candidatos por aptidao no seletor');
+  assert.ok(time.includes('lineupForStorage(state.lineup)'), 'salvar sem prev');
+});
+test('.170 cardFacts: origem por fato, overall_base sem supor print', async () => {
+  const { cardFacts, ORIGIN_PT } = await import('../engine/coach-facts.js');
+  const card = { position_main: 'CF', overall_base: 85, overall_max_confirmed: 108, height_cm: 178,
+    offensive_style_id: 'goal_poacher', defensive_style_id: null, factory_skills: ['Chute de primeira'], fixed_booster: 'Chute +4' };
+  const facts = Object.fromEntries(cardFacts(card, id => ({ goal_poacher: 'Artilheiro' })[id] || id).map(f => [f.id, f]));
+  assert.equal(facts.overall_base.value, 85);
+  assert.equal(facts.overall_base.origin, 'nao_confirmado', 'origem do overall base nao e print por suposicao');
+  assert.equal(facts.style_off.value, 'Artilheiro');
+  assert.equal(facts.style_def.value, null); assert.equal(facts.style_def.origin, 'nao_confirmado');
+  assert.equal(facts.position.origin, 'labo'); assert.equal(facts.height.origin, 'labo');
+  assert.ok(Object.values(facts).every(f => ORIGIN_PT[f.origin]), 'toda origem tem rotulo pt-BR');
+  const sem = Object.fromEntries(cardFacts({}).map(f => [f.id, f]));
+  assert.ok(Object.values(sem).every(f => f.value == null && f.origin === 'nao_confirmado'), 'sem dado = a confirmar');
+  const time = read('js/ui/time.js');
+  assert.ok(time.includes("from '../../engine/coach-facts.js'") && time.includes('cardFacts('), 'fatos ligados ao coach/diagnostico');
+  assert.ok(time.includes('esc(ORIGIN_PT[f.origin]'), 'origem escapada na tela');
+  assert.ok(!read('engine/coach-facts.js').includes("from './style-registry.js'"), 'Fatia C fora');
+});
+test('.170 modulos no SHELL, sem blur/important novo', () => {
+  const sw = read('sw.js');
+  for (const f of ['engine/squad-insert.js', 'engine/coach-facts.js']) assert.ok(sw.includes(f), f + ' no SHELL');
+  assert.ok(!sw.includes('style-registry'), 'Fatia C fora do SHELL');
+  const patch = read('css/patch.css');
+  assert.ok(!patch.includes('!important') && !patch.includes('backdrop-filter'));
+  assert.ok(patch.includes('.coach-facts'), 'classe da fatia presente e usada');
   assert.ok(versionConsistent());
 });

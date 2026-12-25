@@ -314,7 +314,7 @@ const { squadCards, currentAssignment, saveLineup } = (() => {
     query: $, storage, visibleCards, catalogCard, detailCache, applyDetail,
     loadCardDetail, currentManager, managerPhotoHTML, openManagerLayer, applyManager,
     render: (...a) => render(...a), getRenderTools: () => renderTools,
-    emptyState, animateOdometer,
+    emptyState, animateOdometer, styleName,
     state: {
       get builds() { return builds; }, get thresholds() { return thresholds; },
       get squadRows() { return squadRows; }, set squadRows(v) { squadRows = v; },

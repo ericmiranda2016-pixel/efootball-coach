@@ -23,3 +23,10 @@
 .meter-origin{grid-column:1/-1;font-size:var(--fs-min);color:var(--text-secondary)}
 .body-missing{font-size:var(--fs-min);color:var(--text-secondary)}
 @media (prefers-reduced-motion:reduce){.meter-track i{transition:none}}
+
+/* .170 Fatos do coach: rotulo, valor e origem por fato */
+.coach-facts{margin:10px 0;font-size:var(--fs-body)}
+.coach-facts summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+.coach-facts ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.coach-facts li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:8px 10px;border:1px solid var(--line-subtle);border-radius:var(--r-card);background:var(--bg-surface)}
+.coach-facts li small{grid-column:1/-1;color:var(--text-secondary);font-size:var(--fs-min)}
