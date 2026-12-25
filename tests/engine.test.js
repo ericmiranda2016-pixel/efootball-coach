@@ -2525,7 +2525,7 @@ test('.167 motion <=280ms, stagger 2x20ms e OVR campinho 11px', () => {
   assert.ok(/\.pitch-card-ovr\{[^}]*font-size:11px/.test(css), 'OVR campinho 11px');
   const sw = read('sw.js');
   assert.ok(sw.includes("url.hostname === 'supabase.efootball.cz'"), 'cache foto tecnico no SW');
-  assert.ok(sw.includes("mode: 'cors'") && !sw.includes('style-registry'), 'CORS sem modulo da Fatia C');
+  assert.ok(sw.includes("mode: 'cors'"), 'CORS da foto do tecnico'); // .171 Fatia C entrou
   assert.ok(versionConsistent());
 });
 
@@ -2569,7 +2569,7 @@ test('.168 patch.css linkado, no SHELL, sem !important nem blur novo', () => {
   const sw = read('sw.js');
   for (const f of ['css/patch.css', 'engine/slot-flag.js', 'engine/impeto-view.js'])
     assert.ok(sw.includes(f), f + ' no SHELL');
-  assert.ok(!sw.includes('style-registry'), 'fatias futuras fora do SHELL (.169: meters entrou)');
+  assert.ok(sw.includes('engine/style-registry.js'), 'Fatia C no SHELL (.171)');
   assert.ok(versionConsistent());
 });
 test('.169 meters: sem dado vira a confirmar, nunca zero; escape completo', async () => {
@@ -2607,7 +2607,7 @@ test('.169 patch.css so classes usadas, modulos no SHELL, sem blur/important nov
   assert.ok(!patch.includes('.sk-') && !patch.includes('.picker-'), 'skeleton/picker fora (skeletonHTML existente ja cobre a espera)');
   const sw = read('sw.js');
   for (const f of ['engine/meters.js', 'engine/body-specs.js']) assert.ok(sw.includes(f), f + ' no SHELL');
-  assert.ok(!sw.includes('style-registry'), 'Fatia C fora (.170 ligou squad-insert/coach-facts)');
+  assert.ok(sw.includes('engine/style-registry.js'), 'Fatia C no SHELL (.171)');
   assert.ok(versionConsistent());
 });
 // .170 Fatia B3 do patch externo: insercao em vaga sem duplicar +
@@ -2660,9 +2660,54 @@ test('.170 cardFacts: origem por fato, overall_base sem supor print', async () =
 test('.170 modulos no SHELL, sem blur/important novo', () => {
   const sw = read('sw.js');
   for (const f of ['engine/squad-insert.js', 'engine/coach-facts.js']) assert.ok(sw.includes(f), f + ' no SHELL');
-  assert.ok(!sw.includes('style-registry'), 'Fatia C fora do SHELL');
+  assert.ok(sw.includes('engine/style-registry.js'), 'Fatia C no SHELL (.171)');
   const patch = read('css/patch.css');
   assert.ok(!patch.includes('!important') && !patch.includes('backdrop-filter'));
   assert.ok(patch.includes('.coach-facts'), 'classe da fatia presente e usada');
+  assert.ok(versionConsistent());
+});
+// .171 Fatia C do patch externo: registro de estilos no diagnostico.
+// B1: todo estilo das 15.658 fichas resolve no registro; sem confirmacao
+// exibe o texto do dado, nunca afirma nome do jogo; alerta pode mudar
+// (nome do catalogo passa a resolver), formula nenhuma muda.
+test('.171 B1 todo estilo das 15.658 fichas esta no registro', async () => {
+  const { resolveStyle } = await import('../engine/style-registry.js');
+  const missing = new Set(); let cards = 0;
+  for (let i = 0; i < 64; i++) for (const v of Object.values(JSON.parse(read(`data/cards/${i}.json`)).cards)) {
+    cards++;
+    for (const s of [v[3], v[4]]) if (!resolveStyle(s)) missing.add(s);
+  }
+  assert.equal(cards, 15658);
+  assert.deepEqual([...missing], []);
+});
+test('.171 styleView: sem confirmacao mostra o texto do dado', async () => {
+  const { styleView, resolveStyle } = await import('../engine/style-registry.js');
+  assert.equal(styleView('Criador de Jogadas').label, 'Criador de Jogadas', 'a_confirmar nao afirma Armador Criativo');
+  assert.equal(styleView('Criador de Jogadas').status, 'a_confirmar');
+  assert.equal(styleView('Artilheiro').label, 'Artilheiro');
+  assert.equal(styleView('Armador').label, 'Orquestrador', 'cruzado pode exibir o nome conferido');
+  assert.deepEqual(styleView('Estilo Inventado'), { label: 'Estilo Inventado', raw: 'Estilo Inventado', status: 'a_confirmar' });
+  assert.equal(styleView(null).label, 'a confirmar');
+  assert.equal(resolveStyle('goal_poacher').id, 'goal_poacher', 'id resolve pelo registro');
+});
+test('.171 diagnostico resolve nome do catalogo (alerta de resistencia)', () => {
+  for (const d of ['Trabalhador', 'Primeiro Defensor', 'Cobertura Sombra']) {
+    const card = { card_id: d, player_name: d, position_main: 'CMF', defensive_style_id: d, base_attributes: { stamina: 60 } };
+    const diag = squadDiagnosis({ formation: '4-3-3', slots: [{ pos: 'CMF', card, fit: null }] }, {});
+    assert.ok(diag.alerts.some(a => a.id === 'stamina_press_mismatch'), d + ' resolve e alerta');
+  }
+  const volante = { card_id: 'v', player_name: 'V', position_main: 'DMF', defensive_style_id: 'Primeiro Volante', base_attributes: {} };
+  const diag2 = squadDiagnosis({ formation: '4-3-3', slots: [{ pos: 'CMF', card: volante, fit: null }] }, {});
+  assert.ok(diag2.alerts.some(a => a.id === 'inactive_playstyle_in_slot'), 'Primeiro Volante fora de VOL alerta');
+  const diag3 = squadDiagnosis({ formation: '4-3-3', slots: [{ pos: 'DMF', card: volante, fit: null }] }, {});
+  assert.ok(!diag3.alerts.some(a => a.id === 'inactive_playstyle_in_slot'), 'em VOL nao alerta');
+});
+test('.171 modulo no SHELL, sem blur/important novo', () => {
+  const sw = read('sw.js');
+  assert.ok(sw.includes('engine/style-registry.js'), 'style-registry no SHELL');
+  assert.ok(read('engine/diagnosis.js').includes("from './style-registry.js'"), 'diagnostico resolve pelo registro');
+  const patch = read('css/patch.css');
+  assert.ok(!patch.includes('!important') && !patch.includes('backdrop-filter'));
+  assert.equal(read('css/app.css').split('\n').filter(l => l.includes('backdrop-filter')).length, 3, 'backdrop segue 3 usos (3 linhas, com -webkit-)');
   assert.ok(versionConsistent());
 });

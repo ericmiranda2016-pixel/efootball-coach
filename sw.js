@@ -1,11 +1,11 @@
 // eFootball Coach — atualização confiável (22/12/2026)
 // Regras: shell e dados SEMPRE network-first (revalidando HTTP cache);
 // cache é só fallback offline. Nunca apaga IndexedDB (elenco/fichas/fotos).
-const CACHE = 'ef-coach-v170';
+const CACHE = 'ef-coach-v171';
 const ART_CACHE = 'ef-coach-art-v1';
 const SHELL = ['./', 'index.html', 'css/app.css', 'css/patch.css', 'js/app.js', 'js/ui/refresh.js', 'js/ui/ferramentas.js', 'js/ui/elenco.js', 'js/ui/home.js', 'js/ui/time.js', 'js/ui/ficha.js', 'js/textos.js', 'js/util.js', 'manifest.json',
   'engine/media.js', 'engine/storage.js', 'engine/budget.js', 'engine/progression.js', 'engine/migrations.js', 'engine/catalog.js',
-  'engine/coach.js','engine/roles.js', 'engine/lineup.js', 'engine/position-rating.js', 'engine/discovery.js', 'engine/boosters.js', 'engine/club.js', 'engine/managers.js', 'engine/diagnosis.js','engine/readiness.js','engine/coach-ai.js','engine/slot-flag.js','engine/impeto-view.js','engine/meters.js','engine/body-specs.js','engine/squad-insert.js','engine/coach-facts.js','engine/squad-import.js','engine/print-reader.js', 'icons/efutcoach-crest.svg'];
+  'engine/coach.js','engine/roles.js', 'engine/lineup.js', 'engine/position-rating.js', 'engine/discovery.js', 'engine/boosters.js', 'engine/club.js', 'engine/managers.js', 'engine/diagnosis.js','engine/style-registry.js','engine/readiness.js','engine/coach-ai.js','engine/slot-flag.js','engine/impeto-view.js','engine/meters.js','engine/body-specs.js','engine/squad-insert.js','engine/coach-facts.js','engine/squad-import.js','engine/print-reader.js', 'icons/efutcoach-crest.svg'];
 self.addEventListener('install', e => e.waitUntil(
   caches.open(CACHE).then(c => c.addAll(SHELL))
   // Sem skipWaiting aqui: o SW novo espera e a página mostra

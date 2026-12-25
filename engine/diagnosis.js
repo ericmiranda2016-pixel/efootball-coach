@@ -5,6 +5,7 @@
 // declarado no alerta; gatilho +3 e estimativa comunitaria.
 import { floorFor } from './progression.js';
 import { POS_PT } from './coach.js';
+import { resolveStyle } from './style-registry.js'; // .171 Fatia C: nome do catalogo resolve pelo registro
 
 const STYLE_ID = {
   'Artilheiro':'goal_poacher','Infiltração':'hole_player','Jogador de Infiltração':'hole_player',
@@ -12,7 +13,7 @@ const STYLE_ID = {
   'the_destroyer':'destroyer','Pressão':'front_line_pressure','Pressão na Linha de Frente':'front_line_pressure',
   'Defensor Participativo':'all_action_defender',
 };
-const styleId = v => (v ? (STYLE_ID[v] || v) : null);
+const styleId = v => (v ? (STYLE_ID[v] || resolveStyle(v)?.id || v) : null);
 const off = c => styleId(c?.offensive_style_id);
 const def = c => styleId(c?.defensive_style_id);
 const alert = (id, severity, category, trigger, consequence, adjustment, extra = {}) =>
