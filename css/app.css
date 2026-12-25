@@ -28,7 +28,7 @@ main{padding:8px 16px;max-width:760px;margin:auto}
 .photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.45}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#F5C443;margin-right:6px;vertical-align:middle}
 .unverified{font-size:11.5px;color:#ffcf6b;position:relative;z-index:1;margin:8px 0 0}
-#tabs{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(13,23,48,.96);backdrop-filter:blur(10px);border-top:1px solid var(--border-subtle);padding-bottom:env(safe-area-inset-bottom);z-index:20}
+#tabs{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(13,23,48,.96);border-top:1px solid var(--border-subtle);padding-bottom:env(safe-area-inset-bottom);z-index:20}
 #tabs button{min-height:58px;background:none;border:0;color:#cfe6ff;font-size:15px;cursor:pointer}
 #tabs button.active{color:var(--accent-cyan);font-weight:800}#tabs button:disabled{opacity:.35}
 .hint{color:var(--text-secondary)}
@@ -212,7 +212,7 @@ main{padding:16px}
 .grid{gap:12px}
 .card{box-shadow:0 8px 20px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.08)}
 #load-more{margin-top:24px}
-#tabs{background:rgba(12,18,16,.97);backdrop-filter:none;border-top:1px solid var(--border-subtle)}
+#tabs{background:rgba(12,18,16,.97);border-top:1px solid var(--border-subtle)}
 #tabs button{color:var(--text-secondary)}
 #tabs button.active{color:var(--brass)}
 .btn{background:var(--bg-elevated);transition:transform .12s var(--spring),box-shadow .12s ease}
@@ -246,15 +246,12 @@ body{min-height:100dvh}
    Vidro só na barra fixa inferior (blur leve, área pequena): conteúdo e
    cartas seguem sólidos, sem custo de GPU sobre a grade inteira. */
 body{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
-#tabs{left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:560px;margin:auto;padding:6px;border:1px solid rgba(232,226,211,.18);border-radius:999px;background:rgba(19,27,23,.72);-webkit-backdrop-filter:blur(10px) saturate(1.15);backdrop-filter:blur(10px) saturate(1.15);box-shadow:0 16px 36px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.14);z-index:30}
+#tabs{left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:560px;margin:auto;padding:6px;border:1px solid rgba(232,226,211,.18);border-radius:999px;background:rgba(19,27,23,.72);box-shadow:0 16px 36px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.14);z-index:30}
 #tab-indicator{position:absolute;left:6px;top:6px;bottom:6px;width:calc((100% - 12px)/3);border-radius:999px;background:rgba(201,168,106,.14);border:1px solid rgba(201,168,106,.28);transform:translateX(calc(var(--tab-i,0)*100%));transition:transform .38s var(--spring);pointer-events:none}
 #tabs button{position:relative;z-index:1;min-height:52px;border-radius:999px;font-size:14.5px}
 #tabs button.active{color:var(--brass)}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-  #tabs{background:#131B17}
-}
 @media (prefers-reduced-transparency:reduce){
-  #tabs{background:#131B17;-webkit-backdrop-filter:none;backdrop-filter:none}
+  #tabs{background:#131B17}
 }
 #update-banner{bottom:calc(92px + env(safe-area-inset-bottom))}
 .view-enter-left{animation:viewleft .32s cubic-bezier(.22,1,.36,1) both}
@@ -536,7 +533,7 @@ header p{flex-basis:auto;order:0;margin:0;font-size:11px;white-space:nowrap;over
 html{--board-deep:#0E1B16;--board-surface:#152A21;--board-raised:#1C3529;--chalk:#F1EFE6;--chalk-muted:#B5BCAE;--chalk-line:rgba(241,239,230,.18);--brass:#C6A15B;--bg-app:#0E1B16;--bg-surface:#152A21;--bg-elevated:#1C3529;--text-primary:#F1EFE6;--text-secondary:#B5BCAE;--border-subtle:rgba(241,239,230,.18);--accent-cyan:#C6A15B}
 body{background:var(--board-deep);font-variant-numeric:tabular-nums}
 .card,.sheet,.hero,#search{border-radius:4px;box-shadow:none}
-#tabs{backdrop-filter:none;background:#0E1B16}
+#tabs{background:#0E1B16}
 .btn,.info-chip,.impeto-chip{border-radius:4px}
 h1,h2,h3,.overall{letter-spacing:.01em;text-transform:uppercase}
 
@@ -826,7 +823,7 @@ body[data-pitch=horizontal] .pitch{background:repeating-linear-gradient(0deg,#1E
 /* .104 correcoes prints Eric: barra sem corte, dock opaco, nomes contidos */
 body{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
 html{scroll-padding-bottom:124px}
-#tabs{background:#1C1C1E;backdrop-filter:none;-webkit-backdrop-filter:none}
+#tabs{background:#1C1C1E}
 .team-bar{display:grid;grid-template-columns:auto 1fr auto;gap:10px;padding:10px 12px}
 .team-bar-ovr{display:flex;align-items:center;gap:8px;flex:none}
 .team-bar-ovr b{font-size:30px}
@@ -945,8 +942,8 @@ html{scroll-padding-bottom:124px}
 .btn.morphing{transition:transform .12s ease,border-radius .3s ease,background-color .3s ease}
 .btn.morphing.done{border-radius:999px;background:linear-gradient(180deg,#7FBF8A,#4E9A5F);color:#0C1A10;box-shadow:0 3px 0 #356B42}
 /* 01 Glass: so sobreposicao flutuante, nunca fundo de tela */
-.glass-overlay{background:rgba(24,32,28,.72);-webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2);border:1px solid rgba(232,226,211,.22)}
-.compare-tray{background:rgba(24,32,28,.78);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.glass-overlay{background:rgba(24,32,28,.72);border:1px solid rgba(232,226,211,.22)}
+.compare-tray{background:rgba(24,32,28,.78)}
 /* Etapa 4 Toast + feedback Success/Warning/Error */
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;max-width:min(92vw,480px);padding:12px 18px;border-radius:999px;font-weight:800;font-size:14.5px;text-align:center;box-shadow:0 14px 34px rgba(0,0,0,.5);pointer-events:none}
 .toast[hidden]{display:none}
@@ -992,7 +989,7 @@ html{scroll-padding-bottom:124px}
 .speed-dial.open #speed-dial-main{transform:rotate(45deg)}
 .speed-dial-actions{transform-origin:bottom right;display:grid;gap:8px;justify-items:end;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .2s ease,transform .2s ease}
 .speed-dial.open .speed-dial-actions{opacity:1;transform:none;pointer-events:auto}
-.speed-dial-actions button{min-height:48px;padding:0 16px;border-radius:999px;border:1px solid rgba(232,226,211,.25);background:rgba(24,32,28,.88);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--text-primary);font-weight:800;font-size:14.5px;cursor:pointer;box-shadow:0 10px 24px rgba(0,0,0,.4)}
+.speed-dial-actions button{min-height:48px;padding:0 16px;border-radius:999px;border:1px solid rgba(232,226,211,.25);background:rgba(24,32,28,.88);color:var(--text-primary);font-weight:800;font-size:14.5px;cursor:pointer;box-shadow:0 10px 24px rgba(0,0,0,.4)}
 /* Segments + Toggle (fase/papel): ativo desliza de cor, alvo >=44px */
 .segmented button,.print-role button{transition:background-color .2s ease,color .2s ease,transform .12s ease}
 .segmented button:active,.print-role button:active{transform:scale(.96)}
@@ -1076,9 +1073,9 @@ body[data-motion="reduzido"] .check-draw path{animation:none!important;stroke-da
    Salvar segue alcancavel na barra compacta com clearance medido
    (syncFichaClearance) — nao cobre o fim da tabela. */
 header{gap:10px}
-.aparencia-btn{width:44px;height:44px;min-height:44px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:rgba(255,255,255,.07);-webkit-backdrop-filter:blur(12px) saturate(1.3);backdrop-filter:blur(12px) saturate(1.3);border:1px solid rgba(255,255,255,.18)}
+.aparencia-btn{width:44px;height:44px;min-height:44px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18)}
 /* Busca: botao glass transparente (52px) expande suave p/ largura toda */
-.search-shell{position:relative;margin-left:auto;width:52px;height:54px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.07);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border:1px solid rgba(255,255,255,.20);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 24px rgba(0,0,0,.30);transition:width .28s cubic-bezier(.22,1,.36,1)}
+.search-shell{position:relative;margin-left:auto;width:52px;height:54px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.20);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 24px rgba(0,0,0,.30);transition:width .28s cubic-bezier(.22,1,.36,1)}
 .search-shell.search-shell-open{width:100%}
 #search-toggle{position:absolute;left:0;top:0;width:52px;height:54px;border:0;background:transparent;color:var(--text-primary);font-size:24px;line-height:1;cursor:pointer;z-index:2}
 .search-shell #search{width:100%;height:54px;min-height:54px;border:0;border-radius:999px;background:transparent;color:var(--text-primary);padding:0 52px 0 52px;font-size:16px;opacity:0;visibility:hidden;transition:opacity .2s ease;box-sizing:border-box}
@@ -1087,7 +1084,7 @@ header{gap:10px}
 #search-clear{position:absolute;right:4px;top:5px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.10);color:var(--text-primary);font-size:16px;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .2s ease;z-index:2}
 .search-shell.search-shell-open #search-clear{opacity:1;visibility:visible}
 /* Ficha: rostinho do tecnico no topo (unica linha fixa alem de Salvar) */
-.manager-face{flex:none;width:52px;height:52px;padding:4px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);cursor:pointer}
+.manager-face{flex:none;width:52px;height:52px;padding:4px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);cursor:pointer}
 .manager-face .manager-photo{width:100%;height:100%;border-radius:50%}
 .manager-face:active{transform:scale(.96)}
 .ficha-tabs{margin:0 auto 12px}
@@ -1099,8 +1096,8 @@ header{gap:10px}
 .check-panel summary{min-height:44px;display:flex;align-items:center;font-weight:800;cursor:pointer}
 /* Salvar: barra glass compacta; clearance medido protege o fim */
 #ficha-fixed{background:linear-gradient(180deg,transparent,rgba(10,16,13,.88) 45%);padding-top:18px}
-.pts-bar{background:rgba(24,32,28,.82);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);border:1px solid rgba(255,255,255,.16)}
-.cat-pop{background:rgba(24,32,28,.90);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.pts-bar{background:rgba(24,32,28,.82);border:1px solid rgba(255,255,255,.16)}
+.cat-pop{background:rgba(24,32,28,.90)}
 /* Camada selecionar treinador (sem select) */
 .manager-layer{position:fixed;inset:0;z-index:80}
 .manager-layer-backdrop{position:absolute;inset:0;background:rgba(2,6,14,.62)}
@@ -1148,15 +1145,15 @@ body[data-motion="reduzido"] .manager-layer-sheet{animation:none!important}
    Tokens: preto vidro, latao dono da acao, raios grandes, respiro.
    Regra: vidro so superficie/overlay; dado da ficha intocado. */
 body[data-theme="liquid"]{--bg-app:#0b0d10;--bg-surface:rgba(255,255,255,.055);--bg-elevated:rgba(255,255,255,.085);--board-deep:#0b0d10;--board-surface:#12151a;--board-raised:#1a1e24;--border-subtle:rgba(255,255,255,.16);--text-primary:#f5f2e9;--text-secondary:#aeb6ba;--brass:#c9a86a;--accent-cyan:#c9a86a;--liquid-glass:rgba(255,255,255,.07);--liquid-line:rgba(255,255,255,.16);--radius-card:22px;--radius-panel:26px;--radius-surface:22px;--radius-control:16px;background:radial-gradient(520px 300px at 50% -5%,rgba(201,168,106,.28),transparent),#0b0d10}
-body[data-theme="liquid"] .card,body[data-theme="liquid"] .panel,body[data-theme="liquid"] .sheet{background:var(--liquid-glass);border:1px solid var(--liquid-line);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-body[data-theme="liquid"] .ficha-sheet{background:rgba(16,18,22,.94);border:1px solid var(--liquid-line);border-radius:30px 30px 0 0;-webkit-backdrop-filter:blur(16px) saturate(1.25);backdrop-filter:blur(16px) saturate(1.25)}
+body[data-theme="liquid"] .card,body[data-theme="liquid"] .panel,body[data-theme="liquid"] .sheet{background:var(--liquid-glass);border:1px solid var(--liquid-line)}
+body[data-theme="liquid"] .ficha-sheet{background:rgba(16,18,22,.94);border:1px solid var(--liquid-line);border-radius:30px 30px 0 0}
 body[data-theme="liquid"] .ficha-card{border-radius:22px;box-shadow:0 22px 48px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.28)}
 body[data-theme="liquid"] .attr b,body[data-theme="liquid"] .capsule{background:rgba(201,168,106,.20);color:#ecd9ae}
 body[data-theme="liquid"] .btn.primary,body[data-theme="liquid"] #ficha-save{background:var(--accent);color:var(--accent-ink);border-radius:var(--r-card)}
-body[data-theme="liquid"] .print-row{background:var(--liquid-glass);border:1px solid var(--liquid-line);border-radius:22px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+body[data-theme="liquid"] .print-row{background:var(--liquid-glass);border:1px solid var(--liquid-line);border-radius:22px}
 body[data-theme="liquid"] .print-summary span,body[data-theme="liquid"] .print-face-chip{background:var(--liquid-glass);border:1px solid var(--liquid-line);border-radius:999px}
 body[data-theme="liquid"] .print-role .on,body[data-theme="liquid"] .print-role button[aria-pressed="true"]{background:#fff;color:#111}
-body[data-theme="liquid"] #tabs,body[data-theme="liquid"] .dock{background:rgba(14,16,20,.82);border:1px solid var(--liquid-line);-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3)}
+body[data-theme="liquid"] #tabs,body[data-theme="liquid"] .dock{background:rgba(14,16,20,.82);border:1px solid var(--liquid-line)}
 @media (prefers-reduced-motion:reduce){body[data-theme="liquid"] *{transition:none!important;animation:none!important}}
 
 /* .142 busca+engrenagem capsula vidro B dentro do topo (Eric 24/12).
@@ -1167,13 +1164,13 @@ body[data-theme="liquid"] #tabs,body[data-theme="liquid"] .dock{background:rgba(
 header{align-items:center;flex-wrap:nowrap}
 header h1{min-width:0}
 header .aparencia{margin-left:0;flex:none}
-header .search-shell{position:relative;margin-left:auto;flex:none;width:48px;height:48px;border-radius:999px!important;overflow:hidden;background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.05));-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border:1px solid rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(255,255,255,.08),0 10px 24px rgba(0,0,0,.35);transition:width .28s cubic-bezier(.22,1,.36,1),flex .28s cubic-bezier(.22,1,.36,1)}
+header .search-shell{position:relative;margin-left:auto;flex:none;width:48px;height:48px;border-radius:999px!important;overflow:hidden;background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(255,255,255,.08),0 10px 24px rgba(0,0,0,.35);transition:width .28s cubic-bezier(.22,1,.36,1),flex .28s cubic-bezier(.22,1,.36,1)}
 header .search-shell.search-shell-open{flex:1 1 auto;width:auto;min-width:0}
 header:has(.search-shell-open) h1{display:none}
 #search-toggle{width:48px;height:48px;border-radius:999px!important;background:transparent!important}
 .search-shell #search{height:48px;min-height:48px;border:0!important;border-radius:999px!important;background:transparent!important;padding:0 50px 0 48px}
-#search-clear{top:2px;right:2px;border-radius:50%!important;background:rgba(255,255,255,.14)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.aparencia-btn{width:48px;height:48px;min-height:48px;border-radius:50%!important;background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.05))!important;-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border:1px solid rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 10px 24px rgba(0,0,0,.35);list-style:none}
+#search-clear{top:2px;right:2px;border-radius:50%!important;background:rgba(255,255,255,.14)!important}
+.aparencia-btn{width:48px;height:48px;min-height:48px;border-radius:50%!important;background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.05))!important;border:1px solid rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 10px 24px rgba(0,0,0,.35);list-style:none}
 .aparencia-btn::-webkit-details-marker{display:none}
 .aparencia-btn:active,#search-toggle:active{transform:scale(.94)}
 @media (prefers-reduced-motion:reduce){header .search-shell{transition:none!important}}
@@ -1213,7 +1210,7 @@ h2{font-size:clamp(19px,4.6vw,27px);overflow-wrap:anywhere}
 .row-main small{white-space:normal;overflow-wrap:anywhere}
 #tabs{width:min(560px,calc(100% - 24px));left:50%;right:auto;transform:translateX(-50%)}
 .manager-layer-sheet{width:min(680px,100%);max-height:min(88dvh,900px)}
-#slot-picker-search{width:100%;min-height:52px;border-radius:999px;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.08);color:var(--text-primary);padding:0 18px;font-size:16px;outline:none;-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);box-sizing:border-box}
+#slot-picker-search{width:100%;min-height:52px;border-radius:999px;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.08);color:var(--text-primary);padding:0 18px;font-size:16px;outline:none;box-sizing:border-box}
 #slot-picker-search::placeholder{color:var(--text-secondary)}
 #slot-picker-search:focus{border-color:var(--brass)}
 .slot-picker-list{max-height:min(52dvh,560px)}
@@ -1280,10 +1277,10 @@ body[data-motion="reduzido"] .print-progress-track i{transition:none!important}
 /* .146b config: sem formato/fundo atras (prints Eric), so o botao
    engrenagem simetrico 48x48; menu futuristico futebol 2027 —
    metodo de jogo (angular, vidro escuro, latao), marca/layout nao. */
-.aparencia-btn{width:48px;height:48px;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-radius:0!important;color:var(--brass,#c9a86a);font-size:26px;line-height:1;display:grid;place-items:center;transition:transform var(--motion-ui) var(--spring),opacity var(--motion-ui) ease}
+.aparencia-btn{width:48px;height:48px;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;color:var(--brass,#c9a86a);font-size:26px;line-height:1;display:grid;place-items:center;transition:transform var(--motion-ui) var(--spring),opacity var(--motion-ui) ease}
 .aparencia-btn:active{transform:rotate(40deg) scale(.92)}
 .aparencia[open] .aparencia-btn{transform:rotate(90deg)}
-.aparencia-sheet{top:56px;padding:16px;gap:12px;background:linear-gradient(160deg,rgba(24,28,34,.96),rgba(11,13,16,.96));border:1px solid rgba(201,168,106,.45);border-radius:0;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);box-shadow:0 24px 48px rgba(0,0,0,.6);-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3)}
+.aparencia-sheet{top:56px;padding:16px;gap:12px;background:linear-gradient(160deg,rgba(24,28,34,.96),rgba(11,13,16,.96));border:1px solid rgba(201,168,106,.45);border-radius:0;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);box-shadow:0 24px 48px rgba(0,0,0,.6)}
 .aparencia-sheet .theme-label{text-transform:uppercase;letter-spacing:.08em;font-size:12px;color:var(--text-secondary)}
 .aparencia-sheet select{background:rgba(255,255,255,.07);color:var(--text-primary);border:1px solid rgba(201,168,106,.35);border-radius:0;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);min-height:44px;padding:0 10px;font-size:16px}
 @media (prefers-reduced-motion:reduce){.aparencia-btn{transition:none!important}.aparencia-btn:active,.aparencia[open] .aparencia-btn{transform:none!important}}
@@ -1320,7 +1317,7 @@ html{--chamfer:12px;--chamfer-sm:8px}
 .pitch-ghost{z-index:3;opacity:.42;pointer-events:none;filter:saturate(.55)}
 .pitch-slot.swap-target .pitch-card,.pitch-slot.swap-target .pitch-empty{outline:3px solid #c9a86a;outline-offset:2px;transform:scale(1.08)}
 .pitch-slot .pitch-card,.pitch-slot .pitch-empty{transition:transform .16s ease,opacity .16s ease}
-.drag-tip{position:absolute;z-index:7;transform:translate(-50%,-135%);pointer-events:none;white-space:nowrap;background:rgba(11,13,16,.88);border:1px solid rgba(201,168,106,.65);color:#f5f0e1;border-radius:999px;padding:5px 12px;font-size:14px;font-weight:800;box-shadow:0 10px 24px rgba(0,0,0,.5);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.drag-tip{position:absolute;z-index:7;transform:translate(-50%,-135%);pointer-events:none;white-space:nowrap;background:rgba(11,13,16,.88);border:1px solid rgba(201,168,106,.65);color:#f5f0e1;border-radius:999px;padding:5px 12px;font-size:14px;font-weight:800;box-shadow:0 10px 24px rgba(0,0,0,.5)}
 .drag-tip b{color:#ffe45c;font-size:16px}
 .drag-tip[data-tier="fit"]{border-color:rgba(46,204,113,.8)}
 .drag-tip[data-tier="none"]{border-color:rgba(232,76,61,.8)}
@@ -1379,7 +1376,7 @@ html{--import-teal:#c9a86a}
 /* vidro so onde desfoca: carta/painel em grade sem blur (GPU iPhone 12) */
 body[data-theme="liquid"] .card,body[data-theme="liquid"] .panel,
 body[data-theme="liquid"] .print-row,body[data-theme="liquid"] .sheet{
-  -webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,255,255,.055)}
+  background:rgba(255,255,255,.055)}
 /* estados vazios desenhados */
 .empty-state{display:grid;justify-items:center;gap:6px;text-align:center;
   padding:28px 20px;margin:12px 0;border:1px solid rgba(255,255,255,.16);
@@ -1618,3 +1615,21 @@ body[data-motion="reduzido"] .coach-ver,body[data-motion="reduzido"] .fit-pill{t
 .starter-who span{font-size:12.5px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 .version-seal{margin:2px 0 12px;font-size:12px;color:var(--text-muted);font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){.readiness-bar i,.pillar-track i{transition:none}}
+
+/* .166 vidro em no maximo 3 usos (Eric 25/12): dock,
+   overlay do bottom sheet e toast. Todo o resto vira superficie
+   solida nos tokens Obsidian (GPU do iPhone 12 agradece); contraste
+   AA mantido: texto primario sobre surface/elevated. */
+#tabs{background:rgba(18,25,21,.82);border:1px solid var(--line-strong);-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3)}
+.sheet-backdrop,.ficha-backdrop,.manager-layer-backdrop{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.toast{background:rgba(26,35,30,.82);border:1px solid var(--line-strong);-webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2)}
+/* superficies que eram vidro: solidas */
+.compare-tray,.speed-dial-actions button,.cat-pop,.drag-tip{background:var(--bg-elevated);border:1px solid var(--line-strong)}
+.pts-bar{background:var(--bg-elevated);border:1px solid var(--line-strong)}
+header .search-shell,.manager-face,#slot-picker-search{background:var(--bg-elevated);border:1px solid var(--line-strong)}
+.aparencia-sheet{background:var(--bg-surface);border:1px solid var(--accent-border)}
+body[data-theme="liquid"] .card,body[data-theme="liquid"] .panel,body[data-theme="liquid"] .sheet,body[data-theme="liquid"] .print-row{background:var(--bg-surface);border:1px solid var(--line-subtle)}
+body[data-theme="liquid"] .ficha-sheet{background:var(--bg-surface);border:1px solid var(--line-strong)}
+@media (prefers-reduced-transparency:reduce){
+  #tabs,.toast{background:var(--bg-elevated)}
+}

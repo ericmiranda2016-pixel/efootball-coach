@@ -200,7 +200,7 @@ test('Frente 2: fundo editorial clássico, 3D só na ação principal, simetria'
   assert.ok(!frente2.includes('box-shadow:0 4px 0 var(--brass-dark)')); // .153 sem relevo
   assert.ok(frente2.includes('.btn.primary:active{transform:scale(.97)')); // .153 feedback plano
   // Liquid Glass é a Frente 3: barra inferior segue sólida aqui.
-  assert.ok(frente2.includes('#tabs{background:rgba(12,18,16,.97);backdrop-filter:none'));
+  assert.ok(frente2.includes('#tabs{background:rgba(12,18,16,.97);')); // .166 declaracao removida, dock e 1 dos 3 usos
 });
 
 test('Frente 2 correção .11: barra sólida, grama inteira, sem neon residual', () => {
@@ -217,12 +217,12 @@ test('Frente 3: dock Liquid Glass contido e deslize lateral protegido', () => {
   const css = read('css/app.css'), app = read('js/app.js'), html = read('index.html');
   const frente3 = css.slice(css.indexOf('Frente 3 (22/12)'));
   // Vidro só na barra fixa: blur leve, cápsula flutuante, indicador que desliza.
-  assert.ok(frente3.includes('backdrop-filter:blur(10px) saturate(1.15)'));
+  assert.ok(css.includes('blur(16px) saturate(1.3)')); // .166 dock segue vidro, blur consolidado
   assert.ok(frente3.includes('border-radius:999px') && frente3.includes('#tab-indicator'));
   assert.ok(frente3.includes('transform:translateX(calc(var(--tab-i,0)*100%))'));
   assert.ok(html.includes('id="tab-indicator"'));
   // Fallback opaco sem backdrop-filter e com transparência reduzida.
-  assert.ok(frente3.includes('@supports not') && frente3.includes('prefers-reduced-transparency'));
+  assert.ok(css.includes('prefers-reduced-transparency')); // .166 fallback @supports removido, transparencia reduzida mantida
   // Deslize: só em main, fora de campos, longe das bordas, intenção clara.
   assert.ok(app.includes("mainEl.addEventListener('touchstart'"));
   assert.ok(app.includes("e.target.closest('input,select,textarea,.rail,#chips"));
@@ -1912,7 +1912,7 @@ test('.142 busca+engrenagem capsula vidro B no topo, aviso 1 toque', () => {
   assert.ok(header.includes('id="search-shell"') && header.includes('class="aparencia-btn"'), 'busca e engrenagem dentro do topo');
   assert.ok(!html.slice(html.indexOf('id="view-catalogo"')).includes('id="search-shell"'), 'busca fora da secao catalogo');
   const layer = css.slice(css.indexOf('/* .142'));
-  assert.ok(layer.includes('header .search-shell{') && layer.includes('border-radius:999px!important') && layer.includes('backdrop-filter:blur(18px)'), 'capsula vidro B vence * 4px');
+  assert.ok(layer.includes('header .search-shell{') && layer.includes('border-radius:999px!important'), 'capsula busca vence * 4px'); // .166 vidro fora, solida nos tokens
   assert.ok(layer.includes('.aparencia-btn{') && layer.includes('border-radius:50%!important'), 'engrenagem redonda vidro');
   assert.ok(layer.includes('.search-shell.search-shell-open{') && layer.includes('flex:1 1 auto'), 'expandida pilula vidro no topo');
   assert.ok(layer.includes('.search-shell #search{') && layer.includes('background:transparent!important'), 'input sem retangulo verde opaco');
@@ -2127,7 +2127,7 @@ test('.151 build vazia nao conta: tooltip na escala treinada, Ferramentas sem em
 });
 test('.153 Obsidian Brass: tokens oficiais, pill sem rosa, primario plano', () => {
   const css = read('css/app.css');
-  const layer = css.slice(css.indexOf('/* .153'));
+  const layer = css.slice(css.indexOf('/* .153'), css.indexOf('/* .166')); // .166 camada final fora da fatia
   assert.ok(layer.length > 100, 'camada .153 existe');
   for (const tok of ['--bg-deep:#0B110E','--bg-surface:#121915','--bg-elevated:#1A231E','--bg-hover:#212D26',
     '--text-primary:#F2EFE6','--text-secondary:#98A49B','--text-muted:#6E7A71',
@@ -2154,7 +2154,7 @@ test('.154 Pacote 3A: PTR minimalista, fonte unica, drag limpo, diag sem duplica
   const util = await import('../js/util.js');
   const { ZONE_RECTS } = await import('../engine/lineup.js');
   const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */ + read('js/ui/time.js') /* .163 time fora do app */ + read('js/ui/home.js') /* .161 home fora do app */, css = read('css/app.css'), html = read('index.html');
-  const layer = css.slice(css.indexOf('/* .154'));
+  const layer = css.slice(css.indexOf('/* .154'), css.indexOf('/* .166')); // .166 camada final fora da fatia
   assert.ok(layer.length > 100, 'camada .154 existe');
   // 1 PTR: slot proprio, sem bolinha/pilula sobre o titulo
   assert.ok(html.includes('class="ptr-slot"') && html.includes('ptr-spinner'), 'slot + spinner no markup');
@@ -2202,7 +2202,7 @@ test('.154 Pacote 3A: PTR minimalista, fonte unica, drag limpo, diag sem duplica
 });
 test('.155 Pacote 3B: ficha respirando, registro seco, ranking pill, boosters simetricos', () => {
   const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */ + read('js/ui/time.js') /* .163 time fora do app */, css = read('css/app.css');
-  const layer = css.slice(css.indexOf('/* .155'));
+  const layer = css.slice(css.indexOf('/* .155'), css.indexOf('/* .166')); // .166 camada final fora da fatia
   assert.ok(layer.length > 100, 'camada .155 existe');
   // 7 header 56 compacto: voltar+nome+badge OVR+tecnico; estilos/legenda rolam no corpo
   assert.ok(app.includes('ficha-ovr-badge'), 'badge OVR no header');
@@ -2260,7 +2260,7 @@ test('.156 prontidão: cor 38/68/89, média só com dado, elenco vazio não queb
   const noMgr = computeReadiness({ slots: [slot(95, 60, 35)], manager: null, styleAlerts: null });
   assert.equal(noMgr.pillars.find(p => p.id === 'tecnico').value, null, 'sem técnico = a confirmar');
   assert.ok(noMgr.score !== null, 'média dos pilares com dado');
-  const css = read('css/app.css'), layer = css.slice(css.indexOf('/* .156'));
+  const css = read('css/app.css'), layer = css.slice(css.indexOf('/* .156'), css.indexOf('/* .166')); // .166 fora da fatia
   assert.ok(layer.includes('.readiness-hero') && layer.includes('font-size:40px'), 'hero score 40 tabular');
   assert.ok(layer.includes('min-height:44px'), 'micro-barra alvo 44');
   assert.ok(layer.includes('.starter-row') && layer.includes('height:67px'), 'lista densa 67');
@@ -2487,5 +2487,23 @@ test('.164 abertura da ficha executa: header, atributos, PTS e anti-perda', asyn
   assert.ok($('#ficha-fixed').innerHTML.includes('pts-bar') && $('#ficha-fixed').innerHTML.includes('Salvar'),
     'rodape PTS+Sugerir+Salvar presente');
   assert.ok($('#builds-panel').innerHTML.includes('Minhas builds'), 'builds presentes');
+  assert.ok(versionConsistent());
+});
+
+// .166 backdrop-filter: no maximo 3 usos (dock, overlay do sheet, toast).
+// Vidro fora da grade; demais superficies solidas nos tokens Obsidian.
+test('.166 backdrop-filter <=3 usos: dock, overlay do sheet e toast', () => {
+  const css = read('css/app.css');
+  const linhas = css.split('\n').filter(l => l.includes('backdrop-filter'));
+  assert.ok(linhas.length <= 3, 'linhas com backdrop-filter: ' + linhas.length);
+  const usos = [...css.matchAll(/([^{}]+)\{[^{}]*backdrop-filter\s*:\s*blur/g)].map(m => m[1].trim());
+  assert.ok(usos.length <= 3, 'usos de blur: ' + usos.join(' | '));
+  assert.ok(usos.some(s => s.includes('#tabs')), 'dock mantem vidro');
+  assert.ok(usos.some(s => s.includes('.sheet-backdrop')), 'overlay do sheet mantem vidro');
+  assert.ok(usos.some(s => s.includes('.toast')), 'toast mantem vidro');
+  const layer = css.slice(css.indexOf('/* .166'));
+  assert.ok(layer.includes('var(--bg-surface)') && layer.includes('var(--bg-elevated)'),
+    'superficies solidas nos tokens Obsidian');
+  assert.ok(!layer.includes('!important'), 'sem !important novo');
   assert.ok(versionConsistent());
 });
