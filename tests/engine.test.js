@@ -123,7 +123,7 @@ const versionConsistent = () => {
 };
 
 test('correção .7: placeholder sem nenhuma sobreposição', () => {
-  const app = read('js/app.js'), css = read('css/app.css');
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */, css = read('css/app.css');
   assert.ok(app.includes('placeholderHTML'));
   assert.ok(app.includes('ph-top') && app.includes('ph-badge'));
   assert.ok(!app.includes('ph-head') && !app.includes('ph-ovr')); // layout antigo fora
@@ -159,7 +159,7 @@ test('correção .6: nomes e versões longos legíveis em duas linhas', () => {
 });
 
 test('Ficha no padrão conhecido: página cheia, abas, PTS fixo, link de build', () => {
-  const app = read('js/app.js'), css = read('css/app.css');
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */, css = read('css/app.css');
   // Página cheia com cabeçalho nome/estilos e overall com legenda única.
   assert.ok(app.includes('ficha-page') && app.includes('ovr-legend'));
   assert.ok(app.includes('<small>Base</small>') && app.includes('Máx · referência LABO'));
@@ -174,7 +174,7 @@ test('Ficha no padrão conhecido: página cheia, abas, PTS fixo, link de build',
   assert.ok(app.includes("openCat = ATTR_CAT[b.dataset.attr]"));
   assert.ok(css.includes('#ficha-fixed{position:absolute'));
   // Build compartilhável por link e Aplicar em um toque.
-  assert.ok(app.includes("params.get('card')") && app.includes('pendingAlloc = alloc'));
+  assert.ok(app.includes("params.get('card')") && app.includes('setPendingAlloc(alloc)'));
   assert.ok(app.includes('data-build-apply') && app.includes('Copiar link da build'));
   // Arte que falha revela placeholder legível; Escape fecha.
   assert.ok(app.includes('placeholderHTML(c, pos, true) +'));
@@ -249,7 +249,7 @@ test('Home por descoberta: Em alta, Pacotes recentes e Meu elenco honestos', asy
   assert.equal(packs.length, 2);
   assert.equal(formatPackDate(packs[0].date), '21 de dez de 2026');
   assert.equal(packs[1].total, 2);
-  const app = read('js/app.js') + read('js/ui/home.js') /* .161 home fora do app */, html = read('index.html'), css = read('css/app.css');
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */ + read('js/ui/home.js') /* .161 home fora do app */, html = read('index.html'), css = read('css/app.css');
   assert.ok(app.includes('Maiores overalls') && app.includes('Pacotes recentes'));
   assert.ok(app.includes("$('#discovery').hidden = !discovering"));
   assert.ok(html.includes('id="discovery"') && html.includes('>Início</button>'));
@@ -266,14 +266,14 @@ test('Correções da home: ordem, lote completo e versão legível', async () =>
     ['3', 'C', 'CF', 'epic', 108, 'c-epic-17-dec-26']
   ];
   assert.deepEqual(searchCatalog(rows, '', {}).page.map(r => r[4]), [109, 108, 107]);
-  const app = read('js/app.js') + read('js/ui/home.js') /* .161 home fora do app */;
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */ + read('js/ui/home.js') /* .161 home fora do app */;
   assert.ok(app.includes('prettyVersion(c)'));
   assert.ok(app.includes('data-pack=') && app.includes('packView = { label:'));
   assert.ok(app.includes('sort((a, b) => (b.overall_max_confirmed || 0)'));
 });
 
 test('Catálogo ordena pelo overall exibido, não só pelo índice', () => {
-  const app = read('js/app.js') + read('js/ui/home.js') /* .161 home fora do app */;
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */ + read('js/ui/home.js') /* .161 home fora do app */;
   assert.ok(app.includes('Ordena pelo overall EXIBIDO'));
   assert.ok(app.includes('byShown(state.packView.rows)') /* .161 state injetado */);
 });
@@ -297,14 +297,14 @@ test('Frente 4: coach explicável com atribuição ótima e alertas', async () =
   assert.ok(xi.filter(s => s.pos === 'CB').every(s => s.card.position_main === 'CB'));
   const alerts = coachAlerts(ranked[0].assignment, box.cards);
   assert.ok(alerts.some(a => a.text.includes('Rui Costa')));
-  const app = read('js/app.js') + read('js/ui/time.js') /* .163 time fora do app */, html = read('index.html');
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */ + read('js/ui/time.js') /* .163 time fora do app */, html = read('index.html');
   assert.ok(html.includes('data-view="time"') && html.includes('id="view-time"'));
   assert.ok(app.includes('Formação recomendada') && app.includes('Aplicar recomendação'));
   assert.ok(app.includes("storage.put('lineup:v1'"));
 });
 
 test('Correções da Frente 4: topo ao trocar aba, siglas PT e desempate', async () => {
-  const app = read('js/app.js') + read('js/ui/time.js') /* .163 time fora do app */;
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */ + read('js/ui/time.js') /* .163 time fora do app */;
   assert.ok(app.includes("currentView = view;\n  window.scrollTo({ top: 0 });"));
   assert.ok(app.includes('posição ${s.fit.position} + função ${s.fit.quality} · estilo —'));
   const { evaluateFormations, coachAlerts } = await import('../engine/coach.js');
@@ -326,7 +326,7 @@ test('Revisão Gemini: barra do coach, escalação livre e CSS sem duplicata', a
   assert.equal(decodeLineup('lixo'), null);
   const migrated = normalizeLineup({ formation: '4-2-2-2', slots: Array(11).fill('x') }, FORMATIONS);
   assert.equal(migrated.slots[0].pos, 'CF');
-  const app = read('js/app.js') + read('js/ui/time.js') /* .163 time fora do app */, css = read('css/app.css');
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */ + read('js/ui/time.js') /* .163 time fora do app */, css = read('css/app.css');
   assert.ok(app.includes('coach-meter') && app.includes('bindPitchDrag'));
   assert.ok(app.includes("lineup.formation = 'custom'") && app.includes('Compartilhar escalação'));
   assert.equal((css.match(/^:root/gm) || []).length, 1);
@@ -340,7 +340,7 @@ test('Grade do elenco mantém display:grid e barra boa é verde', () => {
 });
 
 test('Comparar cartas e builds salvas múltiplas', () => {
-  const app = read('js/app.js'), html = read('index.html'), css = read('css/app.css');
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */, html = read('index.html'), css = read('css/app.css');
   assert.ok(app.includes('toggleCompare') && app.includes('compare-table'));
   assert.ok(app.includes('Minhas builds') && app.includes('build-save-new'));
   assert.ok(app.includes('data-build-apply') && app.includes('data-build-del'));
@@ -355,14 +355,14 @@ test('Bandeja de comparação acima da ficha e botão desabilitado legível', ()
 });
 
 test('Seletor de técnico/estilo e temas em tokens', () => {
-  const app = read('js/app.js') + read('js/ui/time.js') /* .163 time fora do app */, html = read('index.html'), css = read('css/app.css');
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */ + read('js/ui/time.js') /* .163 time fora do app */, html = read('index.html'), css = read('css/app.css');
   assert.ok(app.includes('mgr-style') && app.includes('settings:v1') && app.includes('applyTheme'));
   assert.ok(!html.includes('theme-picker'), '.150 identidade unica, sem seletor de tema');
   assert.ok(css.includes('body[data-theme="liquid"]'));
 });
 
 test('Formações salvas nomeadas e favoritos', () => {
-  const app = read('js/app.js') + read('js/ui/time.js') /* .163 time fora do app */, html = read('index.html');
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */ + read('js/ui/time.js') /* .163 time fora do app */, html = read('index.html');
   assert.ok(app.includes('formation-save') && app.includes('formations:v1'));
   assert.ok(app.includes('fav-toggle') && app.includes('favorites:v1'));
   assert.ok(html.includes('id="favorites"'));
@@ -379,12 +379,12 @@ test('Fichas completas: 64 fragmentos locais com 15.658 cartas', () => {
     }
   }
   assert.equal(total, 15658);
-  const app = read('js/app.js');
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */;
   assert.ok(app.includes('loadCardDetail') && app.includes('data/cards/'));
 });
 
 test('Ficha do catálogo não entra em loop e sem selo indevido', () => {
-  const app = read('js/app.js');
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */;
   assert.ok(app.includes('detailTried') && app.includes('detailCache'));
   assert.ok(!app.includes("'ficha a confirmar'"));
 });
@@ -439,21 +439,21 @@ test('ímpeto fixo: bloco C (1104–1120, 17 regulares +3) e temáticos confirma
 });
 
 test('P1 integridade: ímpeto parcial avisado, sem número inventado', () => {
-  const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
+  const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8') + read('js/ui/ficha.js') /* .164 ficha fora do app */;
   assert.ok(app.includes('efeito não somado'));
   assert.ok(app.includes('sem ímpeto fixo'));
   assert.ok(app.includes('c.booster_code = slot1'));
 });
 
 test('P2 comparador diff: modo só diferenças com delta vs 1ª carta', () => {
-  const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
+  const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8') + read('js/ui/ficha.js') /* .164 ficha fora do app */;
   assert.ok(app.includes('Só diferenças'));
   assert.ok(app.includes('cmp-delta'));
   assert.ok(app.includes("compareIds = []; renderCompareTray();"));
 });
 
 test('Claude A/B/C: comparar catalogo, impeto honesto, offline completo', () => {
-  const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
+  const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8') + read('js/ui/ficha.js') /* .164 ficha fora do app */;
   const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
   assert.ok(app.includes('await Promise.all(list.map(c => loadCardDetail(c)))'));
   assert.ok(app.includes('efeito não somado'));
@@ -471,7 +471,7 @@ test('P0 Claude: link de escalacao adulterado nao injeta posicao nem carta', asy
 });
 
 test('P5 Claude: Inicio em lista, sem Meu elenco duplicado', () => {
-  const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8') + read('js/ui/home.js'); /* .161 home fora do app */
+  const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8') + read('js/ui/ficha.js') /* .164 ficha fora do app */ + read('js/ui/home.js'); /* .161 home fora do app */
   assert.ok(app.includes('function rowHTML'));
   assert.ok(app.includes('class="row-list"'));
   assert.ok(!app.includes("railHTML('Meu elenco'"));
@@ -485,14 +485,14 @@ test('P6 Claude: ficha densa, capsulas em grade', () => {
 
 test('P7 Claude: campo proporcional e fora de posicao sinalizado', () => {
   const css = readFileSync(new URL('../css/app.css', import.meta.url), 'utf8');
-  const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
+  const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8') + read('js/ui/ficha.js') /* .164 ficha fora do app */;
   assert.ok(css.includes('.pitch{aspect-ratio:3/3.8}'));
   assert.ok(css.includes('.pitch-slot.out-of-pos .slot-dot{border-color:var(--warn)}'));
   assert.ok(!app.includes('🧠 Coach'));
 });
 
 test('Tema1: Bateu com o jogo confere 3 valores', () => {
-  const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
+  const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8') + read('js/ui/ficha.js') /* .164 ficha fora do app */;
   assert.ok(app.includes('Bateu com o jogo?'));
   assert.ok(app.includes('id="check-run"'));
   assert.ok(app.includes('conferida neste aparelho'));
@@ -515,21 +515,21 @@ test('Tarefa3: nome da ficha em ate 2 linhas sem cortar', () => {
 });
 
 test('Tarefa4: banco recolhivel e campo cabe na tela', () => {
-  const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8') + read('js/ui/time.js') /* .163 time fora do app */;
+  const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8') + read('js/ui/ficha.js') /* .164 ficha fora do app */ + read('js/ui/time.js') /* .163 time fora do app */;
   const css = readFileSync(new URL('../css/app.css', import.meta.url), 'utf8');
   assert.ok(app.includes('class="bench-sheet"'));
   assert.ok(css.includes('max-height:62dvh'));
 });
 
 test('T1: max referencia LABO e overall do jogo salvo', () => {
-  const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
+  const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8') + read('js/ui/ficha.js') /* .164 ficha fora do app */;
   assert.ok(app.includes('referência LABO'));
   assert.ok(app.includes('gameovr:'));
   assert.ok(app.includes('No seu jogo'));
 });
 
 test('T2: faixa do tecnico com foto automatica na ficha', () => {
-  const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
+  const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8') + read('js/ui/ficha.js') /* .164 ficha fora do app */;
   assert.ok(app.includes('manager-face'));
   assert.ok(app.includes('managerPhotoHTML'));
   assert.ok(app.includes('ficha-mgr-face') && app.includes('openManagerLayer'));
@@ -545,13 +545,13 @@ test('C1: mesmo overall, atributos da funcao decidem', async () => {
 });
 
 test('C2: coach usa build salva sem bonus tecnico', () => {
-  const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8') + read('js/ui/time.js') /* .163 time fora do app */;
+  const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8') + read('js/ui/ficha.js') /* .164 ficha fora do app */ + read('js/ui/time.js') /* .163 time fora do app */;
   assert.ok(app.includes('com sua build'));
   assert.ok(app.includes('proficiency: 0'));
 });
 
 test('C3: elo fraco com opcoes do banco', () => {
-  const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8') + read('js/ui/time.js') /* .163 time fora do app */;
+  const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8') + read('js/ui/ficha.js') /* .164 ficha fora do app */ + read('js/ui/time.js') /* .163 time fora do app */;
   assert.ok(app.includes('Elo fraco'));
   assert.ok(app.includes('weak-link'));
 });
@@ -573,7 +573,7 @@ test('V0: topo ficha sem sobreposicao nome longo', () => {
 
 test('V1: carta 150 toque amplia topo compacto', () => {
   const css = readFileSync(new URL('../css/app.css', import.meta.url), 'utf8');
-  const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
+  const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8') + read('js/ui/ficha.js') /* .164 ficha fora do app */;
   assert.ok(css.includes('.ficha-card{width:150px'));
   assert.ok(app.includes('ficha-card-wrap'));
   assert.ok(css.includes('.ficha-card-wrap.zoom .ficha-card{width:min(280px,80vw)}'));
@@ -596,7 +596,7 @@ test('V4: barra fixa compacta', () => {
 });
 
 test('V6: formulario conferir no jogo', () => {
-  const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
+  const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8') + read('js/ui/ficha.js') /* .164 ficha fora do app */;
   assert.ok(app.includes('check-foot'));
   assert.ok(app.includes('informado_pelo_usuario'));
 });
@@ -652,7 +652,7 @@ test('bug arraste: sem zoom toque duplo e sem rolagem', () => {
 });
 
 test('coach selo acima recomendacao', () => {
-  const js = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8') + read('js/ui/time.js') /* .163 time fora do app */;
+  const js = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8') + read('js/ui/ficha.js') /* .164 ficha fora do app */ + read('js/ui/time.js') /* .163 time fora do app */;
   assert.ok(js.includes('acima da recomendação'));
 });
 
@@ -736,13 +736,13 @@ test('técnicos: catálogo com foto automática e proficiência por estilo', () 
   assert.equal(bestManagerStyle(arteta).proficiency, 90);
   assert.equal(managerProficiency(arteta, 'long_ball_counter'), 90);
   assert.equal(managerProficiency(arteta, 'possession'), 75);
-  const app = read('js/app.js') + read('js/ui/time.js') /* .163 time fora do app */;
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */ + read('js/ui/time.js') /* .163 time fora do app */;
   assert.ok(app.includes('id="team-bar-mgr"') && app.includes('id="ficha-mgr-face"') && !app.includes('<select id="mgr'));
   assert.ok(app.includes('settings.managerId'));
 });
 
 test('ficha completa sem ímpeto e 2º fixo da LABO', () => {
-  const app = read('js/app.js');
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */;
   assert.ok(app.includes("'sem ímpeto fixo'"));
   assert.ok(app.includes('second_fixed_booster'));
   assert.ok(app.includes("'sem 2º fixo'"));
@@ -757,7 +757,7 @@ test('ímpetos 100%: slot1 e slot2 âncoras carta exata 23/12', () => {
   for (const [code,name] of Object.entries(expected)) assert.equal(decodeBooster(Number(code)), name, code);
 });
 test('a confirmar honesto: skills vazias, standard sem box, slug versão', () => {
-  const app = read('js/app.js'), cat = read('engine/catalog.js');
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */, cat = read('engine/catalog.js');
   assert.ok(app.includes('sem habilidades de fábrica'));
   assert.ok(app.includes('sem box — carta base'));
   assert.ok(cat.includes('version_label'));
@@ -787,7 +787,7 @@ test('clube/nacao do pack da carta exata, sem chute', () => {
 
 import { TEAM_STYLES } from '../engine/managers.js';
 test('ficha tecnico unico, impeto inteiro, estilos oficiais pt-BR', () => {
-  const app = read('js/app.js'), css = read('css/app.css');
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */, css = read('css/app.css');
   assert.ok(!app.includes('id="sim-manager"'), 'sem segundo tecnico na ficha');
   assert.equal((app.match(/ficha-mgr-face/g) || []).length >= 1, true);
   assert.ok(css.includes('.booster-grid{grid-template-columns:1fr}'));
@@ -796,7 +796,7 @@ test('ficha tecnico unico, impeto inteiro, estilos oficiais pt-BR', () => {
 });
 
 test('foto tecnico eager com retry e fallback iniciais', () => {
-  const app = read('js/app.js');
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */;
   assert.ok(app.includes('loading="eager"'));
   assert.ok(app.includes('data-retry'));
   assert.ok(app.includes('mgr-initials'));
@@ -884,7 +884,7 @@ test('.99 P7 squad_diagnosis deterministico + ganho impeto + AA/alvos/PNG', () =
 
 test('.100 fonte unica diagnostico: fora de posicao sem duplicar lista antiga', async () => {
   const { coachAlerts } = await import('../engine/coach.js');
-  const app = read('js/app.js') + read('js/ui/time.js') /* .163 time fora do app */;
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */ + read('js/ui/time.js') /* .163 time fora do app */;
   assert.ok(app.includes("filter(a => a.kind !== 'out_of_position')"));
   assert.ok(app.includes('extraAlerts.length'));
   const assignment = { slots: [{ pos: 'SS', card: { player_name: 'Rui Costa', unverified_fields: [] }, fit: { natural: false, total: 67, reason: 'improvisado de MAT', styleKnown: true } }], bench: [] };
@@ -929,7 +929,7 @@ test('.102 tactical_rules Gemini validado e ligado ao diagnostico', () => {
 });
 
 test('.103 visual padrao conhecido: sheets, campinho cartas, tecnico circulos, ferramentas, registro habilidades', () => {
-  const app = read('js/app.js') + read('js/ui/time.js') /* .163 time fora do app */ + read('js/ui/home.js') /* .161 home fora do app */, css = read('css/app.css'), html = read('index.html');
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */ + read('js/ui/time.js') /* .163 time fora do app */ + read('js/ui/home.js') /* .161 home fora do app */, css = read('css/app.css'), html = read('index.html');
   // Ferramentas + registro de habilidades
   assert.ok(html.includes('data-view="ferramentas"') && html.includes('id="view-ferramentas"'));
   assert.ok(read('js/ui/ferramentas.js').includes('Registro de habilidades') && read('js/ui/ferramentas.js').includes('skill-registry'), 'registro em ferramentas.js desde .159');
@@ -951,7 +951,7 @@ test('.103 visual padrao conhecido: sheets, campinho cartas, tecnico circulos, f
 
 import { styleIdFromPt, styleNamePt } from '../engine/managers.js';
 test('.104 nomes do jogo (prints Eric) + barra/dock/nomes sem salto', () => {
-  const app = read('js/app.js'), css = read('css/app.css');
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */, css = read('css/app.css');
   // Estilos de time = nome da tela do jogo
   assert.deepEqual(TEAM_STYLES.map(s => s.name_pt),
     ['Posse de Bola','Contra-ataque Rápido','Contra-ataque','Por Fora','Passe Longo','Sobreposição']);
@@ -994,7 +994,7 @@ test('.105 coach linguagem clara: nome do jogador, agrupado, sem ID tecnico na t
   assert.ok(d.build_opportunities.length >= 3);
   assert.ok(d.build_opportunities.every(o => o.player_name && !o.player_name.includes('_epic_')));
   assert.ok(d.build_opportunities.some(o => o.player_name === 'Tevez'));
-  const app = read('js/app.js') + read('js/ui/time.js') /* .163 time fora do app */;
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */ + read('js/ui/time.js') /* .163 time fora do app */;
   assert.ok(!app.includes('esc(o.player_id)'), 'ID tecnico nao aparece na tela');
   assert.ok(app.includes('A 1 ponto do bônus máximo do técnico'));
   assert.ok(app.includes('groupDiagAlerts') && app.includes('groupOpportunities'));
@@ -1022,7 +1022,7 @@ test('.106 coach-ai: pasta contexto + prioridade gatilho aplicar memoria', () =>
   assert.equal(mem.out_of_position_drop.failed, 1);
   const p2 = prioritize(diag, { memory: mem });
   assert.ok(p2.find(x=>x.id==='out_of_position_drop').score < p[0].score);
-  const app = read('js/app.js');
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */;
   assert.ok(app.includes('Próxima melhoria') && app.includes('coach-memory:v1')); // .154 card unico
 });
 
@@ -1053,7 +1053,7 @@ test('.108 prints 20h: cartas piloto confirmadas, ficha travada, arraste sem rol
     assert.ok(c.club_or_nation, id + ' clube/nacao');
     assert.deepEqual(c.unverified_fields, [], id + ' sem a confirmar');
   }
-  const app = read('js/app.js') + read('js/ui/time.js') /* .163 time fora do app */, css = read('css/app.css');
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */ + read('js/ui/time.js') /* .163 time fora do app */, css = read('css/app.css');
   // ficha: fundo travado (body fixo com scrollY salvo) + sem encadear rolagem
   assert.ok(app.includes('lockBodyScroll') && app.includes('unlockBodyScroll'));
   assert.ok(css.includes('.ficha-body{overscroll-behavior:contain') || css.includes('overscroll-behavior:contain'));
@@ -1101,7 +1101,7 @@ test('.109 remover do elenco + importar print do time (titulares e reservas)', (
   const pruned = pruneLineup(lineup, ['a']);
   assert.equal(pruned.slots[0].cardId, null);
   assert.equal(pruned.slots[1].cardId, 'b');
-  const app = read('js/app.js') + read('js/ui/elenco.js') /* .160 elenco fora do app */, html = read('index.html'), sw = read('sw.js'), storage = read('engine/storage.js');
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */ + read('js/ui/elenco.js') /* .160 elenco fora do app */, html = read('index.html'), sw = read('sw.js'), storage = read('engine/storage.js');
   assert.ok(html.includes('print-import') && html.includes('Importar print do time'));
   assert.ok(app.includes('squad:removed') && app.includes('data-remove-squad'));
   assert.ok(app.includes('matchPrintText') && app.includes('planPrintImport'));
@@ -1136,7 +1136,7 @@ test('.110 print real sem nomes: recorte posicao+overall vira vagas com candidat
   assert.ok(slots[0].candidates.some(r => r[1] === 'Kylian Mbappé'));
   assert.ok(!slots[0].candidates.some(r => r[1] === 'Fraco'), 'overall longe nao entra');
   assert.ok(slots[10].candidates.every(r => r[2] === 'GK'), 'vaga de goleiro so goleiro');
-  const app = read('js/app.js') + read('js/ui/elenco.js') /* .160 elenco fora do app */, sw = read('sw.js');
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */ + read('js/ui/elenco.js') /* .160 elenco fora do app */, sw = read('sw.js');
   assert.ok(app.includes('parsePosOverallPairs') && app.includes('matchPosOverallSlots'));
   assert.ok(app.includes('tessedit_pageseg_mode'), 'OCR esparso nos recortes');
   assert.ok(!app.includes('1600 / bmp.width'), 'nao reduz mais o print');
@@ -1163,7 +1163,7 @@ test('.111 OCR aparelho zero: parser tolera colado/invertido e diagnostico visiv
   const diag = formatOcrDiagnostic({version:'2026-12-23.111',width:2532,height:1170,
     passes:[{label:'campo mascara',pairs:11,raw:'CA107 SA108'}],pairs:23,error:''});
   assert.ok(diag.includes('.111') && diag.includes('2532×1170') && diag.includes('CA107'));
-  const app = read('js/app.js') + read('js/ui/elenco.js') /* .160 elenco fora do app */, sw = read('sw.js');
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */ + read('js/ui/elenco.js') /* .160 elenco fora do app */, sw = read('sw.js');
   assert.ok(app.includes('pairOcrWords') && app.includes('formatOcrDiagnostic'));
   assert.ok(app.includes('badgeMaskCanvas'), 'mascara branco/amarelo do selo');
   assert.ok(app.includes('benchCellCrops'), 'recorte por carta das reservas');
@@ -1219,7 +1219,7 @@ test('.112 leitor por selo: deteccao, votacao, duvida, memoria de confirmacoes',
   const mem = [{ sig: sigA, cardId: 'card-1' }];
   assert.equal(matchPrintMemory(sigB, mem)?.cardId, 'card-1');
   assert.equal(matchPrintMemory(sigC, mem), null);
-  const app = read('js/app.js') + read('js/ui/elenco.js') /* .160 elenco fora do app */, sw = read('sw.js'), storage = read('engine/storage.js');
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */ + read('js/ui/elenco.js') /* .160 elenco fora do app */, sw = read('sw.js'), storage = read('engine/storage.js');
   assert.ok(app.includes('findBadgeGroups') && app.includes('print-memory:v1'));
   assert.ok(app.includes('data-print-pos'), 'trocar posicao lida com um toque');
   assert.ok(storage.includes('print-memory:v1'), 'backup aceita memoria do print');
@@ -1240,7 +1240,7 @@ test('.113 E1: backup malicioso nao grava nem executa', () => {
   assert.equal(validBackupEntry('squad:added', payload), false);
   assert.equal(validBackupEntry('favorites:v1', ['a']), true);
   assert.equal(validBackupEntry('evil', {}), false);
-  const app = read('js/app.js');
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */;
   assert.ok(app.includes('src="${esc(photos[c.card_id])}"'), 'cardArt escapa src');
   assert.ok(app.includes('src="${esc(photo)}"'), 'detailHTML escapa src');
   assert.ok(versionConsistent());
@@ -1257,7 +1257,7 @@ test('.114 E4: importacao tudo-ou-nada e boot com saida', () => {
   const plan = planImport({ 'settings:v1': { theme: 'prancheta' }, 'photo:x': 'x" onerror="alert(1)', 'favorites:v1': ['a'] });
   assert.deepEqual(plan.entries.map(([k]) => k).sort(), ['favorites:v1', 'settings:v1']);
   assert.equal(plan.skipped, 1);
-  const app = read('js/app.js'), storage = read('engine/storage.js');
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */, storage = read('engine/storage.js');
   assert.ok(storage.includes('planImport') && !storage.includes('await storage.put(k, v)'), 'uma transacao so, sem gravar chave a chave');
   assert.ok(app.includes('boot().catch') && app.includes('Tentar de novo'), 'boot falhando mostra saida, nao tela vazia');
   assert.ok(app.includes('recusad'), 'importacao avisa o que recusou');
@@ -1272,7 +1272,7 @@ test('.115 E2/E3/E5/E6/E7: posicao votada, vaga mantida, textos, banco 1 toque, 
   assert.equal(v.pos, 'CF'); assert.equal(v.overall, 107);
   const v2 = resolveBadgeVotes([{ pos: null, overall: 101 }]);
   assert.equal(v2.pos, null); assert.equal(v2.overall, 101);
-  const app = read('js/app.js') + read('js/ui/time.js') /* .163 time fora do app */ + read('js/ui/elenco.js') /* .160 elenco fora do app */;
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */ + read('js/ui/time.js') /* .163 time fora do app */ + read('js/ui/elenco.js') /* .160 elenco fora do app */;
   assert.ok(app.includes('escolha a posição'), 'vaga sem posicao pede escolha, nao some');
   assert.ok(app.includes('WHITE_THRESHOLDS'), 'posicao votada entre limiares do branco');
   // E5/E6: glossario fora do app.js, importado como modulo
@@ -1298,7 +1298,7 @@ test('.116 E5/E6/E7: util modulo, tokens em uso, candidato ja escolhido fora', a
   assert.equal(util.tier(93), '90'); assert.equal(util.tier(85), '80');
   assert.equal(util.tier(59), 'low');
   assert.equal(util.initials('Rui Costa'), 'RC');
-  const app = read('js/app.js') + read('js/ui/elenco.js') /* .160 elenco fora do app */;
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */ + read('js/ui/elenco.js') /* .160 elenco fora do app */;
   assert.ok(app.includes("from './util.js'") && !app.includes('const esc ='), 'app importa util, sem duplicar');
   assert.ok(read('sw.js').includes('js/util.js'), 'util no shell offline');
   // E6: tokens definidos E usados, sem mudar o visual (44px / 28px)
@@ -1331,7 +1331,7 @@ test('.117 E5/E6/E7: ficha/versao/coach agrupado no util, token carta, sem dupli
     { player_name: 'Tevez', attribute: 'dribbling', from: 82, to: 83 },
     { player_name: 'Tevez', attribute: 'ball_control', from: 82, to: 83 }]);
   assert.equal(o.length, 1); assert.equal(o[0].items.length, 2);
-  const app = read('js/app.js');
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */;
   assert.ok(!app.includes('function prettyVersion') && !app.includes('function fichaStatus') && !app.includes('function groupDiagAlerts'), 'sem duplicar no app');
   const css = read('css/app.css');
   assert.ok(css.includes('--radius-card:var(--r-card)') && css.includes('border-radius:var(--radius-card)'), 'token raio carta em uso');
@@ -1350,7 +1350,7 @@ test('.118 E5: GROUPS/MINI/CAT_SHORT no textos.js, sem duplicar no app', async (
   for (const pos of Object.keys(t.MINI)) assert.ok(t.POS_PT[pos], pos);
   assert.equal(t.CAT_SHORT.shooting, 'CHU'); assert.equal(t.CAT_SHORT.goalkeeping, 'GOL');
   assert.equal(Object.keys(t.CAT_SHORT).length, 8);
-  const app = read('js/app.js');
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */;
   assert.ok(app.includes('GROUPS, MINI, CAT_SHORT') || app.includes('CAT_SHORT'), 'app importa do textos');
   assert.ok(!app.includes('const GROUPS =') && !app.includes('const MINI =') && !app.includes('const CAT_SHORT ='), 'sem duplicar no app');
   assert.ok(versionConsistent());
@@ -1369,7 +1369,7 @@ test('.119 E5: SKILL_GROUPS no textos.js, sem duplicar no app', async () => {
   for (const [id, name, ico, skills] of t.SKILL_GROUPS) {
     assert.ok(id && name && ico && skills.length, id);
   }
-  const app = read('js/app.js');
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */;
   assert.ok(app.includes('SKILL_GROUPS') && app.includes("from './textos.js'"), 'app importa do textos');
   assert.ok(!app.includes('const SKILL_GROUPS ='), 'sem duplicar no app');
   assert.ok(versionConsistent());
@@ -1388,7 +1388,7 @@ test('.120 E5: BASIC_BOOSTERS no textos.js, sem duplicar no app', async () => {
     assert.equal(new Set(b.attrs).size, 4, b.id);
     for (const k of b.attrs) assert.ok(t.ATTR_PT[k], k);
   }
-  const app = read('js/app.js');
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */;
   assert.ok(app.includes('BASIC_BOOSTERS') && app.includes("from './textos.js'"), 'app importa do textos');
   assert.ok(!app.includes('const BASIC_BOOSTERS ='), 'sem duplicar no app');
   assert.ok(versionConsistent());
@@ -1402,7 +1402,7 @@ test('.121 E5: DETAIL_ATTRS no textos.js, ordem do fragmento intacta', async () 
   assert.deepEqual(t.DETAIL_ATTRS, ['attacking_awareness','ball_control','dribbling','tight_possession','low_pass','lofted_pass','finishing','heading','set_piece_taking','curl','speed','acceleration','kicking_power','jumping','physical_contact','balance','stamina','defensive_awareness','tackling','defensive_engagement','aggression','gk_awareness','gk_catching','gk_clearing','gk_reflexes','gk_reach']);
   assert.equal(new Set(t.DETAIL_ATTRS).size, 26);
   for (const k of t.DETAIL_ATTRS) assert.ok(t.ATTR_PT[k], k);
-  const app = read('js/app.js');
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */;
   assert.ok(app.includes('DETAIL_ATTRS') && app.includes("from './textos.js'"), 'app importa do textos');
   assert.ok(!app.includes('const DETAIL_ATTRS ='), 'sem duplicar no app');
   assert.ok(versionConsistent());
@@ -1423,7 +1423,7 @@ test('.122 E5: VIEWS no textos.js, ordem do dock intacta', async () => {
   }
   assert.deepEqual([...html.matchAll(/data-view="(\w+)"/g)].map(m => m[1]), t.VIEWS,
     'ordem das abas no HTML = ordem de VIEWS');
-  const app = read('js/app.js');
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */;
   assert.ok(app.includes('VIEWS') && app.includes("from './textos.js'"), 'app importa do textos');
   assert.ok(!app.includes('const VIEWS ='), 'sem duplicar no app');
   assert.ok(versionConsistent());
@@ -1441,7 +1441,7 @@ test('.123 E5: attrCategoryMap puro no util.js, ATTR_CAT derivado', async () => 
   assert.equal(map.gk_reflexes, 'goalkeeping');
   // entrada vazia nao quebra (ficha sem categorias = mapa vazio)
   assert.deepEqual(u.attrCategoryMap([]), {});
-  const app = read('js/app.js');
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */;
   assert.ok(app.includes('attrCategoryMap(CATEGORIES)'), 'app deriva do util');
   assert.ok(!app.includes('for (const cat of CATEGORIES) for (const a of cat.attrs)'), 'sem derivacao duplicada no app');
   assert.ok(versionConsistent());
@@ -1461,7 +1461,7 @@ test('.124 E5: defaultSettings puro no util.js, copia nova a cada chamada', asyn
   const a = u.defaultSettings(); a.theme = 'ardosia'; a.managerProf = 1;
   assert.equal(u.defaultSettings().theme, 'liquid');
   assert.equal(u.defaultSettings().managerProf, 90);
-  const app = read('js/app.js');
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */;
   assert.ok(app.includes('settings = defaultSettings()'), 'app nasce do util');
   assert.ok(!app.includes("managerId: 'mikel-arteta"), 'sem padrao duplicado no app');
   assert.ok(versionConsistent());
@@ -1469,7 +1469,7 @@ test('.124 E5: defaultSettings puro no util.js, copia nova a cada chamada', asyn
 });
 
 test('.125 E6: barra do time antes do campinho, tokens de componente em uso', () => {
-  const app = read('js/app.js') + read('js/ui/time.js') /* .163 time fora do app */;
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */ + read('js/ui/time.js') /* .163 time fora do app */;
   const lineup = app.slice(app.indexOf('function renderLineup()'), app.indexOf('// ---- Remover do elenco'));
   // Acao principal da tela Time sem rolar: overall/fase/tecnico vem
   // antes do campinho alto; formacao continua acima dos dois.
@@ -1507,7 +1507,7 @@ test('.126 E7: empate de posicao no selo nao escolhe em silencio', async () => {
   const rows = [['1', 'Atacante Um', 'CF', 'epic', 107], ['2', 'Segundo Um', 'SS', 'epic', 107]];
   const [slot] = matchPosOverallSlots(rows, [{ pos: null, overall: 107, posDoubt: ['CF', 'SS'] }]);
   assert.deepEqual(slot.posDoubt, ['CF', 'SS']);
-  const app = read('js/app.js') + read('js/ui/elenco.js') /* .160 elenco fora do app */;
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */ + read('js/ui/elenco.js') /* .160 elenco fora do app */;
   assert.ok(app.includes('posDoubt'), 'conferencia mostra a duvida de posicao');
   // leitura nao para na 2a com posicao empatada: 3o limiar desempata
   assert.ok(app.includes('!resolved.posDoubt.length'), 'sem parada com posicao em duvida');
@@ -1534,7 +1534,7 @@ test('.127 E7: falha ao salvar avisa, nunca some em silencio', async () => {
   s.setStorageErrorHandler(null);
   const src = read('engine/storage.js');
   assert.ok(src.includes('notifyWriteError'), 'gancho na escrita');
-  const app = read('js/app.js');
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */;
   assert.ok(app.includes('setStorageErrorHandler'), 'app registra o aviso');
   assert.ok(app.includes('storage-alert'), 'app mostra o aviso');
   const html = read('index.html');
@@ -1552,7 +1552,7 @@ test('.128 E7: excluir build/formacao pede 2o toque, nunca apaga no 1o', async (
   assert.equal(btn.textContent, 'Excluir?');
   assert.equal(u.armConfirm(btn), true);
   // os dois chamadores usam a trava (build na ficha, formacao no Time)
-  const app = read('js/app.js') + read('js/ui/time.js') /* .163 time fora do app */;
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */ + read('js/ui/time.js') /* .163 time fora do app */;
   assert.ok(app.includes("armConfirm(b)"), 'trava ligada nos botoes de excluir');
   assert.equal((app.match(/armConfirm\(b\)/g) || []).length, 2, 'build + formacao');
   assert.ok(read('css/app.css').includes('.btn.danger.armed'), 'botao armado visivel');
@@ -1570,7 +1570,7 @@ test('.129 pacote Eric: ficha sem esconder, habilidade com icone, print por etap
   assert.ok(u.fichaClearance(140) >= 164);
   assert.equal(u.fichaClearance(0), 32, 'sem barra (aba Habilidades) respiro curto');
   assert.equal(u.fichaClearance(null), 32);
-  const app = read('js/app.js') + read('js/ui/elenco.js') /* .160 elenco fora do app */;
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */ + read('js/ui/elenco.js') /* .160 elenco fora do app */;
   assert.ok(app.includes('syncFichaClearance'), 'app mede e aplica o respiro');
   assert.ok(app.includes('offsetHeight'), 'mede a barra real, nao chute fixo');
   assert.ok(!app.includes("fb.style.paddingBottom = cat ? '330px' : '220px'"), 'sem respiro fixo que a fonte grande estoura');
@@ -1621,7 +1621,7 @@ test('.130 varredura Eric: zoom livre, POS_PT fonte unica, toque duplo, salvo ad
   await Promise.all([slow(), slow(), slow()]);
   assert.equal(calls, 1, '3 toques rapidos = 1 salvamento');
   await slow(); assert.equal(calls, 2, 'depois de terminar, salva de novo');
-  const app = read('js/app.js');
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */;
   assert.ok(app.includes('guardOnce'), 'guarda ligada nos salvamentos');
   // salvo/backup adulterado nao quebra a tela Time nem Favoritas
   const lu = await import('../engine/lineup.js');
@@ -1658,7 +1658,7 @@ test('.131 padroes uteis Eric: swipe, pull, skeleton, toast, stepper, speed dial
   assert.equal(u.printStep({ reading: false, items: [{ row: null }] }), 1);
   assert.equal(u.printStep({ reading: false, items: [{ row: ['1'] }] }), 1, 'conferir antes de salvar');
   assert.equal(u.printStep(null), 0);
-  const app = read('js/app.js') + read('js/ui/time.js') /* .163 time fora do app */ + read('js/ui/elenco.js') /* .160 elenco fora do app */, css = read('css/app.css'), html = read('index.html');
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */ + read('js/ui/time.js') /* .163 time fora do app */ + read('js/ui/elenco.js') /* .160 elenco fora do app */, css = read('css/app.css'), html = read('index.html');
   // Etapa 1 ligada sem apagar sem confirmacao (2o toque continua valendo)
   assert.ok(app.includes('data-swipe-remove') && app.includes('data-swipe-compare'), 'acoes do swipe no elenco');
   assert.ok(app.includes('swipeAction('), 'gesto usa a regra pura');
@@ -1689,7 +1689,7 @@ test('.132 motion mensuravel + FAB some com ficha aberta', async () => {
   assert.equal(u.speedDialVisible('elenco', false), true);
   assert.equal(u.speedDialVisible('elenco', true), false, 'ficha/sheet aberta esconde FAB');
   assert.equal(u.speedDialVisible('catalogo', false), false);
-  const app = read('js/app.js') + read('js/ui/elenco.js') /* .160 elenco fora do app */, css = read('css/app.css');
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */ + read('js/ui/elenco.js') /* .160 elenco fora do app */, css = read('css/app.css');
   assert.ok(app.includes('speedDialVisible('), 'sync usa regra pura');
   assert.ok(app.includes("syncSpeedDial()"), 'sincroniza ao abrir/fechar sheet');
   // Timing UI <300ms nas microanimacoes publicadas; loops de loading fora.
@@ -1739,7 +1739,7 @@ test('.134 animacoes nomeadas: drag lift, odometer, checkmark draw, swipe confer
   assert.equal(u.odometerValue(739, 746, 1), 746);
   assert.equal(u.odometerValue(739, 746, 2), 746, 'progresso alem do fim trava no final');
   assert.ok(u.odometerValue(746, 739, .5) < 746 && u.odometerValue(746, 739, .5) > 739, 'desce monotono');
-  const app = read('js/app.js') + read('js/ui/time.js') /* .163 time fora do app */ + read('js/ui/elenco.js') /* .160 elenco fora do app */, css = read('css/app.css');
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */ + read('js/ui/time.js') /* .163 time fora do app */ + read('js/ui/elenco.js') /* .160 elenco fora do app */, css = read('css/app.css');
   // Drag lift: levanta o card interno, posicao segue o dedo sem transicao.
   assert.ok(css.includes('.pitch-slot.is-dragging .pitch-card'), 'drag lift no card da escalacao');
   assert.ok(/\.pitch-card\{[^}]*transition:transform/.test(css), 'lift interruptivel via transition');
@@ -1765,7 +1765,7 @@ test('.134 animacoes nomeadas: drag lift, odometer, checkmark draw, swipe confer
 });
 
 test('.135 ficha primeiro: capsulas faixa acima, nome inteiro, tecnico uma vez, coach com numero', () => {
-  const app = read('js/app.js'), css = read('css/app.css');
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */, css = read('css/app.css');
   // Capsulas na faixa acima da tabela (host), nao na barra fixa que cobria.
   const hostPart = app.slice(app.indexOf('host.innerHTML = `'), app.indexOf('const cat = CATEGORIES'));
   const fixedPart = app.slice(app.indexOf('fixed.innerHTML = `'), app.indexOf('syncFichaClearance();', app.indexOf('fixed.innerHTML')));
@@ -1792,7 +1792,7 @@ test('.135 ficha primeiro: capsulas faixa acima, nome inteiro, tecnico uma vez, 
 });
 
 test('.136 N5/N7/N8/N11: proficiencia derivada, impeto 1x, sugerir gasta maximo, rotulo soma OVR', async () => {
-  const app = read('js/app.js') + read('js/ui/time.js') /* .163 time fora do app */;
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */ + read('js/ui/time.js') /* .163 time fora do app */;
   // N5: proficiencia sempre do tecnico+estilo atuais; saved.proficiency ignorado.
   assert.ok(!app.includes('saved.proficiency'), 'N5 saved.proficiency nao vence');
   assert.ok(app.includes('managerProficiency(currentManager(), settings.managerStyleId)'), 'N5 derivada tecnico+estilo atuais');
@@ -1824,7 +1824,7 @@ test('.136 N5/N7/N8/N11: proficiencia derivada, impeto 1x, sugerir gasta maximo,
 });
 
 test('.137 redesign Eric: topo enxuto, busca glass expansivel, ficha so dado/tecnico rosto, sem sticky inutil, previa 2 temas', () => {
-  const app = read('js/app.js') + read('js/ui/home.js') /* .161 home fora do app */, css = read('css/app.css'), html = read('index.html');
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */ + read('js/ui/home.js') /* .161 home fora do app */, css = read('css/app.css'), html = read('index.html');
   const layer = css.slice(css.indexOf('/* .137'));
   // Topo: sem texto de atualizacao/base; menu enxuto so icone (ajustes seguem acessiveis).
   assert.ok(!html.includes('id="data-version"') && !app.includes("$('#data-version')"), 'topo sem texto base/atualizacao');
@@ -1865,7 +1865,7 @@ test('.137 redesign Eric: topo enxuto, busca glass expansivel, ficha so dado/tec
 });
 
 test('.139 sem botao Trocar tecnico no Coach abaixo do campo (so rostinho)', () => {
-  const app = read('js/app.js') + read('js/ui/time.js') /* .163 time fora do app */ + read('js/ui/elenco.js') /* .160 elenco fora do app */;
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */ + read('js/ui/time.js') /* .163 time fora do app */ + read('js/ui/elenco.js') /* .160 elenco fora do app */;
   // Unicos pontos de trocar tecnico: rostinho da barra do Time e da ficha.
   assert.ok(app.includes('id="team-bar-mgr"') && app.includes("$('#team-bar-mgr')"), 'rostinho barra Time abre camada');
   assert.ok(app.includes('id="ficha-mgr-face"'), 'rostinho ficha mantido');
@@ -1880,7 +1880,7 @@ test('.139 sem botao Trocar tecnico no Coach abaixo do campo (so rostinho)', () 
 });
 
 test('.140 confirmacao print enxuta profissional + previa 2 direcoes', () => {
-  const app = read('js/app.js') + read('js/ui/elenco.js') /* .160 elenco fora do app */; const css = read('css/app.css');
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */ + read('js/ui/elenco.js') /* .160 elenco fora do app */; const css = read('css/app.css');
   assert.ok(app.includes("parts.push(`✓ ${sum.chosen}`)") && !app.includes('Resumo da leitura:'), 'resumo 1 linha chips');
   assert.ok(app.includes('<details class="print-diagnostic"><summary>Diagnóstico</summary>'), 'diagnostico fechado padrao');
   assert.ok(!app.includes('no print não tem nome'), 'sem texto repetido');
@@ -1895,7 +1895,7 @@ test('.140 confirmacao print enxuta profissional + previa 2 direcoes', () => {
 });
 
 test('.141 direcao B Liquid Premium tema principal (ficha+confirmacao)', () => {
-  const app = read('js/app.js'); const css = read('css/app.css'); const html = read('index.html'); const util = read('js/util.js');
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */; const css = read('css/app.css'); const html = read('index.html'); const util = read('js/util.js');
   assert.ok(util.includes("theme: 'liquid'"), 'default liquid');
   assert.ok(app.includes("settings.theme = 'liquid'"), '.150 salvo antigo migra p/ B');
   assert.ok(!html.includes('theme-picker'), '.150 sem picker, identidade unica');
@@ -1907,7 +1907,7 @@ test('.141 direcao B Liquid Premium tema principal (ficha+confirmacao)', () => {
   assert.ok(versionConsistent());
 });
 test('.142 busca+engrenagem capsula vidro B no topo, aviso 1 toque', () => {
-  const app = read('js/app.js'); const css = read('css/app.css'); const html = read('index.html');
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */; const css = read('css/app.css'); const html = read('index.html');
   const header = html.slice(html.indexOf('<header>'), html.indexOf('</header>'));
   assert.ok(header.includes('id="search-shell"') && header.includes('class="aparencia-btn"'), 'busca e engrenagem dentro do topo');
   assert.ok(!html.slice(html.indexOf('id="view-catalogo"')).includes('id="search-shell"'), 'busca fora da secao catalogo');
@@ -1923,7 +1923,7 @@ test('.142 busca+engrenagem capsula vidro B no topo, aviso 1 toque', () => {
   assert.ok(versionConsistent());
 });
 test('.143 Gemini conferido: skeleton geometria, tecnicos preload, inserir vaga, compat honesta, ficha corpo', () => {
-  const app=read('js/app.js') + read('js/ui/time.js') /* .163 time fora do app */ + read('js/ui/home.js') /* .161 home fora do app */, css=read('css/app.css'), coach=read('engine/coach.js');
+  const app=read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */ + read('js/ui/time.js') /* .163 time fora do app */ + read('js/ui/home.js') /* .161 home fora do app */, css=read('css/app.css'), coach=read('engine/coach.js');
   assert.ok(app.includes("skeletonHTML(4,'Carregando catálogo','card')") && css.includes('.skeleton-card{aspect-ratio:3/4'), 'skeleton geometria carta');
   assert.ok(app.includes('preloadManagerPhotos') && app.includes('requestIdleCallback'), 'tecnicos preload idle');
   assert.ok(app.includes('openSlotPicker') && app.includes('slot-picker-search'), 'sheet inserir vaga busca');
@@ -1934,7 +1934,7 @@ test('.143 Gemini conferido: skeleton geometria, tecnicos preload, inserir vaga,
   assert.ok(versionConsistent());
 });
 test('.144 navegador: rotulo compat sem sobrepor, elo fraco sem estilo null, prioridade frase completa', () => {
-  const app = read('js/app.js') + read('js/ui/time.js') /* .163 time fora do app */, css = read('css/app.css');
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */ + read('js/ui/time.js') /* .163 time fora do app */, css = read('css/app.css');
   const layer = css.slice(css.indexOf('/* .144'));
   assert.ok(layer.includes('.compat-row{') && layer.includes('minmax(0,auto)') && !layer.includes('112px'), 'rotulo Aproveitamento nao sobrepoe a barra');
   assert.ok(!app.includes('estilo ${weak.fit.style}'), 'elo fraco sem estilo null');
@@ -1949,7 +1949,7 @@ test('.144 navegador: rotulo compat sem sobrepor, elo fraco sem estilo null, pri
   assert.ok(versionConsistent());
 });
 test('.145 responsivo fluido: sheet vidro, ERRO agrupado, coach vazio honesto, specs sem estourar', async () => {
-  const app = read('js/app.js') + read('js/ui/time.js') /* .163 time fora do app */, css = read('css/app.css'), screen = read('scripts/screen-check.mjs');
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */ + read('js/ui/time.js') /* .163 time fora do app */, css = read('css/app.css'), screen = read('scripts/screen-check.mjs');
   const layer = css.slice(css.indexOf('/* .145'));
   assert.ok(layer.includes('@container') && layer.includes('clamp(') && layer.includes('@media (min-width:768px)') && layer.includes('@media (min-width:1024px)'), 'fluido container+clamp+breakpoints');
   assert.ok(layer.includes('max-width:min(1120px') && layer.includes('.body-specs{grid-template-columns:repeat(2,minmax(0,1fr))'), 'desktop contido, specs 2 colunas sem estourar');
@@ -1968,7 +1968,7 @@ test('.145 responsivo fluido: sheet vidro, ERRO agrupado, coach vazio honesto, s
   assert.ok(versionConsistent());
 });
 test('.146 staggering+carousel depth+tilt+liquid fill (Eric aprovou)', () => {
-  const app = read('js/app.js') + read('js/ui/home.js') /* .161 home fora do app */ + read('js/ui/elenco.js') /* .160 elenco fora do app */, css = read('css/app.css');
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */ + read('js/ui/home.js') /* .161 home fora do app */ + read('js/ui/elenco.js') /* .160 elenco fora do app */, css = read('css/app.css');
   const layer = css.slice(css.indexOf('/* .146'));
   assert.ok(layer.includes('animation-delay:calc(min(var(--i,0),12)*28ms)'), 'staggering entrada listas teto 12');
   assert.ok(layer.includes('.rail{perspective:') && app.includes('bindRailDepth'), 'carousel depth destaques');
@@ -1983,7 +1983,7 @@ test('.146 staggering+carousel depth+tilt+liquid fill (Eric aprovou)', () => {
   assert.ok(versionConsistent());
 });
 test('.147 Pinos sem corte, Personalizada nao some, angular simetrico, aviso acima do dock', async () => {
-  const app = read('js/app.js') + read('js/ui/time.js') /* .163 time fora do app */, css = read('css/app.css');
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */ + read('js/ui/time.js') /* .163 time fora do app */, css = read('css/app.css');
   const layer = css.slice(css.indexOf('/* .147'));
   assert.ok(layer.includes('.aparencia-sheet{width:min(320px') && layer.includes('.aparencia-sheet select{flex:1 1 auto;max-width:none;min-width:0'), 'Pinos select flexivel sem cortar Overall + posicao');
   assert.ok(app.includes('customSlots') && app.includes('data-formation="custom"'), 'Personalizada persiste na fileira apos trocar formacao');
@@ -1997,7 +1997,7 @@ test('.147 Pinos sem corte, Personalizada nao some, angular simetrico, aviso aci
   assert.ok(versionConsistent());
 });
 test('.148 reload vivo: bolinha+anel, todas as abas, centralizacao sobrevive', async () => {
-  const app = read('js/app.js'), css = read('css/app.css'), html = read('index.html');
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */, css = read('css/app.css'), html = read('index.html');
   const layer = css.slice(css.indexOf('/* .148'));
   const util = await import('../js/util.js');
   assert.equal(typeof util.pullProgress, 'function', 'progresso puro da puxada');
@@ -2022,7 +2022,7 @@ test('.148 reload vivo: bolinha+anel, todas as abas, centralizacao sobrevive', a
 test('.149 prancheta: proficiencia real, overall calculado ancorado, troca e ima', async () => {
   const pr = await import('../engine/position-rating.js');
   const { ZONE_RECTS, snapToZoneCenter, nearestSwapTarget, deriveZonePosition } = await import('../engine/lineup.js');
-  const app = read('js/app.js') + read('js/ui/time.js') /* .163 time fora do app */, css = read('css/app.css');
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */ + read('js/ui/time.js') /* .163 time fora do app */, css = read('css/app.css');
   const layer = css.slice(css.indexOf('/* .149'));
   // apt LABO (codigos PES) -> codigo compacto 13 posicoes, faixa real
   const code = pr.aptCodeFromLabo({ ST:'fit', CF:'fit', OMF:'sub', LWG:'sub', RWG:'sub' });
@@ -2073,7 +2073,7 @@ test('.149 prancheta: proficiencia real, overall calculado ancorado, troca e ima
 test('.150 identidade + tooltip: detalhe incompleto carrega, soltar na origem e no-op', async () => {
   const util = await import('../js/util.js');
   const { DETAIL_ATTRS } = await import('../js/textos.js');
-  const app = read('js/app.js') + read('js/ui/time.js') /* .163 time fora do app */, css = read('css/app.css'), html = read('index.html');
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */ + read('js/ui/time.js') /* .163 time fora do app */, css = read('css/app.css'), html = read('index.html');
   const layer = css.slice(css.indexOf('/* .150'));
   // A: carta piloto com 21 atributos (sem GK) precisa do detalhe p/ tooltip numerico
   const parcial = { base_attributes: Object.fromEntries(DETAIL_ATTRS.slice(0, 21).map(k => [k, 70])) };
@@ -2106,7 +2106,7 @@ test('.151 build vazia nao conta: tooltip na escala treinada, Ferramentas sem em
   const util = await import('../js/util.js');
   const { allocationCost } = await import('../engine/progression.js');
   const { overallAtPosition, autoAlloc, trainedAttrs, RATING_ATTRS } = await import('../engine/position-rating.js');
-  const app = read('js/app.js') + read('js/ui/time.js') /* .163 time fora do app */;
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */ + read('js/ui/time.js') /* .163 time fora do app */;
   // Regra pura: 0 pontos gastos = sem build; qualquer gasto = build real
   assert.equal(util.hasRealBuild({}, allocationCost), false, 'alloc vazio nao e build');
   assert.equal(util.hasRealBuild({ shooting: 0, passing: 0 }, allocationCost), false, 'zeros nao sao build');
@@ -2153,7 +2153,7 @@ test('.153 Obsidian Brass: tokens oficiais, pill sem rosa, primario plano', () =
 test('.154 Pacote 3A: PTR minimalista, fonte unica, drag limpo, diag sem duplicar', async () => {
   const util = await import('../js/util.js');
   const { ZONE_RECTS } = await import('../engine/lineup.js');
-  const app = read('js/app.js') + read('js/ui/time.js') /* .163 time fora do app */ + read('js/ui/home.js') /* .161 home fora do app */, css = read('css/app.css'), html = read('index.html');
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */ + read('js/ui/time.js') /* .163 time fora do app */ + read('js/ui/home.js') /* .161 home fora do app */, css = read('css/app.css'), html = read('index.html');
   const layer = css.slice(css.indexOf('/* .154'));
   assert.ok(layer.length > 100, 'camada .154 existe');
   // 1 PTR: slot proprio, sem bolinha/pilula sobre o titulo
@@ -2201,7 +2201,7 @@ test('.154 Pacote 3A: PTR minimalista, fonte unica, drag limpo, diag sem duplica
   assert.ok(versionConsistent());
 });
 test('.155 Pacote 3B: ficha respirando, registro seco, ranking pill, boosters simetricos', () => {
-  const app = read('js/app.js') + read('js/ui/time.js') /* .163 time fora do app */, css = read('css/app.css');
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */ + read('js/ui/time.js') /* .163 time fora do app */, css = read('css/app.css');
   const layer = css.slice(css.indexOf('/* .155'));
   assert.ok(layer.length > 100, 'camada .155 existe');
   // 7 header 56 compacto: voltar+nome+badge OVR+tecnico; estilos/legenda rolam no corpo
@@ -2218,7 +2218,7 @@ test('.155 Pacote 3B: ficha respirando, registro seco, ranking pill, boosters si
   assert.ok(layer.includes('.ficha-body') && layer.includes('padding-bottom:calc(80px'), 'corpo com respiro p/ nao cobrir atributo');
   // atributos 2 colunas, bolinha antes do numero, nunca ao lado do nome
   assert.ok(layer.includes('.attr-grid') && layer.includes('columns:2'), 'atributos 2 colunas');
-  assert.ok(app.includes('attr-dot') && app.indexOf('attr-dot') < app.indexOf('attr-val bg'), 'bolinha antes do numero');
+  const fichaSrc = read('js/ui/ficha.js'); assert.ok(fichaSrc.includes('attr-dot') && fichaSrc.indexOf('attr-dot') < fichaSrc.indexOf('attr-val bg'), 'bolinha antes do numero'); // .164 ordem dentro da ficha
   assert.ok(!app.includes('${ATTR_PT[k] || k}${e.sweetSpot'), 'bolinha fora do nome');
   // coach 1 linha + Ver
   assert.ok(app.includes('coach-ver') && app.includes('>Ver<'), 'coach compacto com Ver');
@@ -2266,7 +2266,7 @@ test('.156 prontidão: cor 38/68/89, média só com dado, elenco vazio não queb
   assert.ok(layer.includes('.starter-row') && layer.includes('height:67px'), 'lista densa 67');
   assert.ok(!layer.includes('!important') && !layer.includes('backdrop-filter'), 'disciplina .156');
   assert.ok((css.match(/!important/g) || []).length <= 147, '!important não cresce');
-  const app = read('js/app.js') + read('js/ui/home.js') /* .161 home fora do app */;
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */ + read('js/ui/home.js') /* .161 home fora do app */;
   assert.ok(app.includes('Prontidão do Elenco') && app.includes('Próxima melhoria'), 'hero + próxima melhoria');
   assert.ok(app.includes('a confirmar'), 'pilar sem dado rotulado');
   assert.ok(read('index.html').includes('id="readiness"'), 'host na Home');
@@ -2289,7 +2289,7 @@ test('.157 prontidão estável: pending não publica número, loaded entra uma v
   const loaded = computeReadiness(input);
   assert.ok(loaded.score !== null && loaded.knownCount === 7, 'ficha completa: score entra');
   assert.deepEqual(computeReadiness(input), loaded, 'mesma entrada, mesmo score');
-  const app = read('js/app.js') + read('js/ui/home.js') /* .161 home fora do app */;
+  const app = read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */ + read('js/ui/home.js') /* .161 home fora do app */;
   assert.ok(app.includes('readinessPending'), 'Home trava prontidão até ficha dos titulares carregar');
   assert.ok(versionConsistent());
 });
@@ -2428,5 +2428,64 @@ test('.163 render da prancheta executa: campinho, coach e titulares sem lancar',
   assert.ok(html.includes('Coach') && html.includes('Titulares'), 'coach e ranking presentes');
   const assignment = time.currentAssignment();
   assert.equal(assignment.slots.length, 11, 'escalacao com 11 vagas');
+  assert.ok(versionConsistent());
+});
+
+// .164 Pacote 5 fatia 6 (ultima): Ficha mora em js/ui/ficha.js.
+// Licao .162: EXECUTA abertura/render da ficha com stubs de DOM e
+// checklist anti-perda (nenhum dado de ficha some na extracao).
+test('.164 modularização: ficha.js existe, app importa, ficha fora do app', async () => {
+  const mod = await import('../js/ui/ficha.js');
+  assert.equal(typeof mod.initFicha, 'function', 'interface minima initFicha');
+  const app = read('js/app.js');
+  assert.ok(app.includes("from './ui/ficha.js'"), 'app.js importa ficha');
+  assert.ok(app.includes('initFicha('), 'app.js inicializa');
+  assert.ok(!app.includes('function detailHTML') && !app.includes('function renderSimulator')
+    && !app.includes('function openDetail') && !app.includes('function habilidadesHTML'),
+    'ficha saiu do app.js');
+  const ficha = read('js/ui/ficha.js');
+  assert.ok(!ficha.includes("from '../app.js'") && !ficha.includes('from "./app.js"'), 'sem ciclo ficha->app');
+  assert.ok(ficha.includes('ficha-page') && ficha.includes('pts-bar') && ficha.includes('impeto-sheet')
+    && ficha.includes('O que fazer com ele') && ficha.includes('skill-hex'),
+    'comportamento preservado no modulo');
+  assert.ok(ficha.includes("from '../util.js'") && ficha.includes('esc('), 'esc() nas interpolacoes movidas');
+  assert.ok(read('sw.js').includes('js/ui/ficha.js'), 'ficha no SHELL do sw');
+  assert.ok(versionConsistent());
+});
+
+test('.164 abertura da ficha executa: header, atributos, PTS e anti-perda', async () => {
+  const { initFicha } = await import('../js/ui/ficha.js');
+  const el = () => ({ innerHTML: '', textContent: '', hidden: false, value: '', className: '', style: {},
+    dataset: {}, offsetHeight: 64, scrollTop: 0, selectionStart: 0,
+    classList: { toggle() {}, add() {}, remove() {} }, setAttribute() {}, addEventListener() {},
+    querySelectorAll: () => [], querySelector: () => null, insertAdjacentHTML() {}, focus() {} });
+  const els = {}; const $ = s => els[s] ??= el();
+  const rooney = structuredClone(pilot.cards.find(c => c.player_name === 'Rooney'));
+  const state = { photos: {}, builds: {}, thresholds: thresholds.thresholds || thresholds,
+    settings: { managerId: null, managerStyle: 'Contra-ataque', managerStyleId: 'long_ball_counter', managerProf: 80 },
+    catalogRows: [], squadRows: [], removedPilot: [], favorites: [], compareIds: [], cards: pilot.cards };
+  const ficha = initFicha({ query: $, queryAll: () => [],
+    storage: { get: async () => null, put: async () => {}, remove: async () => {}, exportAll: async () => ({}), importAll: async () => ({ entries: [] }) },
+    state, findCard: id => id === rooney.card_id ? rooney : null,
+    detailCache: {}, applyDetail: c => c,
+    loadCardDetail: async c => { for (const k of ['gk_awareness','gk_catching','gk_clearing','gk_reflexes','gk_reach']) c.base_attributes[k] ??= 40; return c; },
+    placeholderHTML: (c, pos) => `<span>${c.overall_max_confirmed} ${pos}</span>`,
+    versionUnknown: () => false, styleName: id => id || 'a confirmar',
+    currentManager: () => null, managerPhotoHTML: () => '', openManagerLayer() {},
+    render() {}, renderLineup() {}, removeFromElenco: async () => {}, syncSpeedDial() {},
+    toggleCompare() {}, lockBodyScroll() {}, unlockBodyScroll() {},
+    skeletonHTML: () => '', emptyState: () => '', showToast() {}, reducedMotion: () => true });
+  ficha.openDetail(rooney.card_id); // nao pode lancar: abertura executando
+  const html = $('#sheet-host').innerHTML;
+  assert.ok(html.includes('ficha-page') && html.includes('Rooney'), 'ficha abre com a carta');
+  assert.ok(html.includes('ficha-ovr-badge') && html.includes('108'), 'badge OVR no header');
+  assert.ok(html.includes('Visão geral') && html.includes('Habilidades') && html.includes('Builds'), 'abas presentes');
+  // anti-perda: altura, estilos, impeto, fontes e a confirmar seguem na ficha
+  assert.ok(html.includes('176') && html.includes('body-specs'), 'medidas do corpo presentes');
+  assert.ok($('#simulator').innerHTML.includes('attr-grid'), 'atributos em grade renderizam');
+  assert.ok($('#simulator').innerHTML.includes('O que fazer com ele'), 'coach da ficha presente');
+  assert.ok($('#ficha-fixed').innerHTML.includes('pts-bar') && $('#ficha-fixed').innerHTML.includes('Salvar'),
+    'rodape PTS+Sugerir+Salvar presente');
+  assert.ok($('#builds-panel').innerHTML.includes('Minhas builds'), 'builds presentes');
   assert.ok(versionConsistent());
 });
