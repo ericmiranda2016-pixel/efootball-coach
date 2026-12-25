@@ -18,6 +18,9 @@ import { addToSquad, removeFromSquad, inSquad } from '../../engine/catalog.js';
 import { suggestBuild } from '../../engine/roles.js';
 import { boosterGain } from '../../engine/diagnosis.js';
 import { impetoView } from '../../engine/impeto-view.js'; // .168 impeto antes->depois
+import { compatMeters, meterHTML } from '../../engine/meters.js'; // .169 barras
+import { bodySpecs } from '../../engine/body-specs.js'; // .169 corpo honesto
+import { fitScore } from '../../engine/coach.js'; // .169 encaixe p/ barras
 import { managerProficiency } from '../../engine/managers.js';
 import { TYPE_PT, POS_PT, ATTR_PT, GROUPS, CAT_SHORT, SKILL_GROUPS, BASIC_BOOSTERS, DETAIL_ATTRS } from '../textos.js';
 import { norm, esc, tier, fichaStatus, attrCategoryMap, armConfirm, fichaClearance, skillCategory, guardOnce, sanitizeBuilds, needsCardDetail } from '../util.js';
@@ -102,12 +105,11 @@ function detailHTML(c) {
           </div>
           <p class="ficha-status ${st.ok ? 'micro-ok' : 'micro-pending'}" title="${esc(st.detail)}">${esc(st.label)}</p>
           <div class="chip-row">${chips.map(x => `<span class="info-chip">${esc(x)}</span>`).join('')}</div>
-          <div class="body-specs" aria-label="Medidas do corpo">
-            <span><small>Altura</small><b>${c.height_cm?c.height_cm+' cm':'—'}</b></span>
-            <span><small>Comprimento da coxa</small><b>${c.thigh_length_cm?c.thigh_length_cm+' cm':'—'}</b></span>
-            <span><small>Comprimento do braço</small><b>${c.arm_length_cm?c.arm_length_cm+' cm':'—'}</b></span>
+          ${(() => { const bs = bodySpecs(c); return `<div class="body-specs" aria-label="Medidas do corpo">
+            ${bs.shown.map(s => `<span><small>${esc(s.label)}</small><b>${esc(s.value)}</b><small>${esc(s.origin)}</small></span>`).join('')}
+            ${bs.missing.map(m => `<span class="body-missing"><small>${esc(m)}</small><b>a confirmar</b></span>`).join('')}
             <span><small>Ímpeto</small><b>${esc(c.fixed_booster||'—')}</b><small>${boosterGain(c)?esc(boosterGain(c).label):'efeito não somado · sem origem confirmada'}</small></span>
-          </div>
+          </div>`; })()}
         </div>
         <div id="simulator"></div>
         <div class="actions" id="squad-actions"></div>
@@ -320,6 +322,7 @@ function renderSimulator(c) {
         <button type="button" class="btn" id="impeto-close">Fechar</button>
       </div>` : ''}
       ${c.booster_code && !c.fixed_booster ? '<p class="unverified" title="Efeito em decodificação, não somado"><span class="dot"></span>ímpeto a confirmar ⓘ</p>' : ''}
+      <div class="meters" aria-label="Compatibilidade">${compatMeters({ fit: fitScore(c, c.position_main), spent, total: c.progression_points_total }).map(meterHTML).join('')}</div>
       <details class="coach-ficha" aria-label="Coach">
         <summary><span class="coach-line"><b>O que fazer com ele</b> · ${posCoach} · Overall estimado* <b>${ovr ?? '—'}</b></span><span class="coach-ver">Ver</span></summary>
         <ul>

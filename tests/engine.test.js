@@ -1923,7 +1923,7 @@ test('.142 busca+engrenagem capsula vidro B no topo, aviso 1 toque', () => {
   assert.ok(versionConsistent());
 });
 test('.143 Gemini conferido: skeleton geometria, tecnicos preload, inserir vaga, compat honesta, ficha corpo', () => {
-  const app=read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */ + read('js/ui/time.js') /* .163 time fora do app */ + read('js/ui/home.js') /* .161 home fora do app */, css=read('css/app.css'), coach=read('engine/coach.js');
+  const app=read('js/app.js') + read('js/ui/ficha.js') /* .164 ficha fora do app */ + read('js/ui/time.js') /* .163 time fora do app */ + read('js/ui/home.js') /* .161 home fora do app */ + read('engine/body-specs.js') /* .169 rotulos do corpo no modulo */, css=read('css/app.css'), coach=read('engine/coach.js');
   assert.ok(app.includes("skeletonHTML(4,'Carregando catálogo','card')") && css.includes('.skeleton-card{aspect-ratio:3/4'), 'skeleton geometria carta');
   assert.ok(app.includes('preloadManagerPhotos') && app.includes('requestIdleCallback'), 'tecnicos preload idle');
   assert.ok(app.includes('openSlotPicker') && app.includes('slot-picker-search'), 'sheet inserir vaga busca');
@@ -2562,13 +2562,51 @@ test('.168 patch.css linkado, no SHELL, sem !important nem blur novo', () => {
   assert.ok(!patch.includes('!important'), 'sem !important novo');
   assert.ok(!patch.includes('backdrop-filter'), 'blur segue nos 3 usos da .166');
   assert.ok(patch.includes('.pitch-flag') && patch.includes('.impacto'), 'classes usadas presentes');
-  assert.ok(!patch.includes('.meter') && !patch.includes('.sk-') && !patch.includes('.picker-'),
-    'classes de fatias futuras fora');
+  assert.ok(!patch.includes('.sk-') && !patch.includes('.picker-'),
+    'classes de fatias futuras fora (.169: .meter entrou ligada)');
   const html = read('index.html');
   assert.ok(html.indexOf('css/patch.css') > html.indexOf('css/app.css'), 'patch.css depois do app.css');
   const sw = read('sw.js');
   for (const f of ['css/patch.css', 'engine/slot-flag.js', 'engine/impeto-view.js'])
     assert.ok(sw.includes(f), f + ' no SHELL');
-  assert.ok(!sw.includes('style-registry') && !sw.includes('meters.js'), 'fatias futuras fora do SHELL');
+  assert.ok(!sw.includes('style-registry'), 'fatias futuras fora do SHELL (.169: meters entrou)');
+  assert.ok(versionConsistent());
+});
+test('.169 meters: sem dado vira a confirmar, nunca zero; escape completo', async () => {
+  const { compatMeters, meterHTML } = await import('../engine/meters.js');
+  const m = compatMeters({ fit: { position: 38, quality: 21 }, tier: 'sub', spent: 10, total: 62 });
+  assert.deepEqual(m.map(x => x.value), [63, 60, 16, null]);
+  assert.ok(m.every(x => x.origin), 'toda barra declara origem');
+  assert.equal(m[0].note, 'Aptidão LABO: parcial');
+  const none = meterHTML(m[3]);
+  assert.match(none, /a confirmar/); assert.doesNotMatch(none, /role="meter"|scaleX/);
+  assert.equal(compatMeters({})[2].value, null, 'sem build nao vira 0%');
+  assert.match(meterHTML(m[0]), /role="meter"[^>]*aria-valuenow="63"/);
+  const evil = meterHTML({ id: 'x" onmouseover="alert(1)', label: '<b>L</b>', value: 50, text: '50%', origin: '<i>o</i>' });
+  assert.doesNotMatch(evil, /onmouseover="alert|<b>L<\/b>|<i>o<\/i>/, 'data-meter/aria-label/label escapados');
+  const ficha = read('js/ui/ficha.js');
+  assert.ok(ficha.includes("from '../../engine/meters.js'") && ficha.includes('compatMeters(') && ficha.includes('meterHTML'), 'barras ligadas a ficha');
+});
+test('.169 bodySpecs: so mostra o que existe, origem so onde o dado prova', async () => {
+  const { bodySpecs } = await import('../engine/body-specs.js');
+  const r = bodySpecs({ height_cm: 170, thigh_length_cm: 40 }, { weightKg: 72 });
+  assert.deepEqual(r.shown.map(x => [x.label, x.value, x.origin]),
+    [['Altura', '170 cm', 'referência LABO'], ['Peso', '72 kg', 'digitado por você'],
+     ['Comprimento da coxa', '40 cm', 'origem a confirmar']]);
+  assert.deepEqual(r.missing, ['Comprimento do braço']);
+  assert.deepEqual(bodySpecs({}).shown, []);
+  assert.equal(bodySpecs({}).missing.length, 4, 'sem dado lista o que falta, sem numero');
+  const ficha = read('js/ui/ficha.js');
+  assert.ok(ficha.includes("from '../../engine/body-specs.js'") && ficha.includes('bodySpecs(c'), 'corpo ligado a ficha');
+  assert.ok(ficha.includes('a confirmar'), 'medida que falta aparece como a confirmar');
+});
+test('.169 patch.css so classes usadas, modulos no SHELL, sem blur/important novo', () => {
+  const patch = read('css/patch.css');
+  assert.ok(!patch.includes('!important') && !patch.includes('backdrop-filter'));
+  assert.ok(patch.includes('.meter') && patch.includes('.body-missing'), 'classes da fatia presentes');
+  assert.ok(!patch.includes('.sk-') && !patch.includes('.picker-'), 'skeleton/picker fora (skeletonHTML existente ja cobre a espera)');
+  const sw = read('sw.js');
+  for (const f of ['engine/meters.js', 'engine/body-specs.js']) assert.ok(sw.includes(f), f + ' no SHELL');
+  assert.ok(!sw.includes('style-registry') && !sw.includes('coach-facts') && !sw.includes('squad-insert'), 'fatias futuras fora');
   assert.ok(versionConsistent());
 });

@@ -13,3 +13,13 @@
 .pitch-flag{position:absolute;right:-4px;top:-4px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:900 13px/1 system-ui;z-index:2}
 .pitch-flag[data-level="warn"]{background:var(--warn);color:var(--accent-ink)}
 .pitch-flag[data-level="bad"]{background:var(--bad);color:var(--accent-ink)}
+
+/* .169 Barras de compatibilidade (meter): sem dado = tracejado + a confirmar */
+.meter{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:8px 0}
+.meter-label{font-size:var(--fs-body)}.meter-value{font-size:var(--fs-body);font-variant-numeric:tabular-nums}
+.meter-track{grid-column:1/-1;height:8px;border-radius:999px;overflow:hidden;background:var(--line-subtle)}
+.meter-track i{display:block;height:100%;background:var(--accent);transform-origin:left;transition:transform 220ms var(--ease)}
+.meter.is-unknown .meter-track{background:repeating-linear-gradient(90deg,var(--line-strong) 0 6px,transparent 6px 12px)}
+.meter-origin{grid-column:1/-1;font-size:var(--fs-min);color:var(--text-secondary)}
+.body-missing{font-size:var(--fs-min);color:var(--text-secondary)}
+@media (prefers-reduced-motion:reduce){.meter-track i{transition:none}}
