@@ -1197,3 +1197,57 @@ body[data-motion="reduzido"] header .search-shell{transition:none!important}
 .compat-row{grid-template-columns:minmax(0,auto) minmax(40px,1fr) 44px}
 .compat-row>span{min-width:0;overflow-wrap:anywhere}
 .compat-bar{min-width:0}
+
+/* .145 responsivo fluido (prints Eric iPhone fonte grande):
+   tela ajustavel a qualquer celular/computador — clamp, container
+   queries, breakpoints, grades adaptativas, nada fixo estourando.
+   Causas: busca inserir sem classe (branca estreita), specs
+   auto-fit 72px estourando, nome ellipsis, dock/salvar cobrindo. */
+html{--page-max:1120px;--gutter:clamp(12px,4vw,28px);--dock-clear:calc(118px + env(safe-area-inset-bottom))}
+html{overflow-x:clip;scroll-padding-bottom:var(--dock-clear)}
+body{padding-bottom:var(--dock-clear)}
+header,main{max-width:min(1120px,100%);margin-inline:auto;padding-inline:var(--gutter);container-type:inline-size}
+main{container-name:page}
+h1{font-size:clamp(22px,5vw,32px)}
+h2{font-size:clamp(19px,4.6vw,27px);overflow-wrap:anywhere}
+.grid{grid-template-columns:repeat(auto-fill,minmax(clamp(96px,28vw,150px),1fr))}
+.row-list{display:grid;gap:8px}
+.row-main strong{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.2}
+.row-main small{white-space:normal;overflow-wrap:anywhere}
+#tabs{width:min(560px,calc(100% - 24px));left:50%;right:auto;transform:translateX(-50%)}
+.manager-layer-sheet{width:min(680px,100%);max-height:min(88dvh,900px)}
+#slot-picker-search{width:100%;min-height:52px;border-radius:999px;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.08);color:var(--text-primary);padding:0 18px;font-size:16px;outline:none;-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);box-sizing:border-box}
+#slot-picker-search::placeholder{color:var(--text-secondary)}
+#slot-picker-search:focus{border-color:var(--brass)}
+.slot-picker-list{max-height:min(52dvh,560px)}
+.slot-pick-row{min-height:64px;gap:10px}
+.slot-pick-art{width:42px;height:56px;flex:none}
+.lineup-name{min-width:0;overflow-wrap:anywhere}
+.body-specs{grid-template-columns:repeat(2,minmax(0,1fr))}
+.body-specs span{min-width:0}
+.body-specs small,.body-specs b{overflow-wrap:anywhere;line-height:1.25}
+.impeto-card>span:last-child{display:grid;gap:3px;min-width:0}
+.impeto-card b,.impeto-card small{overflow-wrap:anywhere}
+.ficha-body{padding-bottom:clamp(210px,34dvh,320px);scroll-padding-bottom:clamp(210px,34dvh,320px)}
+.pitch{max-width:min(640px,100%);margin-inline:auto}
+.coach-panel,.weak-link,.team-bar,.formation-chips{min-width:0}
+img{max-width:100%}
+@container page (min-width:560px){
+  .row-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .body-specs{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (max-width:360px){
+  .grid{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}
+  .body-specs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #tabs button{font-size:10.5px}
+}
+@media (min-width:768px){
+  .grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+  .pitch{max-width:560px}
+  .manager-layer-sheet{border-radius:28px;margin-bottom:18px}
+}
+@media (min-width:1024px){
+  .grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+  #tabs{width:min(640px,calc(100% - 48px))}
+}
+@media (prefers-reduced-motion:reduce){#slot-picker-search{transition:none!important}}

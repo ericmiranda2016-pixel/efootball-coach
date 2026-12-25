@@ -14,7 +14,7 @@ import { matchPrintText, planPrintImport, pruneLineup, visiblePilotCards, parseP
 import { findBadgeGroups, voteBadgeGroups, badgeCropRects, yellowMask, whiteMask, WHITE_THRESHOLDS, YELLOW_THRESHOLDS, parseBadgeOcr, resolveBadgeVotes, missingStarterSlot, signatureFromPixels, matchPrintMemory } from '../engine/print-reader.js';
 import { TEAM_STYLES, styleNamePt, styleIdFromPt, findManager, managerProficiency, bestManagerStyle } from '../engine/managers.js';
 import { TYPE_PT, POS_PT, ATTR_PT, GROUPS, MINI, CAT_SHORT, SKILL_GROUPS, BASIC_BOOSTERS, DETAIL_ATTRS, VIEWS } from './textos.js';
-import { norm, esc, tier, initials, prettyVersion, fichaStatus, groupDiagAlerts, groupOpportunities, attrCategoryMap, defaultSettings, armConfirm, fichaClearance, skillCategory, guardOnce, sanitizeFavorites, sanitizeBuilds, swipeAction, pullRefresh, printStep, speedDialVisible, odometerPlan, odometerValue } from './util.js';
+import { norm, esc, tier, initials, prettyVersion, fichaStatus, groupDiagAlerts, groupOpportunities, groupEmptySlotAlerts, attrCategoryMap, defaultSettings, armConfirm, fichaClearance, skillCategory, guardOnce, sanitizeFavorites, sanitizeBuilds, swipeAction, pullRefresh, printStep, speedDialVisible, odometerPlan, odometerValue } from './util.js';
 const $ = s => document.querySelector(s);
 // E7 (.127): salvar que falha aparece na tela, em qualquer aba/ficha.
 setStorageErrorHandler(text => {
@@ -928,7 +928,7 @@ function openSlotPicker(slotIdx){
  const draw=q=>{
   const rows=q?searchCatalog(catalogRows,q,{limit:24}).page:catalogRows.filter(r=>catalogCard(r).position_main===slot.pos).slice(0,24);
   host.querySelector('.slot-picker-list').innerHTML=rows.map(r=>{const c=catalogCard(r);
-   return `<button type="button" class="lineup-row" data-slot-pick="${esc(c.card_id)}" data-art="${esc(r[0])}"><span class="lineup-pos">${esc(POS_PT[c.position_main]||c.position_main)}</span><span class="lineup-name">${esc(c.player_name)}<small>${esc(c.club_or_nation||'')}</small></span><b class="fit-badge fit-mid">${c.overall_max_confirmed??'—'}</b></button>`;}).join('')||'<p class="hint">Nenhuma carta encontrada.</p>';
+   const art=photos[c.card_id]||artUrl(c);return `<button type="button" class="lineup-row slot-pick-row" data-slot-pick="${esc(c.card_id)}" data-art="${esc(r[0])}">${art?`<img class="row-art slot-pick-art" src="${esc(art)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:'<span class="row-art slot-pick-art"></span>'}<span class="lineup-pos">${esc(POS_PT[c.position_main]||c.position_main)}</span><span class="lineup-name">${esc(c.player_name)}<small>${esc(c.club_or_nation||'')}</small></span><b class="fit-badge fit-mid">${c.overall_max_confirmed??'—'}</b></button>`;}).join('')||'<p class="hint">Nenhuma carta encontrada.</p>';
   host.querySelectorAll('[data-slot-pick]').forEach(b=>b.addEventListener('click',async()=>{
    const row=catalogRows.find(r=>String(r[0])===b.dataset.art);
    if(row&&!squadRows.some(r=>String(r[0])===String(row[0]))){squadRows=addToSquad(squadRows,row);await storage.put('squad:added',squadRows);}
@@ -960,7 +960,8 @@ function renderLineup() {
   const best = ranked[0];
   const diag = squadDiagnosis(assignment, { styleId: settings.managerStyleId, managerId: settings.managerId, proficiency: settings.managerProf, thresholds, rules: tacticalRules });
   // Fonte única: fora de posição só no diagnóstico; lista antiga só itens que o diagnóstico não cobre.
-  const extraAlerts = coachAlerts(assignment, pool).filter(a => a.kind !== 'out_of_position');
+  const extraAlerts = groupEmptySlotAlerts(coachAlerts(assignment, pool).filter(a => a.kind !== 'out_of_position'));
+  const coachEmpty = !assignment.slots.some(x => x.card);
   const alerts = [...diag.alerts.map(a => ({ level: a.severity === 'red' ? 'alerta' : 'dica', text: a.trigger })), ...extraAlerts];
   const mgr = currentManager();
   const disp = displayPositions(assignment.slots, settings.ballPhase);
@@ -981,7 +982,7 @@ function renderLineup() {
   const bestProf = mgr ? Math.max(...TEAM_STYLES.map(st => managerProficiency(mgr, st.id) ?? -1)) : -1;
   host.innerHTML = `
     <div class="team-head"><div><h2>Meu elenco</h2><p>${lineup.formation === 'custom' ? 'Personalizada' : lineup.formation} · ${esc(settings.managerStyle)} <span aria-hidden="true">⌄</span></p></div>
-    <span class="team-score" title="Média de encaixe dos titulares">Encaixe ${score}/100</span></div>
+    <span class="team-score" title="Média de encaixe dos titulares">Encaixe ${coachEmpty ? '—' : score + '/100'}</span></div>
     <p class="rail-sub">Segure e arraste uma carta para montar sua formação livre. Toque num titular e depois num reserva para trocar.</p>
     <div class="formation-chips" role="group" aria-label="Formação">
       ${lineup.formation === 'custom' ? '<button type="button" class="active">Personalizada</button>' : ''}
@@ -1011,15 +1012,15 @@ function renderLineup() {
       <div class="coach-meter" data-band="${score >= 85 && !alerts.some(a => a.level === 'alerta') ? 'good' : score >= 65 ? 'mid' : 'low'}" role="region" aria-label="Resumo do encaixe do coach">
         <div class="coach-meter-top">
           <span class="coach-meter-label">Encaixe do time</span>
-          <strong class="coach-meter-val" aria-label="Encaixe ${score} de 100"><span data-odometer="score" aria-hidden="true">${score}</span>/100</strong>
-          <span class="coach-meter-delta ${best.score > score ? 'is-up' : 'is-flat'}">${best.score > score ? 'recomendado +' + (best.score - score) : score > best.score ? 'acima da recomendação ✓' : 'na recomendação ✓'}</span>
+          <strong class="coach-meter-val" aria-label="${coachEmpty ? 'Sem titulares ainda' : 'Encaixe ' + score + ' de 100'}">${coachEmpty ? '—' : `<span data-odometer="score" aria-hidden="true">${score}</span>/100`}</strong>
+          ${coachEmpty ? '<span class="coach-meter-delta is-flat">monte o time primeiro</span>' : `<span class="coach-meter-delta ${best.score > score ? 'is-up' : 'is-flat'}">${best.score > score ? 'recomendado +' + (best.score - score) : score > best.score ? 'acima da recomendação ✓' : 'na recomendação ✓'}</span>`}
         </div>
         <div class="coach-meter-track" aria-hidden="true"><i class="coach-meter-fill" style="width:${score}%"></i></div>
-        <p class="coach-meter-line">${alerts.filter(a => a.level === 'alerta').length
+        <p class="coach-meter-line">${coachEmpty ? 'Toque numa vaga do campo para inserir a primeira carta. Sem titulares, sem recomendação inventada.' : alerts.filter(a => a.level === 'alerta').length
           ? alerts.find(a => a.level === 'alerta').text
           : 'Time encaixado: ninguém fora de posição.'}</p>
       </div>
-      <p><b>Formação recomendada: ${best.formation}</b> (encaixe ${best.score}/100${best.formation === lineup.formation ? ' — é a atual ✓' : `, contra ${score}/100 da atual`}).</p>
+      ${coachEmpty ? '' : `<p><b>Formação recomendada: ${best.formation}</b> (encaixe ${best.score}/100${best.formation === lineup.formation ? ' — é a atual ✓' : `, contra ${score}/100 da atual`}).</p>`}
       ${(()=>{const cp=compatibility(assignment.slots);return cp.total==null?'':`<div class="compat" aria-label="Compatibilidade do time">
         <div class="compat-row"><span>Posição</span><div class="compat-bar"><i style="width:${cp.position}%"></i></div><b>${cp.position}%</b></div>
         <div class="compat-row"><span>Aproveitamento</span><div class="compat-bar"><i style="width:${cp.quality}%"></i></div><b>${cp.quality}%</b></div>
@@ -1039,7 +1040,7 @@ function renderLineup() {
             <span class="mgr-style-name">${esc(st.name_pt)}</span></button>`; }).join('')}</div>
       </div>
       <div class="actions">
-        ${best.formation !== lineup.formation ? '<button class="btn primary" id="apply-best">Aplicar recomendação</button>' : ''}
+        ${!coachEmpty && best.formation !== lineup.formation ? '<button class="btn primary" id="apply-best">Aplicar recomendação</button>' : ''}
         ${lineup.prev ? '<button class="btn" id="lineup-undo">↺ Desfazer</button>' : ''}
         <button class="btn" id="lineup-share">Compartilhar escalação</button>
       </div>

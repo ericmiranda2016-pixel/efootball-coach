@@ -556,3 +556,20 @@ desfazer (revert); próximo portão.
 - Suite 127/127 (teste .144 falhou antes), validate-data valido,
   screen-check 9/9. Nao verificado: navegador publicado/iPhone
   (parent). Motores de calculo e dado salvo intactos.
+
+## Estado 25/12 (prints Eric iPhone) — base .145 responsivo fluido
+- Defeitos: busca inserir branca estreita, lista sem arte, dock/
+  Salvar cobrindo, ERRO vaga 11x, coach 0/100 recomendando,
+  specs estourando, NENHUM colado, nome cortado Maiores.
+- Responsivo: clamp + container queries + breakpoints
+  360/768/1024, pagina max 1120 desktop, grades adaptativas
+  (row-list 2 col >=560 container), dock clearance fluido,
+  sheet busca largura total vidro com arte na lista.
+- ERRO vagas agrupado 1 linha (groupEmptySlotAlerts puro);
+  coach sem titulares: encaixe —, sem recomendacao/Aplicar.
+- Specs 2 colunas minmax(0,1fr) (4 em container largo),
+  nome inteiro sem ellipsis, NENHUM com respiro, ficha
+  clearance clamp maior.
+- Suite 128/128 (teste .145 falhou antes), validate-data
+  valido, screen-check 15/15 larguras 320/390/768/1280.
+  Nao verificado: navegador publicado/iPhone Eric (parent).

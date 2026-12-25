@@ -146,3 +146,14 @@ export function odometerValue(from, to, progress) {
   const eased = 1 - Math.pow(1 - p, 3); // ease-out: chega rapido, assenta
   return Math.round(from + (to - from) * eased);
 }
+
+// .145: 11 vagas vazias nao viram 11 ERRO iguais (print Eric):
+// um alerta so, com as posicoes. Outros alertas intactos.
+export function groupEmptySlotAlerts(alerts) {
+  const empty = (alerts || []).filter(a => a.kind === 'empty_slot');
+  if (empty.length <= 1) return alerts || [];
+  const pos = empty.map(a => (a.text.match(/Vaga de (\S+) vazia/) || [])[1]).filter(Boolean);
+  const grouped = { kind: 'empty_slot', level: 'alerta',
+    text: `${empty.length} vagas vazias (${pos.join(', ')}) — toque numa vaga do campo para inserir a carta.` };
+  return [grouped, ...(alerts || []).filter(a => a.kind !== 'empty_slot')];
+}
