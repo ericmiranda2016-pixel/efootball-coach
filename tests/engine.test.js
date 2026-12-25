@@ -249,7 +249,7 @@ test('Home por descoberta: Em alta, Pacotes recentes e Meu elenco honestos', asy
   assert.equal(packs.length, 2);
   assert.equal(formatPackDate(packs[0].date), '21 de dez de 2026');
   assert.equal(packs[1].total, 2);
-  const app = read('js/app.js'), html = read('index.html'), css = read('css/app.css');
+  const app = read('js/app.js') + read('js/ui/home.js') /* .161 home fora do app */, html = read('index.html'), css = read('css/app.css');
   assert.ok(app.includes('Maiores overalls') && app.includes('Pacotes recentes'));
   assert.ok(app.includes("$('#discovery').hidden = !discovering"));
   assert.ok(html.includes('id="discovery"') && html.includes('>Início</button>'));
@@ -266,16 +266,16 @@ test('Correções da home: ordem, lote completo e versão legível', async () =>
     ['3', 'C', 'CF', 'epic', 108, 'c-epic-17-dec-26']
   ];
   assert.deepEqual(searchCatalog(rows, '', {}).page.map(r => r[4]), [109, 108, 107]);
-  const app = read('js/app.js');
+  const app = read('js/app.js') + read('js/ui/home.js') /* .161 home fora do app */;
   assert.ok(app.includes('prettyVersion(c)'));
   assert.ok(app.includes('data-pack=') && app.includes('packView = { label:'));
   assert.ok(app.includes('sort((a, b) => (b.overall_max_confirmed || 0)'));
 });
 
 test('Catálogo ordena pelo overall exibido, não só pelo índice', () => {
-  const app = read('js/app.js');
+  const app = read('js/app.js') + read('js/ui/home.js') /* .161 home fora do app */;
   assert.ok(app.includes('Ordena pelo overall EXIBIDO'));
-  assert.ok(app.includes('byShown(packView.rows)'));
+  assert.ok(app.includes('byShown(state.packView.rows)') /* .161 state injetado */);
 });
 
 test('Frente 4: coach explicável com atribuição ótima e alertas', async () => {
@@ -471,7 +471,7 @@ test('P0 Claude: link de escalacao adulterado nao injeta posicao nem carta', asy
 });
 
 test('P5 Claude: Inicio em lista, sem Meu elenco duplicado', () => {
-  const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
+  const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8') + read('js/ui/home.js'); /* .161 home fora do app */
   assert.ok(app.includes('function rowHTML'));
   assert.ok(app.includes('class="row-list"'));
   assert.ok(!app.includes("railHTML('Meu elenco'"));
@@ -929,7 +929,7 @@ test('.102 tactical_rules Gemini validado e ligado ao diagnostico', () => {
 });
 
 test('.103 visual padrao conhecido: sheets, campinho cartas, tecnico circulos, ferramentas, registro habilidades', () => {
-  const app = read('js/app.js'), css = read('css/app.css'), html = read('index.html');
+  const app = read('js/app.js') + read('js/ui/home.js') /* .161 home fora do app */, css = read('css/app.css'), html = read('index.html');
   // Ferramentas + registro de habilidades
   assert.ok(html.includes('data-view="ferramentas"') && html.includes('id="view-ferramentas"'));
   assert.ok(read('js/ui/ferramentas.js').includes('Registro de habilidades') && read('js/ui/ferramentas.js').includes('skill-registry'), 'registro em ferramentas.js desde .159');
@@ -1824,7 +1824,7 @@ test('.136 N5/N7/N8/N11: proficiencia derivada, impeto 1x, sugerir gasta maximo,
 });
 
 test('.137 redesign Eric: topo enxuto, busca glass expansivel, ficha so dado/tecnico rosto, sem sticky inutil, previa 2 temas', () => {
-  const app = read('js/app.js'), css = read('css/app.css'), html = read('index.html');
+  const app = read('js/app.js') + read('js/ui/home.js') /* .161 home fora do app */, css = read('css/app.css'), html = read('index.html');
   const layer = css.slice(css.indexOf('/* .137'));
   // Topo: sem texto de atualizacao/base; menu enxuto so icone (ajustes seguem acessiveis).
   assert.ok(!html.includes('id="data-version"') && !app.includes("$('#data-version')"), 'topo sem texto base/atualizacao');
@@ -1923,7 +1923,7 @@ test('.142 busca+engrenagem capsula vidro B no topo, aviso 1 toque', () => {
   assert.ok(versionConsistent());
 });
 test('.143 Gemini conferido: skeleton geometria, tecnicos preload, inserir vaga, compat honesta, ficha corpo', () => {
-  const app=read('js/app.js'), css=read('css/app.css'), coach=read('engine/coach.js');
+  const app=read('js/app.js') + read('js/ui/home.js') /* .161 home fora do app */, css=read('css/app.css'), coach=read('engine/coach.js');
   assert.ok(app.includes("skeletonHTML(4,'Carregando catálogo','card')") && css.includes('.skeleton-card{aspect-ratio:3/4'), 'skeleton geometria carta');
   assert.ok(app.includes('preloadManagerPhotos') && app.includes('requestIdleCallback'), 'tecnicos preload idle');
   assert.ok(app.includes('openSlotPicker') && app.includes('slot-picker-search'), 'sheet inserir vaga busca');
@@ -1968,7 +1968,7 @@ test('.145 responsivo fluido: sheet vidro, ERRO agrupado, coach vazio honesto, s
   assert.ok(versionConsistent());
 });
 test('.146 staggering+carousel depth+tilt+liquid fill (Eric aprovou)', () => {
-  const app = read('js/app.js') + read('js/ui/elenco.js') /* .160 elenco fora do app */, css = read('css/app.css');
+  const app = read('js/app.js') + read('js/ui/home.js') /* .161 home fora do app */ + read('js/ui/elenco.js') /* .160 elenco fora do app */, css = read('css/app.css');
   const layer = css.slice(css.indexOf('/* .146'));
   assert.ok(layer.includes('animation-delay:calc(min(var(--i,0),12)*28ms)'), 'staggering entrada listas teto 12');
   assert.ok(layer.includes('.rail{perspective:') && app.includes('bindRailDepth'), 'carousel depth destaques');
@@ -2153,7 +2153,7 @@ test('.153 Obsidian Brass: tokens oficiais, pill sem rosa, primario plano', () =
 test('.154 Pacote 3A: PTR minimalista, fonte unica, drag limpo, diag sem duplicar', async () => {
   const util = await import('../js/util.js');
   const { ZONE_RECTS } = await import('../engine/lineup.js');
-  const app = read('js/app.js'), css = read('css/app.css'), html = read('index.html');
+  const app = read('js/app.js') + read('js/ui/home.js') /* .161 home fora do app */, css = read('css/app.css'), html = read('index.html');
   const layer = css.slice(css.indexOf('/* .154'));
   assert.ok(layer.length > 100, 'camada .154 existe');
   // 1 PTR: slot proprio, sem bolinha/pilula sobre o titulo
@@ -2266,7 +2266,7 @@ test('.156 prontidão: cor 38/68/89, média só com dado, elenco vazio não queb
   assert.ok(layer.includes('.starter-row') && layer.includes('height:67px'), 'lista densa 67');
   assert.ok(!layer.includes('!important') && !layer.includes('backdrop-filter'), 'disciplina .156');
   assert.ok((css.match(/!important/g) || []).length <= 147, '!important não cresce');
-  const app = read('js/app.js');
+  const app = read('js/app.js') + read('js/ui/home.js') /* .161 home fora do app */;
   assert.ok(app.includes('Prontidão do Elenco') && app.includes('Próxima melhoria'), 'hero + próxima melhoria');
   assert.ok(app.includes('a confirmar'), 'pilar sem dado rotulado');
   assert.ok(read('index.html').includes('id="readiness"'), 'host na Home');
@@ -2289,7 +2289,7 @@ test('.157 prontidão estável: pending não publica número, loaded entra uma v
   const loaded = computeReadiness(input);
   assert.ok(loaded.score !== null && loaded.knownCount === 7, 'ficha completa: score entra');
   assert.deepEqual(computeReadiness(input), loaded, 'mesma entrada, mesmo score');
-  const app = read('js/app.js');
+  const app = read('js/app.js') + read('js/ui/home.js') /* .161 home fora do app */;
   assert.ok(app.includes('readinessPending'), 'Home trava prontidão até ficha dos titulares carregar');
   assert.ok(versionConsistent());
 });
@@ -2338,5 +2338,22 @@ test('.160 modularização: elenco.js existe, app importa, aba fora do app', asy
   assert.ok(elenco.includes('data-squad-cell') && elenco.includes('empty-elenco') && elenco.includes('swipeAction') && elenco.includes('speedDialVisible') && elenco.includes('ocrPrint'), 'comportamento preservado no modulo');
   assert.ok(elenco.includes("from '../util.js'") && elenco.includes('esc('), 'esc() nas interpolacoes movidas');
   assert.ok(read('sw.js').includes('js/ui/elenco.js'), 'elenco no SHELL do sw');
+  assert.ok(versionConsistent());
+});
+
+// .161 Pacote 5 fatia 4: aba Inicio/Home mora em js/ui/home.js
+test('.161 modularização: home.js existe, app importa, Home fora do app', async () => {
+  const mod = await import('../js/ui/home.js');
+  assert.equal(typeof mod.initHome, 'function', 'interface minima initHome');
+  const app = read('js/app.js');
+  assert.ok(app.includes("from './ui/home.js'"), 'app.js importa home');
+  assert.ok(app.includes('initHome('), 'app.js inicializa');
+  assert.ok(!app.includes('readiness-hero') && !app.includes('renderDiscovery') && !app.includes('Maiores overalls'), 'Home saiu do app.js');
+  const home = read('js/ui/home.js');
+  assert.ok(!home.includes("from '../app.js'") && !home.includes('from "./app.js"'), 'sem ciclo home->app');
+  assert.ok(home.includes('readiness-hero') && home.includes('Próxima melhoria') && home.includes('starter-list') && home.includes('Maiores overalls') && home.includes('searchCatalog'), 'comportamento preservado no modulo');
+  assert.ok(home.includes('readinessPending'), '.157 score estavel preservado na Home');
+  assert.ok(home.includes("from '../util.js'") && home.includes('esc('), 'esc() nas interpolacoes movidas');
+  assert.ok(read('sw.js').includes('js/ui/home.js'), 'home no SHELL do sw');
   assert.ok(versionConsistent());
 });

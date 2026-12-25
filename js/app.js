@@ -2,7 +2,6 @@ import { frameClass, artUrl } from '../engine/media.js';
 import { CATEGORIES, CATEGORY_MAX, allocationCost, categoryCost, levelCost, effectiveAttributes, estimateOverall, estimateLevel } from '../engine/progression.js';
 import { storage, setStorageErrorHandler } from '../engine/storage.js';
 import { searchCatalog, rowToCard, addToSquad, removeFromSquad, inSquad } from '../engine/catalog.js';
-import { trending, recentPacks, formatPackDate } from '../engine/discovery.js';
 import { suggestBuild } from '../engine/roles.js';
 import { FORMATIONS, fitScore, assignBest, formationScore, evaluateFormations, coachAlerts, compatibility } from '../engine/coach.js';
 import { deriveZonePosition, clampPct, encodeLineup, decodeLineup, normalizeLineup, displayPositions, sanitizeSavedFormations, ZONE_RECTS, snapToZoneCenter, nearestSwapTarget } from '../engine/lineup.js';
@@ -10,7 +9,6 @@ import { aptTier, overallAtPosition, autoAlloc, trainedAttrs, DROP_ALERT } from 
 import { decodeBooster } from '../engine/boosters.js';
 import { deriveClubNationPack, deriveClubNationSlug, nationFor, nationForCard } from '../engine/club.js';
 import { squadDiagnosis, boosterGain } from '../engine/diagnosis.js';
-import { computeReadiness, readinessTone } from '../engine/readiness.js';
 import { prioritize, recordOutcome } from '../engine/coach-ai.js';
 import { visiblePilotCards } from '../engine/squad-import.js';
 import { TEAM_STYLES, styleNamePt, styleIdFromPt, findManager, managerProficiency, bestManagerStyle } from '../engine/managers.js';
@@ -18,6 +16,7 @@ import { TYPE_PT, POS_PT, ATTR_PT, GROUPS, MINI, CAT_SHORT, SKILL_GROUPS, BASIC_
 import { initPullRefresh } from './ui/refresh.js';
 import { initFerramentas } from './ui/ferramentas.js';
 import { initElenco } from './ui/elenco.js';
+import { initHome } from './ui/home.js';
 import { norm, esc, tier, initials, prettyVersion, fichaStatus, groupDiagAlerts, groupOpportunities, groupEmptySlotAlerts, attrCategoryMap, defaultSettings, armConfirm, fichaClearance, skillCategory, guardOnce, sanitizeFavorites, sanitizeBuilds, odometerPlan, odometerValue, needsCardDetail, dropIsNoOp, hasRealBuild, zoneLabelsOnce, alertsAfterPriority, sameSavedState, updateCheckDue } from './util.js';
 const $ = s => document.querySelector(s);
 // E7 (.127): salvar que falha aparece na tela, em qualquer aba/ficha.
@@ -77,25 +76,6 @@ const skeletonHTML = (n = 4, label = 'Carregando…', kind = 'row') =>
     : '<div class="skeleton"><span class="pulse-dot"></span><i></i><i class="short"></i></div>'.repeat(n)}</div>`;
 // Trava o fundo com a ficha aberta: iOS ignora overflow:hidden no body,
 // entao fixa o body na posicao atual e restaura ao fechar.
-// .146 Carousel depth: carta no centro do rail cresce, bordas recuam
-// (scale/opacity/rotateY via --depth; rAF, passivo, interruptivel).
-function bindRailDepth(host) {
-  host.querySelectorAll('.rail').forEach(rail => {
-    let ticking = false;
-    const update = () => {
-      ticking = false;
-      const mid = rail.getBoundingClientRect().left + rail.clientWidth / 2;
-      rail.querySelectorAll('.card').forEach(card => {
-        if (reducedMotion()) { card.style.removeProperty('--depth'); return; }
-        const r = card.getBoundingClientRect();
-        const d = Math.min(1, Math.abs(r.left + r.width / 2 - mid) / (rail.clientWidth / 2));
-        card.style.setProperty('--depth', (1 - d).toFixed(3));
-      });
-    };
-    rail.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
-    requestAnimationFrame(update);
-  });
-}
 // .146 Tilt: carta da ficha inclina no toque (max 7deg), volta ao soltar.
 function bindCardTilt(wrap) {
   if (!wrap || reducedMotion()) return;
@@ -131,7 +111,7 @@ function unlockBodyScroll() {
   document.body.classList.remove('hero-open');
   window.scrollTo(0, y);
 }
-let renderSquad = () => {}, removeFromElenco = async () => {}, syncSpeedDial = () => {}, startPrintImport = async () => {};
+let render = () => {}, renderSquad = () => {}, removeFromElenco = async () => {}, syncSpeedDial = () => {}, startPrintImport = async () => {};
 let cards = [], filter = 'all', styleNames = {}, photos = {}, thresholds = [], builds = {}, tacticalRules = null, skillCounts = {}, coachMemory = {}, printMemory = [];
 let catalogRows = null, catalogShown = 24, squadRows = [], removedPilot = [], printDraft = null, packView = null, managers = [], lineup = null, selectedSlot = null, justDragged = false, compareIds = [], settings = defaultSettings(), favorites = [], savedFormations = []; // packView: {label, rows} // catálogo pesquisável + elenco do usuário (IndexedDB)
 const styleName = id => id ? (styleNames[id] || id) : 'a confirmar';
@@ -226,171 +206,6 @@ function cardHTML(c, i) {
 const pilotByArtId = () => new Map(cards.map(c => [c.external_refs?.efhub_id, c]).filter(([k]) => k));
 const visibleCards = () => visiblePilotCards(cards, removedPilot);
 function catalogCard(row) { return pilotByArtId().get(row[0]) || rowToCard(row); }
-function rowHTML(c, i = 0) {
-  const pos = esc(POS_PT[c.position_main] || c.position_main || '');
-  const url = photos[c.card_id] || artUrl(c);
-  const off = c.offensive_style_id ? styleName(c.offensive_style_id) : null;
-  const def = c.defensive_style_id ? styleName(c.defensive_style_id) : null;
-  return `<button type="button" class="row-card" style="--i:${i}" data-card="${esc(c.card_id)}" aria-label="Abrir detalhe de ${esc(c.player_name)}">
-    ${url ? `<img class="row-art" src="${esc(url)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : '<span class="row-art row-art-empty"></span>'}
-    <span class="row-main"><strong>${esc(c.player_name)}</strong>
-    <small>${pos} · ${esc(TYPE_PT[c.card_type] || c.card_type || '')}${c.club_or_nation ? ' · ' + esc(c.club_or_nation) : ''}</small>
-    ${off ? `<small class="row-style"><span class="style-off">⚔</span> ${esc(off)}${def ? ` &nbsp;<span class="style-def">🛡</span> ${esc(def)}` : ''}</small>` : ''}</span>
-    <span class="row-ovr-pill">${c.overall_max_confirmed ?? '—'} OVR</span></button>`;
-}
-function railHTML(title, sub, cardsHtml, extra = '') {
-  return `<section class="rail-section">
-    <div class="rail-head"><h2>${title}</h2>${extra}</div>
-    ${sub ? `<p class="rail-sub">${sub}</p>` : ''}
-    <div class="rail">${cardsHtml}</div>
-  </section>`;
-}
-function renderDiscovery() {
-  const host = $('#discovery');
-  if (!catalogRows) { host.innerHTML = ''; return; }
-  const mine = [...visibleCards(), ...squadRows.map(row => catalogCard(row))].sort((a, b) => (b.overall_max_confirmed || 0) - (a.overall_max_confirmed || 0));
-  const packs = recentPacks(catalogRows, 3, 12);
-  host.innerHTML =
-    `<section class="rail-section"><div class="rail-head"><h2>Maiores overalls</h2></div>
-      <p class="rail-sub">Maiores overalls do catálogo — toque para abrir a ficha.</p>
-      <div class="row-list">${trending(catalogRows, 16).map(row => catalogCard(row))
-        .sort((a, b) => (b.overall_max_confirmed || 0) - (a.overall_max_confirmed || 0))
-        .slice(0, 8).map(rowHTML).join('')}</div></section>` +
-    `<section class="rail-section"><div class="rail-head"><h2>Pacotes recentes</h2></div>
-      <p class="rail-sub">Lotes mais recentes do índice, agrupados pela data da fonte.</p>
-      ${packs.map((p, pi) => `<div class="pack-head"><h3>Lote de ${formatPackDate(p.date)}</h3><span>${p.total} cartas</span><button type="button" class="rail-link" data-pack="${pi}">Ver lote →</button></div>
-        <div class="rail">${p.rows.map((row, i) => cardHTML(catalogCard(row), i)).join('')}</div>`).join('')}
-    </section>`;
-  host.querySelectorAll('[data-pack]').forEach(b => b.addEventListener('click', () => {
-    const p = packs[Number(b.dataset.pack)];
-    packView = { label: 'Lote de ' + formatPackDate(p.date), rows: p.allRows };
-    catalogShown = 48; render(); window.scrollTo({ top: 0 });
-  }));
-  bindRailDepth(host);
-}
-
-// .156 Pacote 4: Home Prontidão 7 pilares (cara aprovada em imagem).
-// Pilar sem dado = "a confirmar", fora da média; tocar mostra a origem.
-const PILLAR_ACTION = {
-  'formacao': ['Abrir a prancheta', 'time'], 'cartas': ['Ver meu elenco', 'elenco'],
-  'upagem': ['Abrir meu elenco', 'elenco'], 'estilo-individual': ['Abrir registro de habilidades', 'ferramentas'],
-  'tecnico': ['Abrir a prancheta', 'time'], 'estilo-tecnico': ['Abrir a prancheta', 'time'],
-  'posicoes': ['Abrir a prancheta', 'time'],
-};
-const readinessDetailTried = new Set();
-function renderReadiness() {
-  const host = $('#readiness'); if (!host) return;
-  const pool = squadCards();
-  if (!pool.length) {
-    host.innerHTML = `<div class="empty-state empty-elenco" role="status"><b>Elenco vazio</b>
-      <p>Importe o print do seu time ou busque uma carta para ver a prontidão.</p>
-      <div class="empty-actions"><label class="btn primary" for="print-import">Importar print</label>
-      <button type="button" class="btn" data-empty-search>Buscar carta</button></div></div>`;
-    return;
-  }
-  const assignment = currentAssignment();
-  // .157 score estável: titular sem ficha completa (fragmento local ainda
-  // não pousou) muda estilo/atributo ao carregar e o diagnóstico muda junto
-  // (3 alertas -> 1 no publicado .156, score 70 -> 74 sem mexer no elenco).
-  // Enquanto qualquer titular estiver incompleto, prontidão fica
-  // "a confirmar" sem número; carrega uma vez e re-renderiza a Home.
-  const pendingCards = assignment.slots.filter(s => s.card && needsCardDetail(s.card, DETAIL_ATTRS)
-    && (s.card.catalog_id || s.card.external_refs?.efhub_id));
-  const readinessPending = pendingCards.length > 0;
-  if (readinessPending) {
-    const toLoad = pendingCards.filter(s => !readinessDetailTried.has(s.card.card_id));
-    if (toLoad.length) {
-      toLoad.forEach(s => readinessDetailTried.add(s.card.card_id));
-      Promise.all(toLoad.map(s => loadCardDetail(s.card))).then(() => {
-        if (!$('#search').value.trim() && filter === 'all' && !packView && !host.hidden) renderReadiness();
-      });
-    }
-  }
-  const diag = squadDiagnosis(assignment, { styleId: settings.managerStyleId, managerId: settings.managerId, proficiency: settings.managerProf, thresholds, rules: tacticalRules });
-  const styleAlerts = diag.alerts.filter(a => ['defensive_line','fluid_formation','attack','stamina'].includes(a.category)).length;
-  const mgr = currentManager();
-  const bestProf = mgr ? Math.max(...TEAM_STYLES.map(st => managerProficiency(mgr, st.id) ?? -1)) : -1;
-  const slots = assignment.slots.map(s => ({ ...s, hasBuild: Boolean(s.card?._withBuild) }));
-  const r = computeReadiness({ slots, pending: readinessPending,
-    manager: mgr ? { proficiency: managerProficiency(mgr, settings.managerStyleId), bestProficiency: bestProf > 0 ? bestProf : null, styleName: settings.managerStyle } : null,
-    styleAlerts });
-  const tone = r.tone;
-  const pillarHTML = p => {
-    const t = readinessTone(p.value);
-    return `<button type="button" class="pillar" data-pillar="${p.id}" aria-expanded="false">
-      <span>${esc(p.label)}</span>
-      <span class="pillar-track">${p.value == null ? '' : `<i style="transform:scaleX(${p.value/100});background:${t.color}"></i>`}</span>
-      <b style="color:${t.color}">${p.value == null ? 'a confirmar' : p.value + '%'}</b></button>
-      <p class="pillar-origin" hidden>${esc(p.origin)}</p>`;
-  };
-  const weak = r.weakest;
-  const [actionLabel, actionView] = weak ? PILLAR_ACTION[weak.id] : ['Abrir a prancheta', 'time'];
-  const starters = assignment.slots.filter(s => s.card);
-  host.innerHTML = `
-    <section class="readiness-hero" style="--tone:${tone.color}" aria-label="Prontidão do Elenco">
-      <div class="readiness-eyebrow">Prontidão do Elenco</div>
-      <div class="readiness-score-row"><span class="readiness-score">${r.score == null ? '—' : r.score + '%'}</span>
-        <span class="readiness-badge">${esc(tone.label)}</span></div>
-      <div class="readiness-bar"><i style="transform:scaleX(${(r.score ?? 0)/100})"></i></div>
-      ${r.pillars.map(pillarHTML).join('')}
-      ${readinessPending ? `<p class="readiness-note">Carregando as fichas dos titulares — o score entra uma vez, sobre a base completa.</p>`
-        : r.knownCount < 7 ? `<p class="readiness-note">${7 - r.knownCount} pilar(es) a confirmar, fora da média. Média: ${esc(r.formula || '—')}</p>`
-        : `<p class="readiness-note">Média dos 7 pilares: ${esc(r.formula)}</p>`}
-    </section>
-    ${weak ? `<section class="next-improvement"><div class="readiness-eyebrow">Próxima melhoria</div>
-      <p>${esc(weak.label)} em ${weak.value}% — ${esc(weak.origin)}</p>
-      <button type="button" class="btn primary readiness-cta" data-readiness-go="${actionView}">${esc(actionLabel)}</button></section>` : ''}
-    ${starters.length ? `<div class="readiness-eyebrow starters-title">Titulares</div>
-      <div class="starter-list">${starters.map(s => {
-        const c = s.card, pos = esc(POS_PT[s.pos] || s.pos);
-        const style = c.offensive_style_id ? styleName(c.offensive_style_id) : (c.defensive_style_id ? styleName(c.defensive_style_id) : '');
-        return `<button type="button" class="starter-row" data-card="${esc(c.card_id)}" aria-label="Abrir ficha de ${esc(c.player_name)}">
-          <span class="starter-avatar" aria-hidden="true">${esc(initials(c.player_name))}</span>
-          <span class="starter-who"><b>${esc(c.player_name)}</b><span>${pos}${style ? ' · ' + esc(style) : ''}</span></span>
-          <span class="row-ovr-pill">${c.overall_max_confirmed ?? '—'} OVR</span></button>`;
-      }).join('')}</div>` : ''}`;
-  host.querySelectorAll('[data-pillar]').forEach(b => b.addEventListener('click', () => {
-    const origin = b.nextElementSibling;
-    const open = origin.hidden;
-    host.querySelectorAll('.pillar-origin').forEach(o => { o.hidden = true; });
-    host.querySelectorAll('[data-pillar]').forEach(x => x.setAttribute('aria-expanded', 'false'));
-    origin.hidden = !open; b.setAttribute('aria-expanded', String(open));
-  }));
-  host.querySelector('[data-readiness-go]')?.addEventListener('click', e => setView(e.currentTarget.dataset.readinessGo));
-}
-
-function render() {
-  const q = $('#search').value;
-  const discovering = !q.trim() && filter === 'all' && !packView;
-  $('#discovery').hidden = !discovering;
-  const readinessHost = $('#readiness'); if (readinessHost) { readinessHost.hidden = !discovering; if (discovering) renderReadiness(); }
-  if (!catalogRows) {
-    $('#catalog-status').textContent = 'Carregando catálogo de cartas…';
-    $('#discovery').innerHTML = skeletonHTML(4,'Carregando catálogo','card');
-    $('#cards').innerHTML = visibleCards().map(cardHTML).join('');
-  } else {
-    if (discovering) renderDiscovery();
-    // Ordena pelo overall EXIBIDO (carta piloto pode diferir 1 ponto do índice).
-    const byShown = rows => rows.map(row => catalogCard(row))
-      .sort((a, b) => (b.overall_max_confirmed || 0) - (a.overall_max_confirmed || 0));
-    const found = packView && !q.trim() && filter === 'all'
-      ? { total: packView.rows.length, page: byShown(packView.rows).slice(0, catalogShown) }
-      : (() => { const r = searchCatalog(catalogRows, q, { type: filter, limit: catalogRows.length });
-          return { total: r.total, page: q.trim() ? r.page.slice(0, catalogShown).map(row => catalogCard(row))
-            : byShown(r.page).slice(0, catalogShown) }; })();
-    const { total, page } = found;
-    $('#catalog-status').textContent = discovering
-      ? `Catálogo completo · ${catalogRows.length.toLocaleString('pt-BR')} cartas — maiores overalls primeiro`
-      : packView && !q.trim() && filter === 'all'
-        ? `${packView.label} · ${total} cartas — limpe a busca ou toque em Todas para voltar`
-        : `${total} carta(s) encontrada(s) — mostrando ${page.length}`;
-    const asList = Boolean(q.trim());
-    $('#cards').className = asList ? 'row-list search-list' : 'grid';
-    $('#cards').innerHTML = page.map((c, i) => asList ? rowHTML(c, i) : cardHTML(c, i)).join('') || emptyState('busca','Nenhuma carta encontrada','Confira a grafia do nome ou limpe a busca.');
-    $('#load-more').hidden = page.length >= total;
-  }
-  renderSquad();
-}
 function attrRows(c, keys) {
   const a = c.base_attributes || {};
   const rows = keys.filter(k => a[k] != null).map(k =>
@@ -1504,7 +1319,7 @@ const renderTools = initFerramentas({ query: $, storage, getBuilds: () => builds
 // getters/setters: o estado segue sendo do app.js (boot/refresh).
 ({ renderSquad, removeFromElenco, syncSpeedDial, startPrintImport } = initElenco({
   query: $, storage, cardHTML, visibleCards, catalogCard, findCard, pilotByArtId,
-  render, renderLineup, getRenderTools: () => renderTools, saveLineup, setView,
+  render: (...a) => render(...a), renderLineup, getRenderTools: () => renderTools, saveLineup, setView,
   showToast, toggleCompare, EMPTY_ICONS,
   state: {
     get cards() { return cards; }, get catalogRows() { return catalogRows; },
@@ -1518,6 +1333,26 @@ const renderTools = initFerramentas({ query: $, storage, getBuilds: () => builds
     get currentView() { return currentView; },
   },
 }));
+
+// .161 fatia 4: aba Inicio/Home mora em js/ui/home.js.
+const home = initHome({
+  query: $, cardHTML, visibleCards, catalogCard, squadCards, currentAssignment,
+  currentManager, styleName, loadCardDetail, setView,
+  getRenderSquad: () => renderSquad, skeletonHTML, emptyState, reducedMotion,
+  state: {
+    get photos() { return photos; },
+    get catalogRows() { return catalogRows; },
+    get squadRows() { return squadRows; },
+    get packView() { return packView; }, set packView(v) { packView = v; },
+    get catalogShown() { return catalogShown; }, set catalogShown(v) { catalogShown = v; },
+    get filter() { return filter; }, set filter(v) { filter = v; },
+    get settings() { return settings; },
+    get thresholds() { return thresholds; },
+    get tacticalRules() { return tacticalRules; },
+    get currentView() { return currentView; },
+  },
+});
+render = home.render;
 
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-card]'); if (b) openDetail(b.dataset.card);
@@ -1535,30 +1370,7 @@ async function boot() {
     const all = await storage.exportAll();
     for (const [k, v] of Object.entries(all || {})) { if (k.startsWith('photo:')) photos[k.slice(6)] = v; if (k.startsWith('build:')) builds[k.slice(6)] = v; if (k === 'squad:added' && Array.isArray(v)) squadRows = v; if (k === 'squad:removed' && Array.isArray(v)) removedPilot = v; if (k === 'lineup:v1') lineup = v; if (k === 'settings:v1' && v) settings = { ...settings, ...v }; if (k === 'favorites:v1') favorites = sanitizeFavorites(v); if (k === 'formations:v1') savedFormations = sanitizeSavedFormations(v, FORMATIONS); if (k === 'skills:v1' && v && typeof v === 'object') skillCounts = v; if (k === 'coach-memory:v1' && v && typeof v === 'object') coachMemory = v; if (k === 'print-memory:v1' && Array.isArray(v)) printMemory = v; }
   } catch { /* sem IndexedDB: app segue sem foto local */ }
-  const types = ['all', 'epic', 'big_time', 'show_time', 'highlight', 'trending', 'featured', 'legendary', 'standard'];
-  $('#chips').innerHTML = types.map(t => `<button data-t="${t}" class="${t === 'all' ? 'active' : ''}">${t === 'all' ? 'Todas' : TYPE_PT[t] || t}</button>`).join('');
-  $('#chips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; filter = b.dataset.t; catalogShown = 24; packView = null; document.querySelectorAll('#chips button').forEach(x => x.classList.toggle('active', x === b)); render(); });
-  // .137 busca: botao liquid glass transparente expande suave no toque.
-  const searchShell = $('#search-shell'), searchInput = $('#search');
-  const setSearchOpen = open => {
-    searchShell.classList.toggle('search-shell-open', open);
-    $('#search-toggle').setAttribute('aria-expanded', String(open));
-    searchInput.tabIndex = open ? 0 : -1;
-    $('#search-clear').tabIndex = open ? 0 : -1;
-    if (open) searchInput.focus();
-  };
-  $('#search-toggle').addEventListener('click', () => { if (currentView !== 'catalogo') setView('catalogo'); setSearchOpen(true); });
-  $('#search-clear').addEventListener('click', () => {
-    searchInput.value = ''; catalogShown = 24; packView = null; render();
-    setSearchOpen(false); $('#search-toggle').focus();
-  });
-  searchInput.addEventListener('focus', () => searchInput.classList.add('search-open'));
-  searchInput.addEventListener('blur', () => {
-    searchInput.classList.remove('search-open');
-    if (!searchInput.value) setTimeout(() => { if (document.activeElement !== searchInput) setSearchOpen(false); }, 150);
-  });
-  let timer; $('#search').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => { catalogShown = 24; packView = null; render(); }, 150); });
-  $('#load-more').addEventListener('click', () => { catalogShown += 24; render(); });
+  home.bindCatalogControls(); // .161 chips/busca/load-more moram em js/ui/home.js
   if (!settings.managerStyleId) settings.managerStyleId = styleIdFromPt(settings.managerStyle) || 'long_ball_counter';
   if (currentManager()) { const pr = managerProficiency(currentManager(), settings.managerStyleId);
     if (pr != null) { settings.managerProf = pr; settings.managerStyle = styleNamePt(settings.managerStyleId); settings.managerId = currentManager().manager_id; } }
