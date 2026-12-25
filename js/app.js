@@ -15,7 +15,7 @@ import { matchPrintText, planPrintImport, pruneLineup, visiblePilotCards, parseP
 import { findBadgeGroups, voteBadgeGroups, badgeCropRects, yellowMask, whiteMask, WHITE_THRESHOLDS, YELLOW_THRESHOLDS, parseBadgeOcr, resolveBadgeVotes, missingStarterSlot, signatureFromPixels, matchPrintMemory } from '../engine/print-reader.js';
 import { TEAM_STYLES, styleNamePt, styleIdFromPt, findManager, managerProficiency, bestManagerStyle } from '../engine/managers.js';
 import { TYPE_PT, POS_PT, ATTR_PT, GROUPS, MINI, CAT_SHORT, SKILL_GROUPS, BASIC_BOOSTERS, DETAIL_ATTRS, VIEWS } from './textos.js';
-import { norm, esc, tier, initials, prettyVersion, fichaStatus, groupDiagAlerts, groupOpportunities, groupEmptySlotAlerts, attrCategoryMap, defaultSettings, armConfirm, fichaClearance, skillCategory, guardOnce, sanitizeFavorites, sanitizeBuilds, swipeAction, pullRefresh, pullProgress, printStep, speedDialVisible, odometerPlan, odometerValue } from './util.js';
+import { norm, esc, tier, initials, prettyVersion, fichaStatus, groupDiagAlerts, groupOpportunities, groupEmptySlotAlerts, attrCategoryMap, defaultSettings, armConfirm, fichaClearance, skillCategory, guardOnce, sanitizeFavorites, sanitizeBuilds, swipeAction, pullRefresh, pullProgress, printStep, speedDialVisible, odometerPlan, odometerValue, needsCardDetail, dropIsNoOp } from './util.js';
 const $ = s => document.querySelector(s);
 // E7 (.127): salvar que falha aparece na tela, em qualquer aba/ficha.
 setStorageErrorHandler(text => {
@@ -41,19 +41,32 @@ function animateOdometer(el, from, to) {
   if (!el) return;
   const plan = odometerPlan(from, to, reducedMotion());
   const token = (el._odoToken = (el._odoToken || 0) + 1);
-  el.textContent = plan.from;
-  if (!plan.duration) { el.textContent = plan.to; return; }
+  const paint = v => { // .150 odometro em casas latão quando o host pede
+    if (el.dataset.odoCells) el.innerHTML = String(v).split('').map(d => `<span class="odo-digit">${d}</span>`).join('');
+    else el.textContent = v;
+  };
+  paint(plan.from);
+  if (!plan.duration) { paint(plan.to); return; }
   const t0 = performance.now();
   const frame = now => {
     if (el._odoToken !== token || !el.isConnected) return; // interrompido
     const p = (now - t0) / plan.duration;
-    el.textContent = odometerValue(plan.from, plan.to, p);
-    if (p < 1) requestAnimationFrame(frame); else el.textContent = plan.to;
+    paint(odometerValue(plan.from, plan.to, p));
+    if (p < 1) requestAnimationFrame(frame); else paint(plan.to);
   };
   requestAnimationFrame(frame);
 }
 let prevTeamOverall = null, prevTeamScore = null;
 // .131 Etapa 3 Skeleton: forma do conteudo enquanto carrega (Pulse leve).
+// .150 estado vazio desenhado: icone em vidro, 1 frase, sem frase cinza solta.
+const EMPTY_ICONS = {
+  elenco: '<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.8-3 2.9-4.5 5.5-4.5S13.7 16 14.5 19"/><circle cx="17" cy="9" r="2.6"/><path d="M15.8 14.7c2.3.2 4 1.6 4.7 4.3"/>',
+  busca: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>',
+  banco: '<rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="M3.5 10h17M8 15h5"/>',
+  build: '<path d="M5 20V10M12 20V4M19 20v-8"/>',
+};
+const emptyState = (icon, title, sub = '') =>
+  `<div class="empty-state" role="status"><span class="empty-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${EMPTY_ICONS[icon] || EMPTY_ICONS.busca}</svg></span><b>${title}</b>${sub ? `<p>${sub}</p>` : ''}</div>`;
 const skeletonHTML = (n = 4, label = 'Carregando…', kind = 'row') =>
   `<div class="skeleton-wrap skeleton-${kind}-wrap" role="status" aria-label="${label}">${kind==='card'
     ? '<div class="skeleton skeleton-card"><i></i><i class="short"></i></div>'.repeat(n)
@@ -277,7 +290,7 @@ function render() {
         : `${total} carta(s) encontrada(s) — mostrando ${page.length}`;
     const asList = Boolean(q.trim());
     $('#cards').className = asList ? 'row-list search-list' : 'grid';
-    $('#cards').innerHTML = page.map((c, i) => asList ? rowHTML(c, i) : cardHTML(c, i)).join('') || '<p>Nenhuma carta encontrada. Confira a grafia do nome.</p>';
+    $('#cards').innerHTML = page.map((c, i) => asList ? rowHTML(c, i) : cardHTML(c, i)).join('') || emptyState('busca','Nenhuma carta encontrada','Confira a grafia do nome ou limpe a busca.');
     $('#load-more').hidden = page.length >= total;
   }
   const added = squadRows.map(row => catalogCard(row));
@@ -290,7 +303,7 @@ function render() {
     .filter(c => !squadSeen.has(c.card_id) && squadSeen.add(c.card_id))
     .sort((a, b) => (b.overall_max_confirmed || 0) - (a.overall_max_confirmed || 0))
     .map((c, i) => `<div class="squad-cell" data-squad-cell="${esc(c.card_id)}"><span class="swipe-actions" aria-hidden="true"><button type="button" tabindex="-1" class="swipe-compare" data-swipe-compare="${esc(c.card_id)}">Comparar</button><button type="button" tabindex="-1" class="swipe-remove" data-swipe-remove="${esc(c.card_id)}">Remover</button></span>${cardHTML(c, i)}<button type="button" class="squad-remove" data-remove-squad="${esc(c.card_id)}" aria-label="Remover ${esc(c.player_name)} do elenco">✕</button></div>`).join('')
-    || '<p class="hint">Elenco vazio — adicione cartas do catálogo ou importe o print do seu time.</p>';
+    || emptyState('elenco','Elenco vazio','Adicione cartas do catálogo ou importe o print do seu time.');
 }
 function attrRows(c, keys) {
   const a = c.base_attributes || {};
@@ -450,7 +463,7 @@ function applyDetail(c, d) {
 }
 async function loadCardDetail(c) {
   const id = c.catalog_id || c.external_refs?.efhub_id;
-  if (!id || c.base_attributes) return c;
+  if (!id || !needsCardDetail(c, DETAIL_ATTRS)) return c;
   if (detailCache[id]) return applyDetail(c, detailCache[id]);
   const shard = Number(BigInt(id) % 64n);
   if (!shardCache[shard]) {
@@ -472,15 +485,15 @@ let pendingAlloc = null; // build vinda de link compartilhado (?card=..&CHU=..)
 function openDetail(cardId) {
   const c = findCard(cardId); if (!c) return;
   const detailId = c.catalog_id || c.external_refs?.efhub_id;
-  if (!c.base_attributes && detailId && detailCache[detailId]) applyDetail(c, detailCache[detailId]);
-  else if (!c.base_attributes && detailId && !detailTried.has(cardId)) {
+  if (needsCardDetail(c, DETAIL_ATTRS) && detailId && detailCache[detailId]) applyDetail(c, detailCache[detailId]);
+  else if (needsCardDetail(c, DETAIL_ATTRS) && detailId && !detailTried.has(cardId)) {
     detailTried.add(cardId);
-    loadCardDetail(c).then(cc => { if (!cc.base_attributes) detailTried.delete(cardId); if ($('#sheet-host').innerHTML) openDetail(cardId); });
+    loadCardDetail(c).then(cc => { if (needsCardDetail(cc, DETAIL_ATTRS)) detailTried.delete(cardId); if ($('#sheet-host').innerHTML) openDetail(cardId); });
   }
   const host = $('#sheet-host');
   host.innerHTML = detailHTML(c);
   syncSpeedDial();
-  if (!c.base_attributes && detailId && !detailCache[detailId]) {
+  if (needsCardDetail(c, DETAIL_ATTRS) && detailId && !detailCache[detailId]) {
     const panel = host.querySelector('[data-fpanel="geral"]');
     if (panel) panel.insertAdjacentHTML('afterbegin', skeletonHTML(3,'Carregando ficha','card'));
   }
@@ -518,7 +531,7 @@ function openDetail(cardId) {
       sa.innerHTML = '<button class="btn danger" id="squad-toggle">Remover do meu elenco</button>';
       $('#squad-toggle').addEventListener('click', async () => { await removeFromElenco(c); closeAll(); });
     } else if (isPilot && removedPilot.includes(c.card_id)) {
-      sa.innerHTML = '<button class="btn" id="squad-toggle">＋ Adicionar ao meu elenco</button>';
+      sa.innerHTML = '<button class="btn" id="squad-toggle">Adicionar ao meu elenco</button>';
       $('#squad-toggle').addEventListener('click', async () => {
         removedPilot = removedPilot.filter(id => id !== c.card_id);
         await storage.put('squad:removed', removedPilot);
@@ -528,7 +541,7 @@ function openDetail(cardId) {
       const mine = inSquad(squadRows, artIdC);
       sa.innerHTML = mine
         ? '<button class="btn danger" id="squad-toggle">Remover do meu elenco</button>'
-        : '<button class="btn" id="squad-toggle">＋ Adicionar ao meu elenco</button>';
+        : '<button class="btn" id="squad-toggle">Adicionar ao meu elenco</button>';
       $('#squad-toggle').addEventListener('click', async () => {
         squadRows = mine ? removeFromSquad(squadRows, artIdC) : addToSquad(squadRows, row);
         await storage.put('squad:added', squadRows);
@@ -692,7 +705,7 @@ function renderSimulator(c) {
             <button class="btn danger" data-build-del="${bi}">Excluir</button>
           </div>
         </div>`).join('')
-      : '<p class="hint">Nenhuma build salva.</p>'}
+      : emptyState('build','Nenhuma build salva','Ajuste a ficha e salve para comparar depois.')}
       <h4>Compartilhar</h4>
       <div class="actions">
         <button class="btn" id="build-share">Copiar link da build</button>
@@ -879,7 +892,7 @@ const withBuild = c => { const b = builds[c.card_id]?.list?.[0] || builds[c.card
   return { ...c, base_attributes: Object.fromEntries(Object.entries(eff).map(([k,v]) => [k, v.effective])), _withBuild: true }; };
 const squadCards = () => {
   const seen = new Set();
-  return [...visibleCards().map(withBuild), ...squadRows.map(row => { const c = catalogCard(row); const id = c.catalog_id; if (id && detailCache[id] && !c.base_attributes) applyDetail(c, detailCache[id]); return withBuild(c); })]
+  return [...visibleCards().map(withBuild), ...squadRows.map(row => { const c = catalogCard(row); const id = c.catalog_id; if (id && detailCache[id] && needsCardDetail(c, DETAIL_ATTRS)) applyDetail(c, detailCache[id]); return withBuild(c); })]
     .filter(c => !seen.has(c.card_id) && seen.add(c.card_id));
 };
 function lineupFromAssignment(a) {
@@ -965,6 +978,14 @@ function bindPitchDrag(pitchEl, assignment, disp) {
       x: slot.x, y: slot.y, dispX: startDisp.x, dispY: startDisp.y,
       swapIdx: null, active: false, timer: null };
     drag.timer = setTimeout(() => activateDrag(), 190);
+    // .150: se o detalhe/apt ainda nao chegou, busca agora e atualiza
+    // tooltip+zonas quando pousar (sem numero inventado enquanto isso)
+    if (needsCardDetail(slot.card, DETAIL_ATTRS) || !aptMap) {
+      Promise.all([loadCardDetail(slot.card), loadApt()]).then(() => {
+        ratingCache.clear();
+        if (drag && drag.idx === idx && drag.active) { drag.refreshZones?.(); drag.updateTip?.(); }
+      });
+    }
     function activateDrag() {
       if (!drag || drag.idx !== idx || drag.active) return;
       drag.active = true;
@@ -983,10 +1004,16 @@ function bindPitchDrag(pitchEl, assignment, disp) {
       const apt = id ? aptMap?.[id] : null;
       const zones = document.createElement('div');
       zones.className = 'pitch-zones'; zones.setAttribute('aria-hidden', 'true');
-      zones.innerHTML = ZONE_RECTS.map(z => {
-        const tier = aptTier(apt, z.pos);
-        return `<span class="pitch-zone tier-${tier || 'unknown'}" style="left:${z.x0}%;top:${z.y0}%;width:${z.x1 - z.x0}%;height:${z.y1 - z.y0}%"><i>${esc(POS_PT[z.pos] || z.pos)}</i></span>`;
-      }).join('');
+      const paintZones = () => {
+        const idNow = drag.card.catalog_id || drag.card.external_refs?.efhub_id;
+        const aptNow = idNow ? aptMap?.[idNow] : null;
+        zones.innerHTML = ZONE_RECTS.map(z => {
+          const tier = aptTier(aptNow, z.pos);
+          return `<span class="pitch-zone tier-${tier || 'unknown'}" style="left:${z.x0}%;top:${z.y0}%;width:${z.x1 - z.x0}%;height:${z.y1 - z.y0}%"><i>${esc(POS_PT[z.pos] || z.pos)}</i></span>`;
+        }).join('');
+      };
+      paintZones();
+      drag.refreshZones = paintZones;
       pitchEl.appendChild(zones);
       const tip = document.createElement('div');
       tip.className = 'drag-tip'; tip.setAttribute('role', 'status');
@@ -1043,6 +1070,12 @@ function bindPitchDrag(pitchEl, assignment, disp) {
       d.slotEl.style.top = d.startDisp.y + '%';
       return;
     }
+    const snappedPre = snapToZoneCenter(d.x, d.y);
+    if (dropIsNoOp(d.orig, snappedPre, d.swapIdx != null && d.swapIdx !== d.idx ? d.swapIdx : null)) {
+      d.slotEl.style.left = d.startDisp.x + '%'; // origem: nada muda, nada salva
+      d.slotEl.style.top = d.startDisp.y + '%';
+      return;
+    }
     const prev = structuredClone({ formation: lineup.formation, slots: lineup.slots });
     if (d.swapIdx != null && d.swapIdx !== d.idx) {
       const a = lineup.slots[d.idx], b = lineup.slots[d.swapIdx];
@@ -1050,7 +1083,7 @@ function bindPitchDrag(pitchEl, assignment, disp) {
       lineup.slots[d.swapIdx] = { ...b, x: a.x, y: a.y, pos: a.pos };
       selectedSlot = d.swapIdx;
     } else {
-      const snapped = snapToZoneCenter(d.x, d.y);
+      const snapped = snappedPre;
       lineup.slots[d.idx] = { ...lineup.slots[d.idx], x: snapped.x, y: snapped.y,
         pos: deriveZonePosition(snapped.x, snapped.y) };
       selectedSlot = d.idx;
@@ -1064,8 +1097,8 @@ function bindPitchDrag(pitchEl, assignment, disp) {
   pitchEl.addEventListener('pointercancel', e => { if (drag && e.pointerId === drag.pointerId) finish(false); });
   pitchEl.addEventListener('keydown', e => { if (e.key === 'Escape' && drag?.active) finish(false); });
 }
-function applyTheme(theme) { document.body.dataset.theme = ({gramado:'liquid',prancheta:'liquid',giz:'ardosia'})[theme] || theme || 'liquid'; document.body.dataset.density = settings.density || 'confortavel'; document.body.dataset.text = settings.textSize || 'normal'; document.body.dataset.motion = settings.motion || 'normal'; document.body.dataset.logo = settings.logo || 'completa'; document.body.dataset.pitch = settings.pitchPattern || 'vertical'; document.body.dataset.pin = settings.pinStyle || 'overall'; }
-let squadDetailsLoaded = false;
+function applyTheme(theme) { document.body.dataset.theme = 'liquid'; // .150 identidade unica B Liquid Premium
+  document.body.dataset.density = settings.density || 'confortavel'; document.body.dataset.text = settings.textSize || 'normal'; document.body.dataset.motion = settings.motion || 'normal'; document.body.dataset.logo = settings.logo || 'completa'; document.body.dataset.pitch = settings.pitchPattern || 'vertical'; document.body.dataset.pin = settings.pinStyle || 'overall'; }
 
 
 // .143 Time <=3 toques: vaga vazia(1) -> buscar/escolher(2) -> entra.
@@ -1075,7 +1108,7 @@ function openSlotPicker(slotIdx){
  const draw=q=>{
   const rows=q?searchCatalog(catalogRows,q,{limit:24}).page:catalogRows.filter(r=>catalogCard(r).position_main===slot.pos).slice(0,24);
   host.querySelector('.slot-picker-list').innerHTML=rows.map(r=>{const c=catalogCard(r);
-   const art=photos[c.card_id]||artUrl(c);return `<button type="button" class="lineup-row slot-pick-row" data-slot-pick="${esc(c.card_id)}" data-art="${esc(r[0])}">${art?`<img class="row-art slot-pick-art" src="${esc(art)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:'<span class="row-art slot-pick-art"></span>'}<span class="lineup-pos">${esc(POS_PT[c.position_main]||c.position_main)}</span><span class="lineup-name">${esc(c.player_name)}<small>${esc(c.club_or_nation||'')}</small></span><b class="fit-badge fit-mid">${c.overall_max_confirmed??'—'}</b></button>`;}).join('')||'<p class="hint">Nenhuma carta encontrada.</p>';
+   const art=photos[c.card_id]||artUrl(c);return `<button type="button" class="lineup-row slot-pick-row" data-slot-pick="${esc(c.card_id)}" data-art="${esc(r[0])}">${art?`<img class="row-art slot-pick-art" src="${esc(art)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:'<span class="row-art slot-pick-art"></span>'}<span class="lineup-pos">${esc(POS_PT[c.position_main]||c.position_main)}</span><span class="lineup-name">${esc(c.player_name)}<small>${esc(c.club_or_nation||'')}</small></span><b class="fit-badge fit-mid">${c.overall_max_confirmed??'—'}</b></button>`;}).join('')||emptyState('busca','Nenhuma carta encontrada','Confira a grafia do nome.');
   host.querySelectorAll('[data-slot-pick]').forEach(b=>b.addEventListener('click',async()=>{
    const row=catalogRows.find(r=>String(r[0])===b.dataset.art);
    if(row&&!squadRows.some(r=>String(r[0])===String(row[0]))){squadRows=addToSquad(squadRows,row);await storage.put('squad:added',squadRows);}
@@ -1094,10 +1127,16 @@ function openSlotPicker(slotIdx){
  host.querySelector('#slot-picker-search').addEventListener('input',e=>draw(e.target.value.trim()));
  host.querySelectorAll('[data-slot-close]').forEach(el=>el.addEventListener('click',()=>host.innerHTML=''));
 }
+const teamDetailTried = new Set();
 function renderLineup() {
-  if (!squadDetailsLoaded && squadRows.length) {
-    squadDetailsLoaded = true;
-    Promise.all(squadRows.map(r => loadCardDetail(catalogCard(r)))).then(() => renderLineup());
+  // .150: detalhe (26 atributos) das cartas do time ao abrir a aba,
+  // preguiçoso e com cache — tooltip do arraste mostra numero sem
+  // precisar abrir a ficha antes. Uma tentativa por carta.
+  const pendentes = squadCards().filter(c => needsCardDetail(c, DETAIL_ATTRS)
+    && (c.catalog_id || c.external_refs?.efhub_id) && !teamDetailTried.has(c.card_id));
+  if (pendentes.length) {
+    pendentes.forEach(c => teamDetailTried.add(c.card_id));
+    Promise.all(pendentes.map(c => loadCardDetail(c))).then(() => { ratingCache.clear(); renderLineup(); });
   }
   const host = $('#lineup'); if (!host) return;
   const pool = squadCards();
@@ -1136,10 +1175,10 @@ function renderLineup() {
       ${Object.keys(FORMATIONS).map(f => `<button type="button" data-formation="${f}" class="${f === lineup.formation ? 'active' : ''}">${f}</button>`).join('')}
     </div>
     <div class="team-bar">
-      <span class="team-bar-ovr" aria-label="Soma OVR máx ${teamOverall}"><b data-odometer="team" aria-hidden="true">${teamOverall}</b><small>SOMA OVR<br>MÁX</small></span>
+      <span class="team-bar-ovr" aria-label="Soma OVR máx ${teamOverall}"><span class="team-bar-ovr-label">SOMA OVR MÁX</span><b data-odometer="team" data-odo-cells="1" aria-hidden="true">${String(teamOverall).split('').map(d => `<span class="odo-digit">${d}</span>`).join('')}</b></span>
       <span class="phase-toggle segmented" role="group" aria-label="Fase">
-        <button type="button" data-phase="com" aria-pressed="${settings.ballPhase!=='sem'}" class="${settings.ballPhase!=='sem'?'active':''}">⚔ ATAQUE</button>
-        <button type="button" data-phase="sem" aria-pressed="${settings.ballPhase==='sem'}" class="${settings.ballPhase==='sem'?'active':''}" aria-label="Defesa">🛡</button>
+        <button type="button" data-phase="com" aria-pressed="${settings.ballPhase!=='sem'}" class="${settings.ballPhase!=='sem'?'active':''}">ATAQUE</button>
+        <button type="button" data-phase="sem" aria-pressed="${settings.ballPhase==='sem'}" class="${settings.ballPhase==='sem'?'active':''}">DEFESA</button>
       </span>
       <button type="button" class="team-bar-mgr" id="team-bar-mgr" aria-label="Técnico ${esc(mgr?.name || '')}">${managerPhotoHTML(mgr)}</button>
     </div>
@@ -1250,7 +1289,7 @@ function renderLineup() {
         <span class="lineup-name">${esc(c.player_name)}<small>${selectedSlot != null ? 'toque para entrar no lugar do titular selecionado' : 'selecione um titular primeiro'}</small></span>
         <b class="fit-badge fit-mid">${c.overall_max_confirmed ?? '—'}</b>
       </button>`).join('')}
-    </div>` : '<p class="hint">Banco vazio — adicione cartas do catálogo ao elenco para ter opções de troca.</p>'}</details>`;
+    </div>` : emptyState('banco','Banco vazio','Adicione cartas do catálogo ao elenco para ter opções de troca.')}</details>`;
   const fSave = $('#formation-save');
   if (fSave) fSave.addEventListener('click', guardOnce(async () => {
     const name = $('#formation-name').value.trim() || 'Formação ' + (savedFormations.length + 1);
@@ -2033,7 +2072,7 @@ function renderTools() {
   host.innerHTML = `
     <h2 class="tools-title">Ferramentas</h2>
     <button type="button" class="tool-hero" data-tool="time">
-      <span class="tool-ico">▞</span><span><b>Montador de elenco</b>
+      <span class="tool-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5l3.4 2.5-1.3 4h-4.2l-1.3-4z"/></svg></span><span><b>Montador de elenco</b>
       <small>Monte seu time, veja as conexões e compartilhe.</small>
       <em>${lineup ? 'ELENCO MONTADO' : 'NENHUM ELENCO AINDA'}</em></span>
       <span class="tool-pitch" aria-hidden="true">${'<i></i>'.repeat(11)}</span>
@@ -2041,7 +2080,7 @@ function renderTools() {
     <div class="tool-grid">
       <button type="button" class="tool-card" data-tool="comparar"><span class="tool-ico">👥</span><b>Comparar</b><small>${compareIds.length ? compareIds.length + ' carta(s) pronta(s)' : 'Escolha cartas na ficha'}</small></button>
       <button type="button" class="tool-card" data-tool="habilidades"><span class="tool-ico">👟</span><b>Registro de habilidades</b><small>Habilidades pra treinar</small></button>
-      <button type="button" class="tool-card" data-tool="pacotes"><span class="tool-ico">▦</span><b>Pacotes recentes</b><small>Lotes mais novos do catálogo</small></button>
+      <button type="button" class="tool-card" data-tool="pacotes"><span class="tool-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></span><b>Pacotes recentes</b><small>Lotes mais novos do catálogo</small></button>
       <button type="button" class="tool-card" data-tool="elenco"><span class="tool-ico">♥</span><b>Meu elenco</b><small>${squadCards().length} cartas · ${favorites.length} favorita(s)</small></button>
     </div>
     <h3 class="tools-lib">Biblioteca</h3>
@@ -2125,10 +2164,10 @@ async function boot() {
   if (!settings.managerStyleId) settings.managerStyleId = styleIdFromPt(settings.managerStyle) || 'long_ball_counter';
   if (currentManager()) { const pr = managerProficiency(currentManager(), settings.managerStyleId);
     if (pr != null) { settings.managerProf = pr; settings.managerStyle = styleNamePt(settings.managerStyleId); settings.managerId = currentManager().manager_id; } }
+  // .150 temas mortos aposentados: salvo antigo migra p/ liquid sem
+  // perder elenco/fichas/customSlots (so a chave theme muda).
+  if (settings.theme !== 'liquid') { settings.theme = 'liquid'; await storage.put('settings:v1', settings); }
   applyTheme(settings.theme);
-  const themeSel = $('#theme-picker');
-  if (themeSel) { themeSel.value = ({gramado:'liquid',prancheta:'liquid',giz:'ardosia'})[settings.theme] || settings.theme || 'liquid';
-    themeSel.addEventListener('change', async () => { settings.theme = themeSel.value; applyTheme(settings.theme); await storage.put('settings:v1', settings); }); }
   for (const [id, key] of [['density-picker','density'],['text-picker','textSize'],['motion-picker','motion'],['logo-picker','logo'],['pitch-picker','pitchPattern'],['pin-picker','pinStyle']]) {
     const el = $('#'+id); if (!el) continue; el.value = settings[key] || el.value;
     el.addEventListener('change', async () => { settings[key] = el.value; applyTheme(settings.theme); await storage.put('settings:v1', settings); });

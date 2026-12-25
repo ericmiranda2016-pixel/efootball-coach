@@ -162,3 +162,20 @@ export function groupEmptySlotAlerts(alerts) {
     text: `${empty.length} vagas vazias (${pos.join(', ')}) — toque numa vaga do campo para inserir a carta.` };
   return [grouped, ...(alerts || []).filter(a => a.kind !== 'empty_slot')];
 }
+
+// .150 correcao tooltip: carta piloto tem 21/26 atributos (sem GK) e o
+// overall calculado exige os 26; detalhe incompleto = carregar shard.
+export function needsCardDetail(card, detailAttrs) {
+  if (!card || !Array.isArray(detailAttrs) || !detailAttrs.length) return false;
+  const a = card.base_attributes;
+  if (!a) return true;
+  return detailAttrs.some(k => typeof a[k] !== 'number' || !Number.isFinite(a[k]));
+}
+
+// .150 soltar de volta na origem (tolerancia 1,5% do campo) sem troca
+// nao e mudanca: nao marca Personalizada nem salva customSlots a toa.
+export function dropIsNoOp(orig, snapped, swapIdx) {
+  if (swapIdx != null) return false;
+  if (!orig || !snapped) return false;
+  return Math.abs(snapped.x - orig.x) <= 1.5 && Math.abs(snapped.y - orig.y) <= 1.5;
+}

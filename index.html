@@ -12,14 +12,11 @@
 <body>
 <header><img class="brand-crest" src="icons/efutcoach-crest.svg" alt="eFutCoach" width="40" height="40"><h1>eFutCoach</h1>
 <div class="search-shell" id="search-shell">
-<button type="button" id="search-toggle" aria-label="Pesquisar jogador" aria-expanded="false" aria-controls="search">⌕</button>
+<button type="button" id="search-toggle" aria-label="Pesquisar jogador" aria-expanded="false" aria-controls="search"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
 <input id="search" type="search" tabindex="-1" placeholder="Pesquisar jogador…" aria-label="Pesquisar jogador no catálogo">
-<button type="button" id="search-clear" aria-label="Fechar busca" tabindex="-1">✕</button>
+<button type="button" id="search-clear" aria-label="Fechar busca" tabindex="-1"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 </div>
-<details class="aparencia"><summary class="aparencia-btn" aria-label="Aparência" title="Aparência">⚙</summary><div class="aparencia-sheet">
-<label class="theme-label">Tema <select id="theme-picker" aria-label="Tema do app">
-<option value="liquid">Liquid Premium</option><option value="prancheta">Prancheta escura</option><option value="noturno">Noturno</option><option value="ardosia">Ardósia</option>
-</select></label>
+<details class="aparencia"><summary class="aparencia-btn" aria-label="Aparência" title="Aparência"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg></summary><div class="aparencia-sheet">
 <label class="theme-label">Densidade <select id="density-picker" aria-label="Densidade"><option value="confortavel">Confortável</option><option value="compacta">Compacta</option></select></label>
 <label class="theme-label">Texto <select id="text-picker" aria-label="Tamanho do texto"><option value="normal">Normal</option><option value="grande">Grande</option></select></label>
 <label class="theme-label">Movimento <select id="motion-picker" aria-label="Movimento"><option value="normal">Normal</option><option value="reduzido">Reduzido</option></select></label>
@@ -39,7 +36,7 @@
   <section id="view-ferramentas" hidden><div id="tools"></div></section>
   <section id="view-elenco" hidden>
     <p class="hint">Seu elenco: deslize uma carta para comparar/remover, ou toque no ✕ para tirar (dá para desfazer) ou importe o print do time do jogo — titulares e reservas entram direto. Tudo fica só neste aparelho.</p>
-    <div class="actions"><label class="btn primary liquid" for="print-import">📷 Importar print do time</label><input id="print-import" type="file" accept="image/*" hidden><button class="btn" id="elenco-export">Exportar backup</button><label class="btn" for="elenco-import">Importar backup</label><input id="elenco-import" type="file" accept="application/json" hidden></div><p class="hint" id="elenco-msg"></p><div id="print-host"></div><div id="favorites"></div>
+    <div class="actions"><label class="btn primary liquid" for="print-import"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg> Importar print do time</label><input id="print-import" type="file" accept="image/*" hidden><button class="btn" id="elenco-export">Exportar backup</button><label class="btn" for="elenco-import">Importar backup</label><input id="elenco-import" type="file" accept="application/json" hidden></div><p class="hint" id="elenco-msg"></p><div id="print-host"></div><div id="favorites"></div>
     <div id="squad" class="grid"></div>
   </section>
 </main>
@@ -49,21 +46,21 @@
 <div id="toast" class="toast glass-overlay" hidden role="status" aria-live="polite"></div>
 <div id="speed-dial" class="speed-dial" hidden>
   <div class="speed-dial-actions">
-    <button type="button" data-dial="carta">＋ Carta do catálogo</button>
-    <button type="button" data-dial="print">📷 Print do time</button>
-    <button type="button" data-dial="backup">⬇ Exportar backup</button>
+    <button type="button" data-dial="carta"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Carta do catálogo</button>
+    <button type="button" data-dial="print"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg> Print do time</button>
+    <button type="button" data-dial="backup"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg> Exportar backup</button>
   </div>
-  <button type="button" id="speed-dial-main" aria-label="Adicionar ao elenco" aria-expanded="false">＋</button>
+  <button type="button" id="speed-dial-main" aria-label="Adicionar ao elenco" aria-expanded="false"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 </div>
 <div id="sheet-host"></div>
 <div id="compare-host"></div>
 <div id="manager-host"></div>
 <nav id="tabs" aria-label="Áreas do app">
   <span id="tab-indicator" aria-hidden="true"></span>
-  <button data-view="catalogo" class="active"><span class="dock-ico">⌂</span>Início</button>
-  <button data-view="elenco"><span class="dock-ico">▦</span>Elenco</button>
-  <button data-view="time"><span class="dock-ico">◉</span>Time</button>
-  <button data-view="ferramentas"><span class="dock-ico">▞</span>Ferramentas</button>
+  <button data-view="catalogo" class="active"><svg class="dock-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6.5 9.5V20h11V9.5"/></svg>Início</button>
+  <button data-view="elenco"><svg class="dock-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.8-3 2.9-4.5 5.5-4.5S13.7 16 14.5 19"/><circle cx="17" cy="9" r="2.6"/><path d="M15.8 14.7c2.3.2 4 1.6 4.7 4.3"/></svg>Elenco</button>
+  <button data-view="time"><svg class="dock-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5l3.4 2.5-1.3 4h-4.2l-1.3-4zM12 3v4.5M20.6 9.2l-5.2.8M17.8 19.4L14.1 14M6.2 19.4L9.9 14M3.4 9.2l5.2.8"/></svg>Time</button>
+  <button data-view="ferramentas"><svg class="dock-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6.5a4 4 0 0 1 5.2-3.9l-2.6 2.6 1 2.4 2.4 1a4 4 0 0 1-5.3 4.9L7 21.7a2 2 0 0 1-2.8-2.8l8.2-8.2a4 4 0 0 1 2.1-4.2z"/></svg>Ferramentas</button>
 </nav>
 <script type="module" src="js/app.js"></script>
 </body>
