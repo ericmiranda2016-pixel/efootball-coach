@@ -932,8 +932,8 @@ test('.103 visual padrao conhecido: sheets, campinho cartas, tecnico circulos, f
   const app = read('js/app.js'), css = read('css/app.css'), html = read('index.html');
   // Ferramentas + registro de habilidades
   assert.ok(html.includes('data-view="ferramentas"') && html.includes('id="view-ferramentas"'));
-  assert.ok(app.includes('Registro de habilidades') && app.includes('skill-registry'));
-  assert.ok(app.includes("storage.put('skills:v1'"), 'registro persiste no aparelho');
+  assert.ok(read('js/ui/ferramentas.js').includes('Registro de habilidades') && read('js/ui/ferramentas.js').includes('skill-registry'), 'registro em ferramentas.js desde .159');
+  assert.ok(read('js/ui/ferramentas.js').includes("storage.put('skills:v1'"), 'registro persiste no aparelho (ferramentas.js .159)');
   // Campinho com cartas + barra overall/ATAQUE/tecnico
   assert.ok(app.includes('pitch-card') && app.includes('SOMA OVR') && app.includes('MÁX') && app.includes('data-phase="com"'));
   assert.ok(css.includes('.pitch-card{'));
@@ -2223,7 +2223,7 @@ test('.155 Pacote 3B: ficha respirando, registro seco, ranking pill, boosters si
   // coach 1 linha + Ver
   assert.ok(app.includes('coach-ver') && app.includes('>Ver<'), 'coach compacto com Ver');
   // 8 registro seco sem hexagono gigante
-  const registry = app.slice(app.indexOf('skill-registry'), app.indexOf('skill-cats'));
+  const toolsSrc = read('js/ui/ferramentas.js'); const registry = toolsSrc.slice(toolsSrc.indexOf('skill-registry'), toolsSrc.indexOf('skill-cats')); // .159
   assert.ok(!registry.includes('skill-hex'), 'registro sem hexagono');
   assert.ok(layer.includes('.skill-row') && layer.includes('border-bottom:1px solid var(--line-subtle)'), 'lista seca');
   assert.ok(layer.includes('.skill-name') && layer.includes('text-overflow:ellipsis'), 'nome 1 linha ellipsis');
@@ -2270,7 +2270,7 @@ test('.156 prontidão: cor 38/68/89, média só com dado, elenco vazio não queb
   assert.ok(app.includes('Prontidão do Elenco') && app.includes('Próxima melhoria'), 'hero + próxima melhoria');
   assert.ok(app.includes('a confirmar'), 'pilar sem dado rotulado');
   assert.ok(read('index.html').includes('id="readiness"'), 'host na Home');
-  assert.ok(app.includes('version-seal'), 'selo de versão nas Ferramentas');
+  assert.ok(read('js/ui/ferramentas.js').includes('version-seal'), 'selo de versão nas Ferramentas (ferramentas.js .159)');
   assert.ok(read('sw.js').includes('engine/readiness.js'), 'readiness no SHELL');
   assert.ok(versionConsistent());
 });
@@ -2306,5 +2306,21 @@ test('.158 modularização: refresh.js existe, app importa, PTR fora do app', as
   assert.ok(!refresh.includes("from '../app.js'") && !refresh.includes('from "./app.js"'), 'sem ciclo refresh->app');
   assert.ok(refresh.includes('ptr-slot') && refresh.includes('pullRefresh'), 'comportamento preservado no modulo');
   assert.ok(read('sw.js').includes('js/ui/refresh.js'), 'refresh no SHELL do sw');
+  assert.ok(versionConsistent());
+});
+
+// .159 Pacote 5 fatia 2: aba Ferramentas mora em js/ui/ferramentas.js
+test('.159 modularização: ferramentas.js existe, app importa, aba fora do app', async () => {
+  const mod = await import('../js/ui/ferramentas.js');
+  assert.equal(typeof mod.initFerramentas, 'function', 'interface minima initFerramentas');
+  const app = read('js/app.js');
+  assert.ok(app.includes("from './ui/ferramentas.js'"), 'app.js importa ferramentas');
+  assert.ok(app.includes('initFerramentas('), 'app.js inicializa');
+  assert.ok(!app.includes('skill-registry') && !app.includes('version-seal'), 'aba Ferramentas saiu do app.js');
+  const tools = read('js/ui/ferramentas.js');
+  assert.ok(!tools.includes("from '../app.js'") && !tools.includes('from "./app.js"'), 'sem ciclo ferramentas->app');
+  assert.ok(tools.includes('skill-registry') && tools.includes('version-seal') && tools.includes('tool-hero'), 'comportamento preservado no modulo');
+  assert.ok(tools.includes("from '../util.js'") && tools.includes('esc('), 'esc() nas interpolacoes movidas');
+  assert.ok(read('sw.js').includes('js/ui/ferramentas.js'), 'ferramentas no SHELL do sw');
   assert.ok(versionConsistent());
 });
