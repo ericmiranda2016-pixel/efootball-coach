@@ -117,6 +117,11 @@ export function swipeAction(dx, dy) {
 export function pullRefresh(dy, scrollTop) {
   return Number.isFinite(dy) && dy >= 72 && (scrollTop || 0) <= 0;
 }
+// .148 reload vivo: progresso 0..1 da puxada ate o limiar (anel/bola).
+export function pullProgress(dy, threshold = 72) {
+  if (!Number.isFinite(dy) || dy <= 0) return 0;
+  return Math.min(1, dy / threshold);
+}
 // Stepper importar print: 0 ler, 1 conferir (salvar e a acao da etapa 1,
 // nunca automatico), sem rascunho = 0.
 export function printStep(draft) {

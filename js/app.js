@@ -14,7 +14,7 @@ import { matchPrintText, planPrintImport, pruneLineup, visiblePilotCards, parseP
 import { findBadgeGroups, voteBadgeGroups, badgeCropRects, yellowMask, whiteMask, WHITE_THRESHOLDS, YELLOW_THRESHOLDS, parseBadgeOcr, resolveBadgeVotes, missingStarterSlot, signatureFromPixels, matchPrintMemory } from '../engine/print-reader.js';
 import { TEAM_STYLES, styleNamePt, styleIdFromPt, findManager, managerProficiency, bestManagerStyle } from '../engine/managers.js';
 import { TYPE_PT, POS_PT, ATTR_PT, GROUPS, MINI, CAT_SHORT, SKILL_GROUPS, BASIC_BOOSTERS, DETAIL_ATTRS, VIEWS } from './textos.js';
-import { norm, esc, tier, initials, prettyVersion, fichaStatus, groupDiagAlerts, groupOpportunities, groupEmptySlotAlerts, attrCategoryMap, defaultSettings, armConfirm, fichaClearance, skillCategory, guardOnce, sanitizeFavorites, sanitizeBuilds, swipeAction, pullRefresh, printStep, speedDialVisible, odometerPlan, odometerValue } from './util.js';
+import { norm, esc, tier, initials, prettyVersion, fichaStatus, groupDiagAlerts, groupOpportunities, groupEmptySlotAlerts, attrCategoryMap, defaultSettings, armConfirm, fichaClearance, skillCategory, guardOnce, sanitizeFavorites, sanitizeBuilds, swipeAction, pullRefresh, pullProgress, printStep, speedDialVisible, odometerPlan, odometerValue } from './util.js';
 const $ = s => document.querySelector(s);
 // E7 (.127): salvar que falha aparece na tela, em qualquer aba/ficha.
 setStorageErrorHandler(text => {
@@ -1334,36 +1334,70 @@ document.addEventListener('click', e => {
     e.preventDefault(); e.stopPropagation();
   }
 }, true);
-// Pull to Refresh: puxar no topo do catalogo recarrega a base (rede/SW).
-let pullStart = null, pulling = false;
+// .148 Pull to Refresh vivo: puxar no topo de qualquer aba recarrega
+// (rede/SW). Bolinha gira com o dedo, anel latao preenche ate o limiar
+// de 72px; fora de campinho/ficha/input/sheet/modal. Centralizacao
+// translateX(-50%) sobrevive em todo transform inline (defeito .147-).
+let pullStart = null, pulling = false, pullArmed = false, pullRefreshing = false;
+const pullBlocked = t => !t?.closest ||
+  t.closest('input,select,textarea,.rail,#chips,.pitch,.ficha-page,.manager-layer,.impeto-sheet,.compare-page,#tabs,.aparencia-sheet') ||
+  document.querySelector('.aparencia[open]') ||
+  $('#sheet-host')?.innerHTML.trim() || $('#compare-host')?.innerHTML.trim();
+function pullReset(ind) {
+  if (!ind) return;
+  ind.hidden = true; ind.style.transform = ''; ind.style.opacity = '';
+  ind.classList.remove('is-armed', 'is-refreshing');
+  ind.style.setProperty('--pull-p', '0'); ind.style.setProperty('--pull-rot', '0deg');
+  const label = ind.querySelector('.pull-label'); if (label) label.textContent = 'Puxe para atualizar';
+}
 document.addEventListener('touchstart', e => {
-  pullStart = (currentView === 'catalogo' && window.scrollY <= 0 && e.touches.length === 1 &&
-    !e.target.closest?.('input,select,textarea,.rail,#chips,.pitch,.ficha-page'))
+  pullStart = (!pullRefreshing && window.scrollY <= 0 && e.touches.length === 1 && !pullBlocked(e.target))
     ? e.touches[0].clientY : null;
-  pulling = false;
+  pulling = false; pullArmed = false;
 }, { passive: true });
 document.addEventListener('touchmove', e => {
-  if (pullStart == null) return;
+  if (pullStart == null || pullRefreshing) return;
   const dy = e.touches[0].clientY - pullStart;
   const ind = $('#pull-indicator');
-  if (dy > 24 && ind) {
-    pulling = true;
-    ind.hidden = false;
-    ind.textContent = pullRefresh(dy, window.scrollY) ? 'Solte para atualizar' : 'Puxe para atualizar';
-    ind.style.transform = `translateY(${Math.min(64, dy / 2)}px)`;
-  }
+  if (!ind) return;
+  if (dy <= 12) { if (pulling) { pulling = false; pullReset(ind); } return; }
+  pulling = true;
+  ind.hidden = false;
+  ind.style.setProperty('--pull-p', String(pullProgress(dy)));
+  ind.style.setProperty('--pull-rot', `${Math.round(dy * 2.2)}deg`);
+  ind.style.transform = `translateX(-50%) translateY(${Math.min(72, dy * 0.55).toFixed(1)}px)`;
+  ind.style.opacity = String(Math.min(1, dy / 48));
+  const armed = pullRefresh(dy, window.scrollY);
+  if (armed && !pullArmed) navigator.vibrate?.(10);
+  pullArmed = armed;
+  ind.classList.toggle('is-armed', armed);
+  const label = ind.querySelector('.pull-label');
+  if (label) label.textContent = armed ? 'Solte para atualizar' : 'Puxe para atualizar';
 }, { passive: true });
-document.addEventListener('touchend', e => {
-  if (pullStart == null) return;
-  const dy = e.changedTouches[0].clientY - pullStart;
+function pullFinish(dy, commit) {
   const ind = $('#pull-indicator');
   pullStart = null;
-  if (pulling && pullRefresh(dy, window.scrollY)) {
-    if (ind) { ind.textContent = 'Atualizando…'; }
-    showToast('Atualizando o catálogo', 'warning');
-    setTimeout(() => location.reload(), 250);
-  } else if (ind) { ind.hidden = true; ind.style.transform = ''; }
-  pulling = false;
+  if (commit && pulling && pullRefresh(dy, window.scrollY)) {
+    pullRefreshing = true;
+    if (ind) {
+      ind.hidden = false; ind.classList.add('is-refreshing');
+      ind.style.setProperty('--pull-p', '1');
+      ind.style.transform = 'translateX(-50%) translateY(56px)';
+      ind.style.opacity = '1';
+      const label = ind.querySelector('.pull-label'); if (label) label.textContent = 'Atualizando…';
+    }
+    showToast('Atualizando…', 'warning');
+    setTimeout(() => location.reload(), 450);
+  } else pullReset(ind);
+  pulling = false; pullArmed = false;
+}
+document.addEventListener('touchend', e => {
+  if (pullStart == null) return;
+  pullFinish(e.changedTouches[0].clientY - pullStart, true);
+}, { passive: true });
+document.addEventListener('touchcancel', () => {
+  if (pullStart == null) return;
+  pullFinish(0, false);
 }, { passive: true });
 // .131 Etapa 6 Speed Dial do Elenco: + expande carta/print/backup.
 // So aparece na aba Elenco (nao polui as outras); acoes reusam os

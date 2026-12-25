@@ -1305,3 +1305,28 @@ html{--chamfer:12px;--chamfer-sm:8px}
 #tabs button{border-radius:0;clip-path:polygon(var(--chamfer-sm) 0,calc(100% - var(--chamfer-sm)) 0,100% var(--chamfer-sm),100% calc(100% - var(--chamfer-sm)),calc(100% - var(--chamfer-sm)) 100%,var(--chamfer-sm) 100%,0 calc(100% - var(--chamfer-sm)),0 var(--chamfer-sm))}
 .team-score,.fit-badge{border-radius:0;clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px)}
 #update-banner{bottom:calc(var(--dock-clear) + 8px);left:50%;right:auto;transform:translateX(-50%);width:min(560px,calc(100% - 24px));box-sizing:border-box;border-radius:0;clip-path:polygon(var(--chamfer-sm) 0,calc(100% - var(--chamfer-sm)) 0,100% var(--chamfer-sm),100% calc(100% - var(--chamfer-sm)),calc(100% - var(--chamfer-sm)) 100%,var(--chamfer-sm) 100%,0 calc(100% - var(--chamfer-sm)),0 var(--chamfer-sm))}
+
+/* .148 reload vivo (Eric aprovou 25/12): bolinha em vidro Liquid
+   Premium desce/gira com a puxada, anel latao preenche ate o limiar;
+   centralizacao translateX(-50%) em todo estado, max-width p/ 320px e
+   fonte grande, so transform/opacity. */
+#pull-indicator{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);z-index:65;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 32px);box-sizing:border-box;padding:8px 16px 8px 10px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);box-shadow:0 14px 34px rgba(0,0,0,.45);color:#f5f0e1;font-weight:800;font-size:13.5px;pointer-events:none;transition:transform .18s ease-out,opacity .18s ease-out}
+#pull-indicator[hidden]{display:none}
+.pull-orb{position:relative;width:36px;height:36px;flex:none;display:grid;place-items:center}
+.pull-ring{position:absolute;inset:0;width:36px;height:36px;transform:rotate(-90deg)}
+.pull-ring circle{fill:none;stroke:#c9a86a;stroke-width:3;stroke-linecap:round;stroke-dasharray:94.2;stroke-dashoffset:calc(94.2 * (1 - var(--pull-p,0)))}
+.pull-ball{position:relative;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#d8d8d8 70%,#a8a8a8);box-shadow:inset 0 -3px 6px rgba(0,0,0,.25);transform:rotate(var(--pull-rot,0deg))}
+.pull-ball::before{content:"";position:absolute;left:50%;top:50%;width:10px;height:10px;background:#14161a;clip-path:polygon(50% 0,100% 38%,81% 100%,19% 100%,0 38%);transform:translate(-50%,-50%)}
+.pull-ball::after{content:"";position:absolute;inset:2px;border-radius:50%;background:radial-gradient(circle at 50% 0,#14161a 0 3px,transparent 4px),radial-gradient(circle at 100% 62%,#14161a 0 3px,transparent 4px),radial-gradient(circle at 0 62%,#14161a 0 3px,transparent 4px),radial-gradient(circle at 22% 100%,#14161a 0 3px,transparent 4px),radial-gradient(circle at 78% 100%,#14161a 0 3px,transparent 4px);opacity:.85}
+.pull-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pull-indicator.is-armed .pull-ball{box-shadow:0 0 0 3px rgba(201,168,106,.45),inset 0 -3px 6px rgba(0,0,0,.25)}
+#pull-indicator.is-refreshing .pull-ball{animation:pull-spin .7s linear infinite}
+@keyframes pull-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){
+  #pull-indicator{transition:none!important}
+  #pull-indicator.is-refreshing .pull-ball{animation:none!important}
+  .pull-ball{transform:none!important}
+}
+body[data-motion="reduzido"] #pull-indicator{transition:none!important}
+body[data-motion="reduzido"] #pull-indicator.is-refreshing .pull-ball{animation:none!important}
+body[data-motion="reduzido"] .pull-ball{transform:none!important}
