@@ -1,9 +1,9 @@
 // eFootball Coach — atualização confiável (22/12/2026)
 // Regras: shell e dados SEMPRE network-first (revalidando HTTP cache);
 // cache é só fallback offline. Nunca apaga IndexedDB (elenco/fichas/fotos).
-const CACHE = 'ef-coach-v162';
+const CACHE = 'ef-coach-v163';
 const ART_CACHE = 'ef-coach-art-v1';
-const SHELL = ['./', 'index.html', 'css/app.css', 'js/app.js', 'js/ui/refresh.js', 'js/ui/ferramentas.js', 'js/ui/elenco.js', 'js/ui/home.js', 'js/textos.js', 'js/util.js', 'manifest.json',
+const SHELL = ['./', 'index.html', 'css/app.css', 'js/app.js', 'js/ui/refresh.js', 'js/ui/ferramentas.js', 'js/ui/elenco.js', 'js/ui/home.js', 'js/ui/time.js', 'js/textos.js', 'js/util.js', 'manifest.json',
   'engine/media.js', 'engine/storage.js', 'engine/budget.js', 'engine/progression.js', 'engine/migrations.js', 'engine/catalog.js',
   'engine/coach.js','engine/roles.js', 'engine/lineup.js', 'engine/position-rating.js', 'engine/discovery.js', 'engine/boosters.js', 'engine/club.js', 'engine/managers.js', 'engine/diagnosis.js','engine/readiness.js','engine/coach-ai.js','engine/squad-import.js','engine/print-reader.js', 'icons/efutcoach-crest.svg'];
 self.addEventListener('install', e => e.waitUntil(
