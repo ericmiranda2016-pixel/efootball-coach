@@ -28,7 +28,19 @@ export function readinessTone(value) {
   return { key: 'good', label: 'Time otimizado', color: 'var(--good)' };
 }
 
-export function computeReadiness({ slots = [], manager = null, styleAlerts = null } = {}) {
+export function computeReadiness({ slots = [], manager = null, styleAlerts = null, pending = false } = {}) {
+  // .157: ficha de titular ainda carregando (fragmento local) muda estilo/
+  // atributo da carta quando pousa — publicar número antes disso gera dois
+  // scores pro mesmo elenco (70% -> 74% visto no publicado .156). Enquanto
+  // pending, nenhum pilar publica valor: tudo "a confirmar", score null, e
+  // o número entra uma vez só, sobre a base completa.
+  if (pending) {
+    const labels = ['Formação', 'Cartas', 'Upagem', 'Estilo Individual', 'Técnico', 'Estilo do Técnico', 'Posições'];
+    const ids = ['formacao', 'cartas', 'upagem', 'estilo-individual', 'tecnico', 'estilo-tecnico', 'posicoes'];
+    return { score: null, tone: readinessTone(null), knownCount: 0, weakest: null, formula: null,
+      pillars: ids.map((id, i) => ({ id, label: labels[i], value: null,
+        origin: 'Carregando as fichas dos titulares — sem número parcial.' })) };
+  }
   const filled = slots.filter(s => s && s.card && s.fit);
   const n = filled.length, totalSlots = Math.max(slots.length, 11);
   const avg = fn => filled.reduce((a, s) => a + fn(s), 0) / n;

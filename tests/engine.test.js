@@ -2274,3 +2274,22 @@ test('.156 prontidão: cor 38/68/89, média só com dado, elenco vazio não queb
   assert.ok(read('sw.js').includes('engine/readiness.js'), 'readiness no SHELL');
   assert.ok(versionConsistent());
 });
+
+// .157 score estável: ficha de titular ainda carregando = nenhum número
+// (a confirmar), nunca um score parcial que muda quando o fragmento pousa.
+test('.157 prontidão estável: pending não publica número, loaded entra uma vez', async () => {
+  const { computeReadiness } = await import('../engine/readiness.js');
+  const slot = () => ({ card: { player_name: 'X' }, fit: { total: 80, position: 60, quality: 20, styleKnown: true }, hasBuild: false });
+  const input = { slots: Array.from({ length: 11 }, slot),
+    manager: { proficiency: 90, bestProficiency: 90, styleName: 'Contra-ataque' }, styleAlerts: 1 };
+  const pending = computeReadiness({ ...input, pending: true });
+  assert.equal(pending.score, null, 'carregando ficha: sem score parcial');
+  assert.ok(pending.pillars.every(p => p.value === null), 'carregando ficha: pilares a confirmar');
+  assert.equal(pending.weakest, null, 'sem próxima melhoria sobre dado parcial');
+  const loaded = computeReadiness(input);
+  assert.ok(loaded.score !== null && loaded.knownCount === 7, 'ficha completa: score entra');
+  assert.deepEqual(computeReadiness(input), loaded, 'mesma entrada, mesmo score');
+  const app = read('js/app.js');
+  assert.ok(app.includes('readinessPending'), 'Home trava prontidão até ficha dos titulares carregar');
+  assert.ok(versionConsistent());
+});

@@ -274,6 +274,7 @@ const PILLAR_ACTION = {
   'tecnico': ['Abrir a prancheta', 'time'], 'estilo-tecnico': ['Abrir a prancheta', 'time'],
   'posicoes': ['Abrir a prancheta', 'time'],
 };
+const readinessDetailTried = new Set();
 function renderReadiness() {
   const host = $('#readiness'); if (!host) return;
   const pool = squadCards();
@@ -285,12 +286,29 @@ function renderReadiness() {
     return;
   }
   const assignment = currentAssignment();
+  // .157 score estável: titular sem ficha completa (fragmento local ainda
+  // não pousou) muda estilo/atributo ao carregar e o diagnóstico muda junto
+  // (3 alertas -> 1 no publicado .156, score 70 -> 74 sem mexer no elenco).
+  // Enquanto qualquer titular estiver incompleto, prontidão fica
+  // "a confirmar" sem número; carrega uma vez e re-renderiza a Home.
+  const pendingCards = assignment.slots.filter(s => s.card && needsCardDetail(s.card, DETAIL_ATTRS)
+    && (s.card.catalog_id || s.card.external_refs?.efhub_id));
+  const readinessPending = pendingCards.length > 0;
+  if (readinessPending) {
+    const toLoad = pendingCards.filter(s => !readinessDetailTried.has(s.card.card_id));
+    if (toLoad.length) {
+      toLoad.forEach(s => readinessDetailTried.add(s.card.card_id));
+      Promise.all(toLoad.map(s => loadCardDetail(s.card))).then(() => {
+        if (!$('#search').value.trim() && filter === 'all' && !packView && !host.hidden) renderReadiness();
+      });
+    }
+  }
   const diag = squadDiagnosis(assignment, { styleId: settings.managerStyleId, managerId: settings.managerId, proficiency: settings.managerProf, thresholds, rules: tacticalRules });
   const styleAlerts = diag.alerts.filter(a => ['defensive_line','fluid_formation','attack','stamina'].includes(a.category)).length;
   const mgr = currentManager();
   const bestProf = mgr ? Math.max(...TEAM_STYLES.map(st => managerProficiency(mgr, st.id) ?? -1)) : -1;
   const slots = assignment.slots.map(s => ({ ...s, hasBuild: Boolean(s.card?._withBuild) }));
-  const r = computeReadiness({ slots,
+  const r = computeReadiness({ slots, pending: readinessPending,
     manager: mgr ? { proficiency: managerProficiency(mgr, settings.managerStyleId), bestProficiency: bestProf > 0 ? bestProf : null, styleName: settings.managerStyle } : null,
     styleAlerts });
   const tone = r.tone;
@@ -312,7 +330,8 @@ function renderReadiness() {
         <span class="readiness-badge">${esc(tone.label)}</span></div>
       <div class="readiness-bar"><i style="transform:scaleX(${(r.score ?? 0)/100})"></i></div>
       ${r.pillars.map(pillarHTML).join('')}
-      ${r.knownCount < 7 ? `<p class="readiness-note">${7 - r.knownCount} pilar(es) a confirmar, fora da média. Média: ${esc(r.formula || '—')}</p>`
+      ${readinessPending ? `<p class="readiness-note">Carregando as fichas dos titulares — o score entra uma vez, sobre a base completa.</p>`
+        : r.knownCount < 7 ? `<p class="readiness-note">${7 - r.knownCount} pilar(es) a confirmar, fora da média. Média: ${esc(r.formula || '—')}</p>`
         : `<p class="readiness-note">Média dos 7 pilares: ${esc(r.formula)}</p>`}
     </section>
     ${weak ? `<section class="next-improvement"><div class="readiness-eyebrow">Próxima melhoria</div>
