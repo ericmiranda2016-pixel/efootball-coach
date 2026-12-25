@@ -2240,3 +2240,37 @@ test('.155 Pacote 3B: ficha respirando, registro seco, ranking pill, boosters si
   assert.ok(!layer.includes('backdrop-filter'), 'camada .155 sem backdrop-filter novo');
   assert.ok(versionConsistent());
 });
+
+// .156 Pacote 4: Home Prontidão 7 pilares (regra de cor, média, sem dado)
+test('.156 prontidão: cor 38/68/89, média só com dado, elenco vazio não quebra', async () => {
+  const { readinessTone, computeReadiness } = await import('../engine/readiness.js');
+  assert.equal(readinessTone(38).key, 'bad'); assert.equal(readinessTone(38).label, 'Crítico');
+  assert.equal(readinessTone(68).key, 'accent'); assert.equal(readinessTone(68).label, 'Ajuste pendente');
+  assert.equal(readinessTone(89).key, 'good'); assert.equal(readinessTone(89).label, 'Time otimizado');
+  assert.equal(readinessTone(49).key, 'bad'); assert.equal(readinessTone(50).key, 'accent');
+  assert.equal(readinessTone(79).key, 'accent'); assert.equal(readinessTone(80).key, 'good');
+  const empty = computeReadiness({ slots: [], manager: null, styleAlerts: null });
+  assert.equal(empty.score, null, 'sem dado, sem número inventado');
+  assert.ok(empty.pillars.every(p => p.value === null), 'pilares a confirmar');
+  const slot = (total, position, quality, extra = {}) => ({ card: { player_name: 'X' }, fit: { total, position, quality, styleKnown: true }, hasBuild: true, ...extra });
+  const full = computeReadiness({ slots: Array.from({ length: 11 }, () => slot(95, 60, 35)),
+    manager: { proficiency: 88, bestProficiency: 88, styleName: 'Posse de Bola' }, styleAlerts: 0 });
+  assert.equal(full.pillars.length, 7);
+  assert.ok(full.score >= 80, 'time perfeito otimizado: ' + full.score);
+  const noMgr = computeReadiness({ slots: [slot(95, 60, 35)], manager: null, styleAlerts: null });
+  assert.equal(noMgr.pillars.find(p => p.id === 'tecnico').value, null, 'sem técnico = a confirmar');
+  assert.ok(noMgr.score !== null, 'média dos pilares com dado');
+  const css = read('css/app.css'), layer = css.slice(css.indexOf('/* .156'));
+  assert.ok(layer.includes('.readiness-hero') && layer.includes('font-size:40px'), 'hero score 40 tabular');
+  assert.ok(layer.includes('min-height:44px'), 'micro-barra alvo 44');
+  assert.ok(layer.includes('.starter-row') && layer.includes('height:67px'), 'lista densa 67');
+  assert.ok(!layer.includes('!important') && !layer.includes('backdrop-filter'), 'disciplina .156');
+  assert.ok((css.match(/!important/g) || []).length <= 147, '!important não cresce');
+  const app = read('js/app.js');
+  assert.ok(app.includes('Prontidão do Elenco') && app.includes('Próxima melhoria'), 'hero + próxima melhoria');
+  assert.ok(app.includes('a confirmar'), 'pilar sem dado rotulado');
+  assert.ok(read('index.html').includes('id="readiness"'), 'host na Home');
+  assert.ok(app.includes('version-seal'), 'selo de versão nas Ferramentas');
+  assert.ok(read('sw.js').includes('engine/readiness.js'), 'readiness no SHELL');
+  assert.ok(versionConsistent());
+});

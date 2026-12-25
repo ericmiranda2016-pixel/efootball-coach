@@ -1587,3 +1587,34 @@ body.dragging .pitch-card-pos,body.dragging .pitch-empty-pos{display:none}
 .mgr-boosts b{margin-left:auto;line-height:1;font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){.coach-ver,.fit-pill{transition:none}}
 body[data-motion="reduzido"] .coach-ver,body[data-motion="reduzido"] .fit-pill{transition:none}
+
+/* .156 Pacote 4: Home Prontidão 7 pilares (mock aprovado 25/12).
+   Micro-barra: alvo de toque 44px de altura (mock tinha ritmo 26px);
+   densidade preservada com trilha fina de 6px centrada na linha. */
+.readiness-hero{position:relative;background:var(--bg-surface);border:1px solid var(--line-subtle);border-radius:var(--r-card);padding:16px 16px 12px 19px;margin:12px 0;overflow:hidden}
+.readiness-hero::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--tone,var(--accent))}
+.readiness-eyebrow{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-secondary);font-weight:700}
+.readiness-score-row{display:flex;align-items:center;gap:10px;margin-top:2px}
+.readiness-score{font-size:40px;font-weight:800;line-height:1.05;color:var(--tone,var(--accent));font-variant-numeric:tabular-nums}
+.readiness-badge{font-size:11px;font-weight:700;color:var(--tone,var(--accent));border:1px solid var(--tone,var(--accent-border));border-radius:var(--r-chip);padding:3px 8px}
+.readiness-bar{height:8px;border-radius:4px;background:rgba(242,239,230,.10);margin:10px 0 6px}
+.readiness-bar i{display:block;height:100%;width:100%;border-radius:4px;background:var(--tone,var(--accent));transform-origin:left;transition:transform var(--ui) var(--ease)}
+.pillar{display:grid;grid-template-columns:128px 1fr auto;align-items:center;gap:10px;min-height:44px;width:100%;background:none;border:0;color:var(--text-primary);font:inherit;font-size:13px;text-align:left;padding:0;cursor:pointer}
+.pillar:active{transform:scale(.99)}
+.pillar-track{height:6px;border-radius:3px;background:rgba(242,239,230,.10)}
+.pillar-track i{display:block;height:100%;width:100%;border-radius:3px;transform-origin:left;transition:transform var(--ui) var(--ease)}
+.pillar b{text-align:right;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pillar-origin{margin:0 0 8px;font-size:12.5px;line-height:1.45;color:var(--text-secondary)}
+.readiness-note{margin:8px 0 2px;font-size:12px;color:var(--text-muted);font-variant-numeric:tabular-nums}
+.next-improvement{background:var(--bg-surface);border:1px solid var(--line-subtle);border-radius:var(--r-card);padding:14px 16px;margin:12px 0}
+.next-improvement p{margin:4px 0 12px;font-size:14px;line-height:1.4}
+.readiness-cta{width:100%;min-height:48px}
+.starters-title{margin:18px 0 4px}
+.starter-row{display:flex;align-items:center;gap:12px;height:67px;width:100%;background:none;border:0;border-bottom:1px solid var(--line-subtle);color:var(--text-primary);font:inherit;text-align:left;padding:0;cursor:pointer}
+.starter-row:active{transform:scale(.99)}
+.starter-avatar{width:40px;height:40px;border-radius:var(--r-card);background:var(--bg-elevated);flex:none;display:grid;place-items:center;font-weight:800;font-size:13px;color:var(--accent)}
+.starter-who{flex:1;min-width:0}
+.starter-who b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.starter-who span{font-size:12.5px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.version-seal{margin:2px 0 12px;font-size:12px;color:var(--text-muted);font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.readiness-bar i,.pillar-track i{transition:none}}

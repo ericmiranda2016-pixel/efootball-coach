@@ -10,6 +10,7 @@ import { aptTier, overallAtPosition, autoAlloc, trainedAttrs, DROP_ALERT } from 
 import { decodeBooster } from '../engine/boosters.js';
 import { deriveClubNationPack, deriveClubNationSlug, nationFor, nationForCard } from '../engine/club.js';
 import { squadDiagnosis, boosterGain } from '../engine/diagnosis.js';
+import { computeReadiness, readinessTone } from '../engine/readiness.js';
 import { prioritize, recordOutcome } from '../engine/coach-ai.js';
 import { matchPrintText, planPrintImport, pruneLineup, visiblePilotCards, parsePosOverallPairs, matchPosOverallSlots, pairOcrWords, formatOcrDiagnostic, summarizePrintItems } from '../engine/squad-import.js';
 import { findBadgeGroups, voteBadgeGroups, badgeCropRects, yellowMask, whiteMask, WHITE_THRESHOLDS, YELLOW_THRESHOLDS, parseBadgeOcr, resolveBadgeVotes, missingStarterSlot, signatureFromPixels, matchPrintMemory } from '../engine/print-reader.js';
@@ -264,10 +265,83 @@ function renderDiscovery() {
   }));
   bindRailDepth(host);
 }
+
+// .156 Pacote 4: Home Prontidão 7 pilares (cara aprovada em imagem).
+// Pilar sem dado = "a confirmar", fora da média; tocar mostra a origem.
+const PILLAR_ACTION = {
+  'formacao': ['Abrir a prancheta', 'time'], 'cartas': ['Ver meu elenco', 'elenco'],
+  'upagem': ['Abrir meu elenco', 'elenco'], 'estilo-individual': ['Abrir registro de habilidades', 'ferramentas'],
+  'tecnico': ['Abrir a prancheta', 'time'], 'estilo-tecnico': ['Abrir a prancheta', 'time'],
+  'posicoes': ['Abrir a prancheta', 'time'],
+};
+function renderReadiness() {
+  const host = $('#readiness'); if (!host) return;
+  const pool = squadCards();
+  if (!pool.length) {
+    host.innerHTML = `<div class="empty-state empty-elenco" role="status"><b>Elenco vazio</b>
+      <p>Importe o print do seu time ou busque uma carta para ver a prontidão.</p>
+      <div class="empty-actions"><label class="btn primary" for="print-import">Importar print</label>
+      <button type="button" class="btn" data-empty-search>Buscar carta</button></div></div>`;
+    return;
+  }
+  const assignment = currentAssignment();
+  const diag = squadDiagnosis(assignment, { styleId: settings.managerStyleId, managerId: settings.managerId, proficiency: settings.managerProf, thresholds, rules: tacticalRules });
+  const styleAlerts = diag.alerts.filter(a => ['defensive_line','fluid_formation','attack','stamina'].includes(a.category)).length;
+  const mgr = currentManager();
+  const bestProf = mgr ? Math.max(...TEAM_STYLES.map(st => managerProficiency(mgr, st.id) ?? -1)) : -1;
+  const slots = assignment.slots.map(s => ({ ...s, hasBuild: Boolean(s.card?._withBuild) }));
+  const r = computeReadiness({ slots,
+    manager: mgr ? { proficiency: managerProficiency(mgr, settings.managerStyleId), bestProficiency: bestProf > 0 ? bestProf : null, styleName: settings.managerStyle } : null,
+    styleAlerts });
+  const tone = r.tone;
+  const pillarHTML = p => {
+    const t = readinessTone(p.value);
+    return `<button type="button" class="pillar" data-pillar="${p.id}" aria-expanded="false">
+      <span>${esc(p.label)}</span>
+      <span class="pillar-track">${p.value == null ? '' : `<i style="transform:scaleX(${p.value/100});background:${t.color}"></i>`}</span>
+      <b style="color:${t.color}">${p.value == null ? 'a confirmar' : p.value + '%'}</b></button>
+      <p class="pillar-origin" hidden>${esc(p.origin)}</p>`;
+  };
+  const weak = r.weakest;
+  const [actionLabel, actionView] = weak ? PILLAR_ACTION[weak.id] : ['Abrir a prancheta', 'time'];
+  const starters = assignment.slots.filter(s => s.card);
+  host.innerHTML = `
+    <section class="readiness-hero" style="--tone:${tone.color}" aria-label="Prontidão do Elenco">
+      <div class="readiness-eyebrow">Prontidão do Elenco</div>
+      <div class="readiness-score-row"><span class="readiness-score">${r.score == null ? '—' : r.score + '%'}</span>
+        <span class="readiness-badge">${esc(tone.label)}</span></div>
+      <div class="readiness-bar"><i style="transform:scaleX(${(r.score ?? 0)/100})"></i></div>
+      ${r.pillars.map(pillarHTML).join('')}
+      ${r.knownCount < 7 ? `<p class="readiness-note">${7 - r.knownCount} pilar(es) a confirmar, fora da média. Média: ${esc(r.formula || '—')}</p>`
+        : `<p class="readiness-note">Média dos 7 pilares: ${esc(r.formula)}</p>`}
+    </section>
+    ${weak ? `<section class="next-improvement"><div class="readiness-eyebrow">Próxima melhoria</div>
+      <p>${esc(weak.label)} em ${weak.value}% — ${esc(weak.origin)}</p>
+      <button type="button" class="btn primary readiness-cta" data-readiness-go="${actionView}">${esc(actionLabel)}</button></section>` : ''}
+    ${starters.length ? `<div class="readiness-eyebrow starters-title">Titulares</div>
+      <div class="starter-list">${starters.map(s => {
+        const c = s.card, pos = esc(POS_PT[s.pos] || s.pos);
+        const style = c.offensive_style_id ? styleName(c.offensive_style_id) : (c.defensive_style_id ? styleName(c.defensive_style_id) : '');
+        return `<button type="button" class="starter-row" data-card="${esc(c.card_id)}" aria-label="Abrir ficha de ${esc(c.player_name)}">
+          <span class="starter-avatar" aria-hidden="true">${esc(initials(c.player_name))}</span>
+          <span class="starter-who"><b>${esc(c.player_name)}</b><span>${pos}${style ? ' · ' + esc(style) : ''}</span></span>
+          <span class="row-ovr-pill">${c.overall_max_confirmed ?? '—'} OVR</span></button>`;
+      }).join('')}</div>` : ''}`;
+  host.querySelectorAll('[data-pillar]').forEach(b => b.addEventListener('click', () => {
+    const origin = b.nextElementSibling;
+    const open = origin.hidden;
+    host.querySelectorAll('.pillar-origin').forEach(o => { o.hidden = true; });
+    host.querySelectorAll('[data-pillar]').forEach(x => x.setAttribute('aria-expanded', 'false'));
+    origin.hidden = !open; b.setAttribute('aria-expanded', String(open));
+  }));
+  host.querySelector('[data-readiness-go]')?.addEventListener('click', e => setView(e.currentTarget.dataset.readinessGo));
+}
+
 function render() {
   const q = $('#search').value;
   const discovering = !q.trim() && filter === 'all' && !packView;
   $('#discovery').hidden = !discovering;
+  const readinessHost = $('#readiness'); if (readinessHost) { readinessHost.hidden = !discovering; if (discovering) renderReadiness(); }
   if (!catalogRows) {
     $('#catalog-status').textContent = 'Carregando catálogo de cartas…';
     $('#discovery').innerHTML = skeletonHTML(4,'Carregando catálogo','card');
@@ -2088,6 +2162,7 @@ function renderTools() {
   const gkTotal = totalOf(SKILL_GROUPS.find(g => g[0] === 'goleiro')[3]);
   host.innerHTML = `
     <h2 class="tools-title">Ferramentas</h2>
+    <p class="version-seal">Base ${esc(window.__efBaseVersion || 'a confirmar')} · se a cara parecer antiga, feche e reabra o app</p>
     <button type="button" class="tool-hero" data-tool="time">
       <span class="tool-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5l3.4 2.5-1.3 4h-4.2l-1.3-4z"/></svg></span><span><b>Montador de elenco</b>
       <small>Monte seu time, veja as conexões e compartilhe.</small>
